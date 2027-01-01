@@ -285,28 +285,28 @@ body[data-tone=dusk]{--ed-button:#c51f0e;--ed-rule:#c22213;--ed-text:#181412;--e
 body[data-tone=night]:not(.blue){--ed-cover:#031017;--ed-text:#ffebc9;--ed-button:#ffebc9;--ed-on:#0c1216;--ed-rule:#fb6145}
 body[data-tone=dusk].blue{--ed-cover:#e0eef0;--ed-text:#0b2335;--ed-rule:#185476;--ed-button:#143e59}
 @media(orientation:portrait) and (max-width:799px){
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk{
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk{
    --mast:clamp(112px,min(52vw,25.6dvh),314px);
    grid-template-rows:calc(var(--mast) - 42px) 42px 0 clamp(50px,min(16.7vw,8.25dvh),82px) minmax(99px,1fr) auto auto;
    --mast-url:url(edition-episode-dusk.webp);--mast-size:300.6% 389.4%;
    --inset:max(13px,3.85vw,env(safe-area-inset-left),env(safe-area-inset-right))
  }
- body[data-tone=night]:not(.blue) #desk{--mast:clamp(100px,min(46.2vw,22.9dvh),300px);--mast-url:url(edition-episode-night.webp);--mast-size:300.6% 433%;--card:#ffebcc}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header{grid-row:1/3;position:relative;isolation:isolate;overflow:visible;padding:0;align-items:start}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header .artSky{inset:0 calc(-1 * var(--inset));background:var(--mast-url) 0 0/var(--mast-size) no-repeat;box-shadow:0 calc(0px - env(safe-area-inset-top)) #070a0d}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header .artSky>span{visibility:hidden;opacity:0}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header:after{inset:0 calc(-1 * var(--inset));pointer-events:none;background:linear-gradient(transparent 95%,var(--ed-cover));z-index:-1}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header>div:first-of-type{position:absolute;left:6%;width:50%;height:100%;top:0;pointer-events:none}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header #playIntro{pointer-events:auto;position:absolute;top:50%;height:24%;min-height:30px;z-index:5;font-size:clamp(10px,2.8vw,15px);background:transparent;color:#ffedd0}
- body[data-tone=night]:not(.blue) #desk header #playIntro{top:63%;height:17%;font-size:clamp(10px,2.6vw,13px)}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header #more{position:absolute;left:94%;top:15.3%;width:46px;min-height:44px;height:44px;margin:0;transform:translate(-50%,-50%);background:none;color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:none}
- body[data-tone=night]:not(.blue) #desk header #more{left:95%;top:16%}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #more:active{background:#ffeed92e}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header #more svg{opacity:0}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #lamps{grid-row:1/3;width:auto;position:relative;z-index:2;pointer-events:none;margin:0 calc(-1 * var(--inset));height:100%;isolation:isolate;display:block}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #lamps svg{display:none}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #lamps button{position:absolute;width:9%;min-width:0;min-height:0;left:var(--left);top:var(--top);transform:translate(-50%,-50%);pointer-events:auto;margin:0;height:max(20%,34px);display:grid;place-items:center;background:none;border:none;padding:0}
+ body.mast-ready[data-tone=night]:not(.blue) #desk{--mast:clamp(100px,min(46.2vw,22.9dvh),300px);--mast-url:url(edition-episode-night.webp);--mast-size:300.6% 433%;--card:#ffebcc}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header{grid-row:1/3;position:relative;isolation:isolate;overflow:visible;padding:0;align-items:start}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header .artSky{inset:0 calc(-1 * var(--inset));background:var(--mast-url) 0 0/var(--mast-size) no-repeat;box-shadow:0 calc(0px - env(safe-area-inset-top)) #070a0d}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header .artSky>span{visibility:hidden;opacity:0}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header:after{inset:0 calc(-1 * var(--inset));pointer-events:none;background:linear-gradient(transparent 95%,var(--ed-cover));z-index:-1}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header>div:first-of-type{position:absolute;left:6%;width:50%;height:100%;top:0;pointer-events:none}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header #playIntro{pointer-events:auto;position:absolute;top:50%;height:24%;min-height:30px;z-index:5;font-size:clamp(10px,2.8vw,15px);background:transparent;color:#ffedd0}
+ body.mast-ready[data-tone=night]:not(.blue) #desk header #playIntro{top:63%;height:17%;font-size:clamp(10px,2.6vw,13px)}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header #more{position:absolute;left:94%;top:15.3%;width:46px;min-height:44px;height:44px;margin:0;transform:translate(-50%,-50%);background:none;color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:none}
+ body.mast-ready[data-tone=night]:not(.blue) #desk header #more{left:95%;top:16%}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #more:active{background:#ffeed92e}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header #more svg{opacity:0}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #lamps{grid-row:1/3;width:auto;position:relative;z-index:2;pointer-events:none;margin:0 calc(-1 * var(--inset));height:100%;isolation:isolate;display:block}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #lamps svg{display:none}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #lamps button{position:absolute;width:9%;min-width:0;min-height:0;left:var(--left);top:var(--top);transform:translate(-50%,-50%);pointer-events:auto;margin:0;height:max(20%,34px);display:grid;place-items:center;background:none;border:none;padding:0}
  #desk #lamps button:nth-of-type(1){--left:10.5%;--top:79%;--nl:11.3%;--nt:80%}
  #desk #lamps button:nth-of-type(2){--left:20%;--top:85.2%;--nl:20.3%;--nt:86%}
  #desk #lamps button:nth-of-type(3){--left:29.8%;--top:88%;--nl:28.9%;--nt:87%}
@@ -318,12 +318,12 @@ body[data-tone=dusk].blue{--ed-cover:#e0eef0;--ed-text:#0b2335;--ed-rule:#185476
  #desk #lamps button:nth-of-type(9){--left:83.4%;--top:85.5%;--nl:81.5%;--nt:84.7%}
  #desk #lamps button:nth-of-type(10){--left:91.3%;--top:80%;--nl:90.3%;--nt:80%}
  body[data-tone=night]:not(.blue) #desk #lamps button{--top:var(--nt);--left:var(--nl)}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #lamps button i{width:39%;height:50%;padding:0;background:transparent;box-shadow:none;border:none;opacity:1;filter:none;border-radius:50%}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #lamps button i:before{content:none}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #lamps button :is(i.lit,i.here),body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #lamps button:active i{box-shadow:0 0 10px 2px currentColor,0 0 18px 3px currentColor;background:radial-gradient(#fff8bf80,transparent 74%)}
- body:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header .artSky:before{content:'';position:absolute;top:57%;left:70%;width:3.9%;height:8%;filter:blur(3px);background:#ffb01a;box-shadow:0 0 15px 5px #f90;mix-blend-mode:screen;opacity:.22}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #lamps button i{width:39%;height:50%;padding:0;background:transparent;box-shadow:none;border:none;opacity:1;filter:none;border-radius:50%}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #lamps button i:before{content:none}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #lamps button :is(i.lit,i.here),body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk #lamps button:active i{box-shadow:0 0 10px 2px currentColor,0 0 18px 3px currentColor;background:radial-gradient(#fff8bf80,transparent 74%)}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.blue) #desk header .artSky:before{content:'';position:absolute;top:57%;left:70%;width:3.9%;height:8%;filter:blur(3px);background:#ffb01a;box-shadow:0 0 15px 5px #f90;mix-blend-mode:screen;opacity:.22}
  body[data-tone=night]:not(.blue) #desk header .artSky:before{left:75%;top:46%}
- body:is([data-tone=dusk],[data-tone=night]):not(.still-edition,.blue) #desk:not(.paused-art) header .artSky:before{animation:warmWindow 7s ease-in-out infinite}
+ body.mast-ready:is([data-tone=dusk],[data-tone=night]):not(.still-edition,.blue) #desk:not(.paused-art) header .artSky:before{animation:warmWindow 7s ease-in-out infinite}
  body #desk #stepLine{padding:0 1.9vw 8px;margin-bottom:1px}
  body #desk #stepLine:not(.merged,.nameStep) #pickTitle{font-size:clamp(29px,min(11.25vw,5.45dvh),58px)}
  body #desk #stepLine #pickTitle.multiple:after{display:none}
@@ -407,5 +407,5 @@ body #desk #stepLine #contextLine #wholePage{touch-action:manipulation}
 }
 
 @media(orientation:portrait) and (max-height:650px){
- body[data-tone=night]:not(.blue) #desk header #playIntro{top:calc(69% - 15px);font-size:10px;padding:0}
+ body.mast-ready[data-tone=night]:not(.blue) #desk header #playIntro{top:calc(69% - 15px);font-size:10px;padding:0}
 }

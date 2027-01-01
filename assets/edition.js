@@ -9,13 +9,25 @@
  const saved=getStore(store,{})
  const prefs={mode:valid(modes,saved.mode),font:valid(fonts,saved.font),shape:shapes.includes(saved.shape)?saved.shape:'auto',motion:saved.motion!==false}
  const clock=document.querySelector('meta[name="theme-color"]')
- let update
+ let update, coverTone
+ function ensureCover(tone){
+   if(tone===coverTone)return
+   coverTone=tone
+   body.classList.remove('mast-ready')
+   if(tone==='day')return
+   const artwork=new Image()
+   artwork.fetchPriority='high'
+   artwork.onload=()=>{if(coverTone===tone)body.classList.add('mast-ready')}
+   artwork.onerror=()=>{if(coverTone===tone)coverTone=null}
+   artwork.src='assets/edition-episode-'+tone+'.webp'
+ }
  function apply(){
    const hour=new Date().getHours()
    const actual=prefs.mode==='auto'?(hour<6||hour>=21?'night':hour<17?'day':'dusk'):prefs.mode
    for(const [key,val] of Object.entries({tone:actual,font:prefs.font,shape:prefs.shape==='auto'?(actual==='night'?'pill':'ticket'):prefs.shape})){
      if(body.dataset[key]!==val)body.dataset[key]=val
    }
+   ensureCover(actual)
    body.classList.toggle('still-edition',reduce.matches||!prefs.motion)
    $('motionOk').checked=reduce.matches?false:prefs.motion
    $('motionOk').disabled=reduce.matches

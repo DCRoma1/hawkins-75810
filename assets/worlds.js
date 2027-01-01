@@ -1,7 +1,18 @@
 (() => {
   'use strict';
   const awardKey = 'hawkins-75810:two-worlds:light';
-  let dialog, start;
+  let dialog, start, warmup;
+  const sources = ['assets/living.webp', 'assets/other.webp'];
+  // Load both views together as soon as the room shortcut comes into view.
+  function prepare() {
+    if (warmup) return;
+    warmup = sources.map(src => {
+      const image = new Image();
+      image.src = src;
+      return image;
+    });
+  }
+  document.getElementById('more')?.addEventListener('click',prepare,{once:true});
 
   function create() {
     dialog = document.createElement('dialog');
@@ -51,16 +62,41 @@
     const action = find('.tw-action'), feedback = find('.tw-feedback');
     const unavailable = find('.tw-unavailable'), retry = find('.tw-retry');
     const photos = [find('.tw-warm'), find('.tw-cold')];
-    const sources = ['assets/living.webp', 'assets/other.webp'];
+    let watchdog;
     let pointer = null, initial, changed, won = false;
 
     function loadPhotos() {
-      unavailable.hidden = true;
+      const msg = unavailable.querySelector('[role=status]');
+      const again = unavailable.querySelector('button');
+      function ready() {
+        if (!photos.every(img => img.complete && img.naturalWidth)) return false;
+        clearTimeout(watchdog);
+        unavailable.hidden = true;
+        scene.removeAttribute('aria-busy');
+        warmup = null;
+        return true;
+      }
+      if (ready()) return;
+      clearTimeout(watchdog);
+      unavailable.hidden = false;
+      scene.setAttribute('aria-busy','true');
+      msg.textContent = 'Открываем два мира…';
+      again.hidden = true;
+      function failed() {
+        if (ready()) return;
+        clearTimeout(watchdog);
+        msg.textContent = 'Не удалось загрузить обе комнаты';
+        again.hidden = false;
+      }
+      watchdog = setTimeout(failed,15000);
       photos.forEach((img, i) => {
-        if (img.naturalWidth) return;
-        img.onerror = () => { unavailable.hidden = false; };
-        img.src = sources[i];
+        if (img.complete && img.naturalWidth) return;
+        img.onload = ready;
+        img.onerror = failed;
+        // WebKit can reuse a failed response for an identical src, including after reconnection.
+        img.src = sources[i] + (img.hasAttribute('src') ? '?retry=' + Date.now() : '');
       });
+      ready();
     }
 
     function move(value) {
@@ -103,6 +139,7 @@
       if (Math.abs(slider.valueAsNumber - initial) >= 2) changed = true;
     }
     scene.addEventListener('pointerdown', event => {
+      if (!unavailable.hidden) return;
       if (!event.isPrimary || event.button !== 0 || !unavailable.hidden || event.target.closest('button')) return;
       pointer = event.pointerId;
       initial = slider.valueAsNumber;

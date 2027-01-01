@@ -198,6 +198,12 @@ body[data-tone=dusk] #twoWorlds .tw-options button::before{width:1.27em}
 #twoWorlds[data-phase=answer] .tw-retry{grid-column:1;border:1px solid currentColor;background:none;color:inherit}
 body[data-shape=ticket] #twoWorlds[data-phase=answer] :is(.tw-action,.tw-retry){font-family:var(--tw-serif);font-weight:var(--ed-weight,400)}
 body[data-shape=ticket] #twoWorlds[data-phase=answer] .tw-action{-webkit-mask:var(--ed-mask,none);mask:var(--ed-mask,none)}
+#twoWorlds .tw-scene[aria-busy=true] .tw-unavailable{
+  background:linear-gradient(#070c16ba,#070c16d9),url(edition-sky.webp) center bottom/auto 205% no-repeat;
+  color:#fff1d7;padding:20px;font-size:18px
+}
+#twoWorlds .tw-scene[aria-busy=true] .tw-unavailable button{background:#fff1d7;color:#131920}
+#twoWorlds .tw-scene[aria-busy=true] .tw-unavailable button[hidden]{display:none}
 #twoWorlds .tw-unavailable{
   position:absolute;inset:0;background:#16171b;z-index:4;color:var(--tw-paper);
   display:grid;place-content:center;gap:15px;text-align:center
