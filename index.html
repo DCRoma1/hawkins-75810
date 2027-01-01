@@ -140,7 +140,7 @@ function zoom(n,e){
 }
 new ResizeObserver(fit).observe(stage);window.addEventListener('resize',fit);pic.onload=()=>{stage.classList.remove('loading');if($('toast').textContent==='Дождись загрузки схемы')hideMessage();fit();if(pages[pos+1]&&!navigator.connection?.saveData){const preload=new Image();preload.src=pages[pos+1][3]}}
 pic.onerror=()=>{stage.classList.remove('loading');say('Схема не загрузилась. Проверь интернет и нажми на рисунок для повтора.')}
-stage.addEventListener('click',()=>{if(!pic.naturalWidth){stage.classList.add('loading');pic.src=pages[pos][3]}})
+stage.addEventListener('click',()=>{if(pic.complete&&!pic.naturalWidth){stage.classList.add('loading');pic.src=pages[pos][3]}})
 $('minus').onclick=()=>zoom(z-.5);$('plus').onclick=()=>zoom(z+.5);$('scale').onclick=()=>zoom(1)
 stage.onwheel=e=>{e.preventDefault();zoom(z+(e.deltaY<0?.25:-.25),e)}
 const touches=new Map()
@@ -161,8 +161,8 @@ stage.onpointerup=e=>{
  touches.delete(e.pointerId);pinch=0
  if(!drag)return
  const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=null
- if(!pic.naturalWidth||comparing)return
- if(Math.hypot(dx,dy)<6)zoom(z===1?2.25:1,e)
+ if(comparing)return
+ if(Math.hypot(dx,dy)<6){if(pic.complete&&pic.naturalWidth)zoom(z===1?2.25:1,e)}
  else if(z===1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))navigateStep(-Math.sign(dx))
 }
 $('focusBtn').onclick=()=>{document.body.classList.toggle('focus');window.scrollTo(0,0);fit()}
