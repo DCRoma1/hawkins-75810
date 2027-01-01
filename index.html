@@ -42,7 +42,7 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
 #offline{color:var(--hot)}#device{max-width:465px}#device button{margin:4px 0;min-height:44px}#device progress{width:100%;accent-color:var(--hot)}#device .primary{width:100%}#device p{font-size:16px}#light{width:100%}
 @media(max-width:600px){header .row button{font-size:13px;padding:8px 6px}header h1{font-size:clamp(18px,5.7vw,25px)}header .micro{letter-spacing:0}header{gap:4px}#page,select{font-size:16px}#book{font-size:14px}}
 @media(max-width:360px){header>div:last-child{flex-direction:column;gap:2px}header .row button{padding:5px 9px}#radio button{padding:7px 4px}}
-</style><link rel="stylesheet" href="cinema.css">
+</style><link rel="stylesheet" href="cinema.css"><link rel="stylesheet" href="assets/quiz.css">
 
 <main>
 <header><span class="ash" aria-hidden="true" id="stars"></span><div><h1 aria-label="Дом Байерсов"><span>Дом</span><strong>Байерсов</strong></h1><div class="micro">LEGO 75810 · 2 287 деталей</div></div>
@@ -52,6 +52,7 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
 
 <div id="lamps" aria-label="Перейти к этапу"><svg viewBox="0 0 300 17" preserveAspectRatio="none"><path d="M0 1 Q150 31 300 1"/></svg></div><div id="chapter"><small id="bag"></small><h2 id="title"></h2></div>
 <div id="navPair"><button id="map">☰ Все этапы</button><button id="challenge">Викторина</button><button id="clips"><i>▶</i><span>Сцены<small>3 отрывка из сериала</small></span></button></div>
+<div id="clue" aria-live="polite" hidden></div>
 <div id="radio"><button id="library">Перевод и настройки звука</button></div><div id="note" hidden></div><div class="hint"><small id="channel">По рации</small><p id="tip"></p></div>
 <div id="source"><a href="https://www.lego.com/en-us/service/building-instructions/75810" target="_blank">Схемы © LEGO Group ↗</a><br><a href="https://assets.prod.dbix.i.lego.com/pdf/75810/6284511.pdf#page=2" target="_blank">Книга 1 · предупреждения</a> · <a href="https://assets.prod.dbix.i.lego.com/pdf/75810/6284518.pdf#page=165" target="_blank">Детали</a><p id="status"></p></div>
 </aside>
@@ -230,7 +231,7 @@ $('quick').onclick=$('play').onclick=()=>{if(tune.paused&&+$('vol').value===0){$
 tune.onplay=tune.onpause=mix;mix()
 function radioPage(b,p,c){
  tune.playbackRate=b===2&&(!tune.src.startsWith("blob:"))?.82:1
- const id=b+'-'+p,extra=id==='1-130'||id==='1-85'
+ const id=b+'-'+p,extra=id==='1-130'
  const text=facts[id]||(extra?'Декоратор Джесс Ройал развесила гирлянды в гостиной Байерсов, а затем вместе с электриками создала пульт, с которого можно было включать каждую лампочку отдельно.':'')
  $('note').hidden=!text
  $('note').innerHTML='<small>'+(extra?'За кадром · Netflix':'Перевод LEGO · стр. '+p)+'</small><p>'+text+'</p>'+(extra?'<a target="_blank" rel="noopener" href="https://www.netflix.com/tudum/features/stranger-things-props-archive">Реквизит сериала ↗</a><br>':'')+videoLink(schedule[c])
@@ -256,6 +257,7 @@ function go(i){
  const [b,p,c,src]=pages[pos],g=groups[c],n=checked.size
  document.body.classList.toggle('blue',b===2)
  radioPage(b,p,c)
+ window.showClue?.(b,p)
  $('book').value=b;$('page').value=p;$('page').min=pages.find(v=>v[0]===b)[1];$('page').max=(b===1?146:164)
  $('total').textContent='/ '+$('page').max
  $('slider').value=pos;$('slider').style.setProperty('--amount',pos*100/(pages.length-1)+'%')
@@ -310,6 +312,7 @@ $('page').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
 $('done').onclick=()=>{
  if(!pic.complete||!pic.naturalWidth||comparing){say('Дождись загрузки схемы');return}
  if(checked.delete(pos)){go(pos);return}
+ const finished=pos
  checked.add(pos)
  const c=pages[pos][2]
  cue(groups[c].ids.every(j=>checked.has(j))?endFx:clickFx)
@@ -317,7 +320,7 @@ $('done').onclick=()=>{
  else if(groups[c].ids.every(i=>checked.has(i)))say(label(c)+' ✓ Зажёгся огонёк! Загляни в «Все этапы сборки».')
  else if(pos===pages.length-1)say('Нажми «К сборке», чтобы вернуться к пропущенным страницам.')
  go(pos+1)
- if(groups[c].ids.every(j=>checked.has(j))&&[2*c,2*c+1].some(j=>results[j]===undefined))openQuiz(c)
+ window.afterBuild?.(finished)
 }
 document.addEventListener('keydown',e=>{
  if($('device').open||$('quiz').open||menu.open||$('archive').open||['INPUT','SELECT'].includes(e.target.tagName)||e.altKey||e.ctrlKey)return
@@ -327,7 +330,15 @@ document.addEventListener('keydown',e=>{
 })
 go(pos)
 </script>
-<dialog id="quiz" aria-labelledby="question"><div class="row spread"><small id="qnum"></small><button id="qclose">К сборке ×</button></div><select id="round" aria-label="Раунд викторины"></select><h2 id="question"></h2><div id="answers"></div><p id="feedback" role="status"></p><button id="qnext" class="primary">Дальше</button><p id="qscore"></p></dialog>
+<dialog id="quiz" aria-labelledby="question">
+ <div class="row spread" id="qhud"><small id="qnum"></small><button id="qclose">К сборке ×</button></div>
+ <h2 id="question" tabindex="-1"></h2>
+ <div id="qscene"></div>
+ <div id="answers"></div>
+ <div id="feedback" role="status"></div>
+ <button id="qnext" class="primary"></button>
+ <div id="qscore"></div>
+</dialog>
 <script>
 const questions=[
 ['Кто вдохновил создателей сериала на образ Хоппера?','Индиана Джонс|Марти Макфлай|Док Браун',0,'Шляпа и нежелание играть героя роднят шерифа с Индианой Джонсом.'],
@@ -355,61 +366,9 @@ questions.forEach((q,i)=>{
  ;[choices[k],choices[q[2]]]=[choices[q[2]],choices[k]]
  q[2]=k;q[1]=choices.join('|')
 })
-let qi=0,results={}
-try{results=JSON.parse(localStorage.getItem('hawkinsQuiz1'))||{}}catch{}
-const score=()=>questions.filter((q,i)=>results[i]===q[2]).length
-function quizBadge(){
- $('challenge').textContent='Викторина '+Object.keys(results).length+'/20'
-}
-function showQuestion(i){
- qi=i
- const [q,opts,correct,why]=questions[i],answer=results[i],answered=answer!==undefined
- $('qnum').textContent='Этап '+(Math.floor(i/2)+1)+' · Вопрос '+(i%2+1)+' из 2'
- $('round').hidden=true
- $('question').textContent=q
- $('answers').replaceChildren()
- opts.split('|').forEach((o,k)=>{
- const btn=document.createElement('button')
- btn.textContent=String.fromCharCode(1040+k)+'　'+o
- if(answered){
- btn.disabled=true
- if(k===correct){btn.className='yes';btn.textContent+=' ✓'}
- else if(k===answer){btn.className='no';btn.textContent+=' ×'}
- }
- btn.onclick=()=>{
- if(results[i]!==undefined)return
- results[i]=k
- try{localStorage.setItem('hawkinsQuiz1',JSON.stringify(results))}catch{}
- cue(k===correct?clickFx:endFx)
- showQuestion(i);quizBadge()
- }
- $('answers').append(btn)
- })
- $('feedback').textContent=answered?(answer===correct?'Верно! ':'Правильный ответ — '+opts.split('|')[correct]+'. ')+why:'Выбери один ответ. На сборку результат не влияет.'
- const n=Object.keys(results).length
- $('qscore').textContent=(n===20?'Финал! ':'')+'Верно '+score()+' из '+n+' · Осталось '+(20-n)
- const pair=i-i%2,other=pair+1-i%2
- const more=results[other]===undefined
- $('qnext').textContent=more?(answered?'Следующий вопрос':i%2?'Вернуться к сборке':'Пропустить вопрос'):'Вернуться к сборке'
- $('qnext').onclick=()=>{if(more&&(answered||i%2===0))showQuestion(other);else $('quiz').close()}
- if(!more&&answered&&n<20)$('qscore').textContent='Верно '+score()+' из '+n+' · Следующая пара откроется после завершения этапа.'
- $('quiz').scrollTop=0
-}
-function openQuiz(c){
- const j=2*c
- showQuestion(results[j]===undefined?j:results[j+1]===undefined?j+1:j)
- $('quiz').showModal()
-}
-$('challenge').onclick=()=>{
- const current=pages[pos][2]
- const available=groups.map((g,k)=>k===0||g.ids.every(i=>checked.has(i))?k:-1).filter(k=>k>=0)
- const c=available.includes(current)?current:available.find(k=>results[2*k]===undefined||results[2*k+1]===undefined)??available.at(-1)
- openQuiz(c)
-}
-$('qclose').onclick=()=>$('quiz').close()
-
-quizBadge()
 </script>
+<script src="assets/stories.js"></script>
+<script src="assets/quiz.js"></script>
 <script>const tracks=[['Ночь в Хоукинсе',tune.src],['Велосипеды в тумане','assets/bike.wav']]
 let track=0
 tune.loop=false

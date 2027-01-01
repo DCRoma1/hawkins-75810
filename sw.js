@@ -5,7 +5,7 @@ self.onactivate=e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE)
  if(!await cache.match('index.html'))return
  try{
- const files=['app.js','cinema.css','assets/night.png','assets/title.ttf','assets/title-OFL.txt','files.json','index.html']
+ const files=['app.js','cinema.css','assets/stories.js','assets/quiz.js','assets/quiz.css','assets/night.png','assets/title.ttf','assets/title-OFL.txt','files.json','index.html']
  const updates=await Promise.all(files.map(f=>fetch(f,{cache:'reload'})))
  if(updates.every(r=>r.ok&&!r.redirected))for(let i=0;i<files.length;i++)await cache.put(files[i],updates[i])
  }catch{}
