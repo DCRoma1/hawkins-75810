@@ -1,0 +1,156 @@
+(() => {
+  'use strict';
+  const awardKey = 'hawkins-75810:two-worlds:light';
+  let dialog, start;
+
+  function create() {
+    dialog = document.createElement('dialog');
+    dialog.id = 'twoWorlds';
+    dialog.setAttribute('aria-labelledby', 'tw-name');
+    dialog.innerHTML = `
+      <div class="tw-wrap">
+        <div class="tw-head">
+          <button class="tw-back" type="button" aria-label="Вернуться к сборке" autofocus>
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <div class="tw-logo"><span>Дом</span><strong>Байерсов</strong></div>
+        </div>
+        <div class="tw-intro">
+          <h2 id="tw-name">Два мира</h2>
+          <div>Гостиная Джойс</div>
+        </div>
+        <div class="tw-scene">
+          <img class="tw-cold" alt="" draggable="false">
+          <img class="tw-warm" alt="" draggable="false">
+          <div class="tw-shade"></div>
+          <button class="tw-side tw-left" type="button" aria-label="Показать Хоукинс">Хоукинс</button>
+          <button class="tw-side tw-right" type="button" aria-label="Показать Изнанку">Изнанка</button>
+          <input type="range" min="0" max="100" value="50" aria-label="Граница двух миров" aria-describedby="tw-hint">
+          <div class="tw-line"></div>
+          <div class="tw-knob">
+            <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="m8 8-5 5 5 5m10-10 5 5-5 5"/></svg>
+          </div>
+          <div class="tw-unavailable" hidden>
+            <div role="status">Не удалось загрузить обе комнаты</div>
+            <button type="button">Попробовать снова</button>
+          </div>
+        </div>
+        <div id="tw-hint">Потяни границу и сравни комнаты</div>
+        <div class="tw-panel">
+          <div class="tw-question" id="tw-question">Что изменилось в гирлянде?</div>
+          <div class="tw-options" role="group" aria-labelledby="tw-question" hidden>
+            <button type="button">Лампочки стали синими</button>
+            <button type="button" data-correct>Огоньки погасли, появились лианы</button>
+            <button type="button">Гирлянда исчезла</button>
+          </div>
+          <div class="tw-feedback" role="status" aria-live="polite"></div>
+          <button class="tw-action" type="button">Показать ответ</button>
+        </div>
+      </div>`;
+    document.body.append(dialog);
+    const find = s => dialog.querySelector(s);
+    const scene = find('.tw-scene'), slider = find('input'), options = find('.tw-options');
+    const action = find('.tw-action'), feedback = find('.tw-feedback');
+    const unavailable = find('.tw-unavailable');
+    const photos = [find('.tw-warm'), find('.tw-cold')];
+    const sources = ['assets/living.webp', 'assets/other.webp'];
+    let pointer = null, initial, changed, won = false;
+
+    function loadPhotos() {
+      unavailable.hidden = true;
+      photos.forEach((img, i) => {
+        if (img.naturalWidth) return;
+        img.onerror = () => { unavailable.hidden = false; };
+        img.src = sources[i];
+      });
+    }
+
+    function move(value) {
+      slider.value = value;
+      const warm = slider.valueAsNumber;
+      scene.style.setProperty('--tw-split', warm + '%');
+      slider.setAttribute('aria-valuetext', 'Хоукинс ' + warm + ' %, Изнанка ' + (100 - warm) + ' %');
+      // The half-open room keeps its red glow. Blue builds as the cold side fills it.
+      const t = (1 - warm / 100) ** 3;
+      const blend = (a, b) => Math.round(a + (b - a) * t);
+      dialog.style.setProperty('--tw-glow', [blend(255, 75), blend(76, 190), blend(58, 255)].join(','));
+    }
+    function compare() {
+      if (dialog.dataset.phase !== 'compare') return;
+      dialog.dataset.phase = 'question';
+      options.hidden = false;
+    }
+    function finish(correct) {
+      dialog.dataset.phase = 'answer';
+      options.hidden = true;
+      let label = 'Ответ';
+      if (correct === true) {
+        label = won ? 'Верно! Огонёк уже твой' : 'Верно! Ты зажёг огонёк';
+        won = true;
+        try { localStorage.setItem(awardKey, '1'); } catch {}
+        feedback.classList.add('tw-lit');
+      } else if (correct === false) {
+        label = 'Присмотрись к проводу';
+      }
+      feedback.innerHTML = '<strong>' + label + '</strong>В Изнанке разноцветные лампочки погасли, а гирлянду оплели лианы.';
+      action.textContent = 'Вернуться к сборке';
+      action.focus({ preventScroll: true });
+    }
+    function drag(event) {
+      const bounds = scene.getBoundingClientRect();
+      move(100 * (event.clientX - bounds.left) / bounds.width);
+      if (Math.abs(slider.valueAsNumber - initial) >= 2) changed = true;
+    }
+    scene.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0 || !unavailable.hidden || event.target.closest('button')) return;
+      pointer = event.pointerId;
+      initial = slider.valueAsNumber;
+      changed = false;
+      scene.setPointerCapture(pointer);
+      scene.classList.add('tw-drag');
+      if (event.pointerType === 'mouse') slider.focus({ preventScroll: true });
+      event.preventDefault();
+      drag(event);
+    });
+    scene.addEventListener('pointermove', event => {
+      if (pointer === event.pointerId) drag(event);
+    });
+    function release(event) {
+      if (pointer !== event.pointerId) return;
+      pointer = null;
+      scene.classList.remove('tw-drag');
+      if (changed) compare();
+    }
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(name => scene.addEventListener(name, release));
+    slider.oninput = () => { move(slider.value); compare(); };
+    find('.tw-left').onclick = () => { move(100); compare(); };
+    find('.tw-right').onclick = () => { move(0); compare(); };
+    find('.tw-unavailable button').onclick = loadPhotos;
+    find('.tw-back').onclick = () => dialog.close();
+    options.onclick = event => {
+      const answer = event.target.closest('button');
+      if (answer && !options.hidden) finish(answer.hasAttribute('data-correct'));
+    };
+    action.onclick = () => dialog.dataset.phase === 'answer' ? dialog.close() : finish();
+    dialog.addEventListener('keydown', event => event.stopPropagation());
+    start = () => {
+      try { won = won || localStorage.getItem(awardKey) === '1'; } catch {}
+      dialog.dataset.phase = 'compare';
+      options.hidden = true;
+      feedback.classList.remove('tw-lit');
+      feedback.textContent = '';
+      action.textContent = 'Показать ответ';
+      pointer = null;
+      scene.classList.remove('tw-drag');
+      move(50);
+      loadPhotos();
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    };
+  }
+
+  window.openWorlds = () => {
+    if (!dialog) create();
+    if (!dialog.open) start();
+  };
+})();

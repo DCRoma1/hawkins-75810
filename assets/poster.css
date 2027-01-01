@@ -1,0 +1,106 @@
+/* Full-screen, safe-area aware poster editor. */
+#myPoster {
+  --mp-bg:#08090d;
+  --mp-pad:max(16px,5.3vw);
+  --mp-top:env(safe-area-inset-top,0px);
+  --mp-bottom:env(safe-area-inset-bottom,0px);
+  --mp-h:calc(100vh - var(--mp-top) - var(--mp-bottom));
+  position:fixed;inset:0;width:100%;height:100vh;height:100dvh;
+  margin:0;max-width:none;max-height:none;border:0;border-radius:0;padding:0;
+  color:#fafafa;background:var(--mp-bg);overflow:hidden;overscroll-behavior:none;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  letter-spacing:-.02em;line-height:1.24;text-align:center;isolation:isolate;
+  -webkit-font-smoothing:antialiased;
+}
+@supports (height:100dvh){#myPoster{--mp-h:calc(100dvh - var(--mp-top) - var(--mp-bottom))}}
+#myPoster::backdrop{background:#08090d}
+#myPoster *{box-sizing:border-box}
+#myPoster [hidden]{display:none!important}
+#myPoster button,#myPoster a {
+  appearance:none;background:none;border:0;color:inherit;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;
+  font:inherit;font-size:16px;letter-spacing:-.025em;font-weight:560;padding:0;margin:0;line-height:1.2;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent
+}
+#myPoster :focus-visible{outline:2px solid #8dceff;outline-offset:2px}
+#myPoster button:disabled{opacity:.62;cursor:progress}
+#myPoster svg{display:block;width:23px;height:23px;flex:none}
+#myPoster .mp-main{
+  height:100%;display:grid;grid-template-rows:clamp(50px,calc(9vh - var(--mp-top)*.58),86px) minmax(0,1fr) clamp(54px,calc(9.3vh - var(--mp-bottom)*.56),83px) auto auto;
+  justify-items:center;padding:var(--mp-top) max(var(--mp-pad),env(safe-area-inset-right)) var(--mp-bottom) max(var(--mp-pad),env(safe-area-inset-left));
+}
+#myPoster .mp-top{
+  width:min(100%,430px);display:grid;grid-template-columns:44px 1fr 44px;align-items:center;
+}
+#myPoster .mp-top h2{font-size:clamp(17px,4.9vw,21px);font-weight:720;line-height:1.2;letter-spacing:-.032em;margin:0}
+#myPoster .mp-icon{width:44px;border-radius:50%}
+#myPoster .mp-back{margin-left:-12px}
+#myPoster .mp-back svg{width:29px;height:29px;padding:6px;background:#ffffff19;border-radius:50%}
+#myPoster .mp-share{margin-right:-12px;justify-self:end}
+#myPoster .mp-share svg{width:24px;height:26px}
+#myPoster .mp-frame{
+  width:auto;max-width:min(100%,430px);height:100%;max-height:730px;aspect-ratio:590/1000;min-height:0;position:relative;align-self:center;
+  border-radius:clamp(14px,4.3vw,21px);overflow:hidden;background:linear-gradient(180deg,#2c090a,#091d31);isolation:isolate;
+}
+#myPoster .mp-frame::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #ffffff27;border-radius:inherit;pointer-events:none}
+#myPoster canvas{
+  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:zoom-in;
+}
+#myPoster .mp-custom canvas{cursor:grab}
+#myPoster .mp-custom canvas:active{cursor:grabbing}
+#myPoster .mp-tip{
+  position:absolute;left:50%;bottom:12%;transform:translateX(-50%);font-size:13px;font-weight:500;line-height:1.35;
+  max-width:95%;width:max-content;padding:9px 14px;border-radius:18px;background:#040608da;pointer-events:none;
+}
+#myPoster .mp-tools{width:min(100%,430px);display:grid;grid-template-columns:1.5fr 1px 1fr;align-items:center}
+#myPoster .mp-tools i{height:24px;background:#ffffff50}
+#myPoster .mp-tools button{font-size:clamp(14px,3.95vw,17px);white-space:nowrap}
+#myPoster .mp-save,#myPoster .mp-primary{
+  color:#08090b;background:#fafafa;width:min(100%,430px);border-radius:100px;
+  min-height:clamp(46px,6vh,53px);font-size:clamp(17px,4.6vw,19px);font-weight:720;
+}
+#myPoster .mp-info{margin:0;line-height:1.35;color:#a7a7ac;font-size:13px;font-weight:400;letter-spacing:-.01em;padding:9px 0 clamp(8px,calc(3vh - var(--mp-bottom)*.65),28px)}
+#myPoster .mp-shade{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding-top:var(--mp-top);background:#02040870;z-index:3;
+}
+#myPoster .mp-sheet{
+  width:min(100%,460px);max-height:100%;padding:15px max(18px,env(safe-area-inset-right)) calc(18px + var(--mp-bottom)) max(18px,env(safe-area-inset-left));
+  border-radius:25px 25px 0 0;background:#1b1c21;box-shadow:0 -1px 0 #ffffff1c;overflow:auto;overscroll-behavior:contain;
+}
+#myPoster .mp-sheet h3{margin:0;font-size:18px;letter-spacing:-.025em;text-align:left}
+#myPoster .mp-sheet p{margin:8px 0 14px;color:#c9c9d1;font-size:14px;line-height:1.4}
+#myPoster .mp-sheet-head{display:flex;justify-content:space-between;align-items:center;margin:-5px 0 10px}
+#myPoster .mp-sheet-head button{color:#9fd4ff;padding:0 4px}
+#myPoster .mp-row{display:flex;align-items:center;gap:6px}
+#myPoster .mp-row button{flex:1;background:#303137;border-radius:13px;font-size:14px;padding:5px}
+#myPoster .mp-row button[aria-pressed=true]{background:#fafafa;color:#141416}
+#myPoster .mp-row button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--chip,#aaa)}
+#myPoster .mp-label{display:block;text-align:left;color:#c9c9d1;font-size:14px;padding:18px 0 6px}
+#myPoster .mp-name{font-family:inherit;display:block;width:100%;border-radius:13px;border:0;background:#303137;padding:12px;font-size:16px;cursor:text;color:#fff}
+#myPoster .mp-chosen{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid #ffffff14}
+#myPoster .mp-chosen img{width:42px;height:42px;border-radius:9px;object-fit:cover}
+#myPoster .mp-chosen b{font-size:14px;font-weight:550;flex:1;text-align:left}
+#myPoster .mp-chosen button{font-size:14px;color:#addaff;min-width:44px}
+#myPoster .mp-chosen button:last-child{color:#ff918c}
+#myPoster .mp-controls{margin-top:10px}
+#myPoster .mp-controls button{font-size:14px;padding:0 8px;color:#addaff}
+#myPoster .mp-preview{max-height:clamp(180px,calc(var(--mp-h) - 216px),720px);max-width:100%;border-radius:15px;display:block;object-fit:contain;margin:auto;-webkit-touch-callout:default;-webkit-user-select:auto}
+#myPoster .mp-error{font-size:14px;color:#ffc1bd;margin:12px 0}
+#myPoster .mp-sheet .mp-primary{font-size:16px;min-height:46px}
+@media (max-height:740px){
+ #myPoster .mp-main{grid-template-rows:55px minmax(0,1fr) 58px auto auto}
+ #myPoster .mp-info{padding:6px 0 10px}
+}
+@media (orientation:landscape) and (max-height:630px){
+ #myPoster .mp-main{width:min(100%,830px);margin:auto;grid-template-columns:minmax(0,1fr) minmax(255px,1fr);grid-template-rows:1fr 1fr auto 1fr;gap:4px 20px;padding:calc(10px + var(--mp-top)) max(20px,env(safe-area-inset-right)) calc(10px + var(--mp-bottom)) max(20px,env(safe-area-inset-left))}
+ #myPoster .mp-frame{grid-row:1/-1;grid-column:1;width:min(100%,calc((var(--mp-h) - 20px)*.595))}
+ #myPoster .mp-top,#myPoster .mp-tools,#myPoster .mp-save,#myPoster .mp-info{grid-column:2}
+ #myPoster .mp-tools button{font-size:14px;gap:6px}
+ #myPoster .mp-info{align-self:start}
+}
+@media (prefers-reduced-motion:no-preference){
+ #myPoster .mp-sheet{animation:mp-up .21s ease-out}
+ @keyframes mp-up{from{transform:translateY(26px);opacity:0}}
+}
