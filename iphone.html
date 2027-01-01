@@ -30,7 +30,7 @@ small{display:block;font-size:14px;color:#624836}
   <section>
     <noscript>Чтобы открыть вопросы, включи JavaScript в Safari.</noscript>
     <p role="status" id="status">Проверяю версию сборки…</p>
-    <a id="tryRound" href="./?round=83-12" hidden>Открыть вопрос</a>
+    <a id="tryRound" href="./?round=83-13" hidden>Открыть вопрос</a>
     <button id="retry" hidden>Повторить проверку</button>
     <dl>
       <div><dt>Браузер</dt><dd id="system">—</dd></div>
@@ -51,6 +51,9 @@ const os=navigator.userAgent.match(/iPhone OS ([\d_]+)/)
 const safari=navigator.userAgent.match(/Version\/([\d.]+)/)
 node('system').textContent=os?'iOS '+os[1].replace(/_/g,'.'):safari?'Safari '+safari[1]:'Веб-браузер'
 const labels={due:'Дошли до вопроса',direct:'Прямой вход',opening:'Начали открывать',visible:'Вопрос на экране',covered:'Вопрос перекрыт',ignored:'Автонажатие отменено',interrupted:'Показ прерван',skip:'Вопрос пропущен',answer:'Ответ записан',failed:'Ошибка показа'}
+labels.loading='Не загрузился код'
+labels.initializing='Сбой подготовки вопросов'
+labels.selection='Не удалось выбрать вопрос'
 function read(key){
   try{return JSON.parse(localStorage.getItem(key))}catch{return null}
 }
@@ -65,7 +68,7 @@ function refresh(){
   node('countdown').textContent=on&&answered<80?left+' '+(left===1?'шаг':left<5?'шага':'шагов'):'—'
   node('report').textContent=labels[events[events.length-1]]||
     (!answered&&flow.wait===6?'Счётчик обновился без ответа':'Нет данных о показе')
-  node('log').textContent=events.length?'Запись '+last.build+' · '+events.map(e=>labels[e]).join(' → '):''
+  node('log').textContent=events.length?'Запись '+last.build+' · '+events.map(e=>labels[e]).join(' → ')+(last.problem?' · '+last.problem:''):''
   link.textContent=answered===80?'Открыть викторину':'Открыть вопрос'
 }
 refresh()
@@ -92,13 +95,13 @@ async function update(){
 async function verify(){
   const page=await fetch(link.href,{cache:'no-store'})
   if(!page.ok)throw Error()
-  const version=(await page.text()).match(/assets\/quiz\.js\?v=hawkins-(\d+)-(\d+)/)
+  const html=await page.text()
+  const version=html.match(/assets\/quiz\.js\?v=hawkins-(\d+)-(\d+)/)
   if(!version)throw Error()
   const release=version[1]+'.'+version[2]
   node('build').textContent=release
-  if(+version[1]===83&&+version[2]<12)return false
-  const code=await fetch(version[0],{cache:'no-store'})
-  return code.ok&&(await code.text()).includes("const quizBuild='"+release+"'")
+  if(+version[1]===83&&+version[2]<13)return false
+  return html.includes("const quizBuild='"+release+"'")
 }
 async function start(){
   if(!await verify().catch(()=>false)){

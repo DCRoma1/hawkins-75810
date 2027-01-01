@@ -1,10 +1,12 @@
 const CACHE='hawkins-75810-v2', root=new URL(self.registration.scope).pathname
 // The previous worker stays active if a release fails to download. Commit the
 // new page, styles and scripts together. Reuse the saved books and audio.
-const release='hawkins-83-12'
+const release='hawkins-83-13'
 self.oninstall=e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE)
- if(await cache.match('index.html')){
+ // A cancelled offline download may hold the old scripts even though
+ // index.html never finished. Upgrade a partial download just like a full one.
+ if((await cache.keys()).length){
   const files=['iphone.html','restart.html','assets/hawkins-menu.css','assets/hawkins-dial.webp','assets/hawkins-house.webp','assets/hawkins-sleeves.webp','assets/cassette.css','assets/cassette.js','assets/edition.css','assets/inventory.css','assets/edition-sky.webp','assets/edition-episode-day.webp','assets/edition-episode-dusk.webp','assets/edition-episode-night.webp','assets/edition.js','assets/press.css','assets/keepsakes.css','assets/gazette.css','assets/gazette.js','assets/tickets.css','assets/tickets.js','assets/episodes-1.webp','assets/episodes-2.webp','assets/edition-house.webp','assets/yeseva.ttf','assets/yeseva-OFL.txt','assets/arcade.css','assets/arcade.js','assets/ride.css','assets/ride.js','assets/rewind.css','assets/rewind.js','assets/studio.css','assets/studio.js','assets/arcade-MIT.txt','assets/manrope-medium.woff2','assets/manrope-demi.woff2','assets/manrope-bold.woff2','assets/manrope-OFL.txt','assets/collection.webp','assets/dusk.webp','assets/signal.css','assets/signal.js','assets/quests.css','assets/quests.js','assets/diary.css','assets/diary.js','assets/journey.css','assets/journey.js','assets/transfer.js','app.js','cinema.css','assets/stories.js','assets/quiz.js','assets/quiz.css','assets/guide.css','assets/guide.js','assets/steps.js','assets/worlds.css','assets/worlds.js','assets/living.webp','assets/other.webp','assets/poster.css','assets/poster.js','assets/poster-cover.webp','assets/night.png','assets/title.ttf','assets/title-OFL.txt','files.json','index.html']
   const saved=await cache.match('files.json')
   const prior=saved?await saved.json().catch(()=>({})):{}

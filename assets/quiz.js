@@ -1,4 +1,6 @@
 // The original 80 slot IDs and correct answer indices are part of HK1 saves.
+const quizBoot=window.roundBoot||{direct:new URLSearchParams(location.search).has('round')}
+quizBoot.started=true
 // 'diagrams' is the original key for slots 20–39, now mysteries about the show.
 const bank=questions.map(([question,choices,correct,why],i)=>({
   chapter:i>>1,kind:'choice',question,options:choices.split('|'),correct,why
@@ -27,6 +29,12 @@ const pending=pair=>pair.ids.some(i=>!answered(i))
 const hasStarted=pair=>pair.ids.some(answered)
 // Count forward gestures independently of the check marks on the printed pages.
 const pace=Object.assign({steps:[],seen:{},shown:[],opened:[],count:0,wait:3,recent:[],last:null,practice:0},getStore('hawkinsFlow1',{}))
+// Older/offline saves can be partial. Never discard the saved answers or step.
+if(!pace.seen||typeof pace.seen!=='object'||Array.isArray(pace.seen))pace.seen={}
+if(!Number.isInteger(pace.count)||pace.count<0)pace.count=0
+for(const field of ['shown','opened','recent']){
+  if(!Array.isArray(pace[field]))pace[field]=[]
+}
 const savePace=()=>remember('hawkinsFlow1',pace)
 // Repair legacy counters without touching the book, answers or achievements.
 const validPractice=Number.isInteger(pace.practice)&&pace.practice>=0&&pace.practice<2147483647
@@ -48,14 +56,18 @@ for(let id=20;id<60;id++){
   clues.set(q.index,q)
 }
 const atStep=(i,k)=>clues.get(i)?.slot===k?clues.get(i):null
+// WebKit 16 loses the loop binding when a function declaration is hoisted
+// out of this block (ReferenceError: Can't find variable: c).
+function addQuizPair(c,name,ids,kind){
+  pairs.push({name,c,ids,kind,key:c+'-'+kind})
+}
 for(let c=0;c<groups.length;c++){
   const j=2*c
   const name=['Сигнал шерифа','Азбука огней','Позывной Уилла','Ответ из дома','Код на стене','Эхо из Изнанки','Два мира · Лозы','Два мира · Лампа','Два мира · Гирлянда','Два мира · Послание'][c]
-  function add(title,ids,kind){pairs.push({name:title,c,ids,kind,key:c+'-'+kind})}
-  add(name,[70+c,j],'signal')
-  add('За кадром',[j+40,j+20],'early')
-  add('Поиск улик',[60+c,j+1],'spot')
-  add('Тайны Хоукинса',[j+41,j+21],'late')
+  addQuizPair(c,name,[70+c,j],'signal')
+  addQuizPair(c,'За кадром',[j+40,j+20],'early')
+  addQuizPair(c,'Поиск улик',[60+c,j+1],'spot')
+  addQuizPair(c,'Тайны Хоукинса',[j+41,j+21],'late')
 }
 const activeChapter=c=>c===pages[pos][2]||c===0||groups[c].ids.some(i=>checked.has(i))||pace.opened.includes(c)
 const seenFact=i=>pace.seen[i]!==undefined||checked.has(bank[i].index)
@@ -75,7 +87,7 @@ function signalLabel(){
   const btn=$('nextSignal')
   if(!btn)return
   // Each of the last six printed pages is a single step.
-  const game=window.journey?.upcoming(pace.wait-pace.steps.length)
+  const game=window.journey?.upcoming?.(pace.wait-pace.steps.length)
   const left=game?.left??Math.min(pace.wait-pace.steps.length,pages.length-pos)
   btn.classList.toggle('soon',!automatic||left<=1)
   btn.textContent=!automatic?'Включить вопросы':!game&&played()===bank.length?'Викторина · 80/80':
@@ -87,14 +99,13 @@ function signalLabel(){
 // The countdown belongs to an answer or an intentional skip, never to showing
 // the question, starting the light sequence or a browser dismissing a dialog.
 let pendingRound=null
-const quizBuild='83.12'
+const quizBuild='83.13'
 // Keep just the last attempt on this device. No answers, photos or user agent.
 let quizEvents=[]
-const directQuestion=new URLSearchParams(location.search).has('round')
 function markQuiz(event){
   quizEvents.push(event)
   quizEvents=quizEvents.slice(-6)
-  try{localStorage.setItem('hawkinsQuizCheck',JSON.stringify({build:quizBuild,events:quizEvents}))}catch{}
+  try{localStorage.setItem('hawkinsQuizCheck',JSON.stringify({build:quizBuild,events:quizEvents,problem:quizBoot.problem}))}catch{}
 }
 function acceptRound(reason){
   if(!pendingRound)return
@@ -176,7 +187,7 @@ function advanceQuiz(i,k,built=false){
   if(document.querySelector('dialog[open],#quiz[open]'))return
   const c=pages[i][2],finish=built&&allDone(c)
   // Look up the event for the panel we left, exactly as its countdown did.
-  const game=automatic&&window.journey?.upcoming(1,i,k)
+  const game=automatic&&window.journey?.upcoming?.(1,i,k)
   const more=played()<bank.length
   if(more){
     if(!pace.opened.includes(c))pace.opened.push(c)
@@ -194,7 +205,7 @@ function advanceQuiz(i,k,built=false){
     if(automatic)pace.steps.push(i+'/'+k)
     savePace();signalLabel()
   }
-  window.journey?.onStep(c,finish)
+  window.journey?.onStep?.(c,finish)
 }
 function openQuiz(){
   const c=pages[pos][2]
@@ -212,7 +223,7 @@ function togglePrompts(value){
 }
 $('nextSignal').onclick=()=>{
   if(!automatic){togglePrompts(true);return}
-  const game=window.journey?.upcoming(pace.wait-pace.steps.length)
+  const game=window.journey?.upcoming?.(pace.wait-pace.steps.length)
   if(game){window.journey.immediate(game);return}
   if(played()===bank.length||pos===pages.length-1&&checked.has(pos)){hub();return}
   nextRound(pages[pos][2])
@@ -409,13 +420,21 @@ quiz.addEventListener('close',()=>{
   if(pace.last){pace.last=null;savePace()}
   signalLabel()
 })
+quizBoot.ready=true
 window.addEventListener('DOMContentLoaded',()=>{
-  if(directQuestion){
+  if(quizBoot.direct){
     markQuiz('direct')
-    openQuiz()
-    const here=new URL(location.href)
-    here.searchParams.delete('round')
-    history.replaceState(history.state,'',here.href)
+    try{openQuiz()}catch(error){
+      console.error('Quiz selection',error)
+      markQuiz('selection')
+      $('roundIssue').hidden=false
+      return
+    }
+    try{
+      const here=new URL(location.href)
+      here.searchParams.delete('round')
+      history.replaceState(history.state,'',here.href)
+    }catch{/* The question works even when history is unavailable. */}
     return
   }
   const unfinished=pairs.find(p=>p.key===pace.last&&pending(p))
