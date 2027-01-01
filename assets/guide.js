@@ -10,6 +10,22 @@
    remember('hawkinsSteps2',{page:pos,slot,partial})
  }
  const clearZoom=()=>{x=y=0;z=1;drag=null;pinch=0;touches.clear()}
+ window.resumeTransferredProgress=()=>{
+   const book=getStore('hawkins75810_v1',{})
+   const panels=getStore('hawkinsSteps2',{})
+   checked.clear()
+   book.done.forEach(i=>checked.add(i))
+   for(const key of Object.keys(partial))delete partial[key]
+   Object.assign(partial,panels.partial)
+   lastIndex=book.pos
+   slot=panels.slot
+   Object.assign(results,getStore('hawkinsQuiz1',{}))
+   Object.assign(pace,getStore('hawkinsFlow1',{}))
+   automatic=getStore('hawkinsPrompts',true)
+   quizBadge()
+   clearZoom()
+   go(book.pos)
+ }
  window.currentSlot=()=>slot
  function visit(i){
    hideMessage()

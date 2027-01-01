@@ -87,7 +87,7 @@
       if (correct === true) {
         label = won ? 'Верно! Огонёк уже твой' : 'Верно! Ты зажёг огонёк';
         won = true;
-        try { localStorage.setItem(awardKey, '1'); } catch {}
+        try { localStorage.setItem(awardKey, '1'); window.progressBridge?.changed(); } catch {}
         feedback.classList.add('tw-lit');
       } else if (correct === false) {
         label = 'Присмотрись к проводу';

@@ -195,3 +195,26 @@ body{overscroll-behavior:none}
 /* Messages never cover the controls used to navigate or dismiss a hint. */
 body #toast{top:calc(10px + env(safe-area-inset-top));bottom:auto;max-width:min(92vw,490px);pointer-events:none}
 @media(min-height:700px){#desk #stepHelp #nextSignal{min-height:40px}}
+/* Installation and local progress import */
+#shelf #carryOpen,#device #carryDevice{display:flex;align-items:center;justify-content:space-between;color:#dedfe8;background:transparent;border:none;text-align:left;padding:8px 3px;width:100%;font-size:15px;font-weight:540;min-height:44px}
+#shelf #carryOpen span{font-size:23px;color:#aeb2bc}
+#device #carryDevice{color:var(--hot)}
+#carry{background:#101116;color:#f9f9fa;padding:0 17px 17px;width:min(442px,calc(100vw - 20px));max-height:90dvh;max-width:calc(100vw - 20px);border-radius:24px;border:1px solid #ffffff18;overscroll-behavior:contain}
+#carry .sheetHead button{min-height:44px;min-width:44px;font-size:22px}
+#carry h2{font-size:clamp(18px,5.4vw,22px);line-height:1.2;letter-spacing:-.4px}
+#carry .carrySummary{background:#1d1f26;padding:13px 14px;border-radius:14px;font-size:15px;color:#d5d6df;line-height:1.55;white-space:pre-line}
+#carry .carrySummary::first-line{font-size:17px;font-weight:650;color:#fafafa}
+#carry p{font-size:15px;line-height:1.45;margin:12px 0}
+#carry #carryPrivacy{font-size:13px;color:#b9bbc6}
+#carryCopy,#carryApply{font-size:16px;min-height:48px;width:100%;border-radius:40px}
+#carry #carryCopy{border:0;color:#111217;background:#f7f7f9}
+#carry #carryCopy.secondary{background:none;color:#c9ddff;font-size:14px;margin-top:10px}
+#carry #carryOut{margin-top:8px}
+#carry #carryApply{background:#fafafa;color:#121318;border:0}
+@media(max-width:360px){#carry .carrySummary{font-size:13px;padding:10px}}
+#carry summary{padding:13px 2px;min-height:44px;cursor:pointer;font-weight:600}
+#carry details{margin-top:6px}
+#carry textarea{box-sizing:border-box;width:100%;max-width:100%;min-height:85px;color:#fafafd;background:#191a20;padding:12px;border:1px solid #42434c;border-radius:14px;resize:vertical;word-break:break-all;font-size:16px}
+#carry #carryStatus{color:#ffd9b1;margin-bottom:2px}
+#carry #carryStatus:empty{display:none}
+#carry [hidden]{display:none!important}

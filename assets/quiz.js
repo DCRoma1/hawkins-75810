@@ -10,7 +10,7 @@ const score=()=>bank.filter((q,i)=>right(i)).length
 const played=()=>bank.filter((q,i)=>answered(i)).length
 const getStore=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function remember(key,value){
-  try{localStorage.setItem(key,JSON.stringify(value))}catch{say('Не удалось сохранить результат на этом устройстве.')}
+  try{localStorage.setItem(key,JSON.stringify(value));window.progressBridge?.changed()}catch{say('Не удалось сохранить результат на этом устройстве.')}
 }
 const stored=getStore('hawkinsQuiz1',{}),results={}
 bank.forEach((q,i)=>{

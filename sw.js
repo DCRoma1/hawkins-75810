@@ -5,8 +5,8 @@ self.onactivate=e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE)
  if(!await cache.match('index.html'))return
  try{
- // Refresh the shell on existing offline installs, including step gestures during image loading.
- const files=['app.js','cinema.css','assets/stories.js','assets/quiz.js','assets/quiz.css','assets/guide.css','assets/guide.js','assets/steps.js','assets/worlds.css','assets/worlds.js','assets/living.webp','assets/other.webp','assets/poster.css','assets/poster.js','assets/poster-cover.webp','assets/night.png','assets/title.ttf','assets/title-OFL.txt','files.json','index.html']
+ // Cache the transfer module before activating the updated installation screen.
+ const files=['assets/transfer.js','app.js','cinema.css','assets/stories.js','assets/quiz.js','assets/quiz.css','assets/guide.css','assets/guide.js','assets/steps.js','assets/worlds.css','assets/worlds.js','assets/living.webp','assets/other.webp','assets/poster.css','assets/poster.js','assets/poster-cover.webp','assets/night.png','assets/title.ttf','assets/title-OFL.txt','files.json','index.html']
  const updates=await Promise.all(files.map(f=>fetch(f,{cache:'reload'})))
  if(updates.every(r=>r.ok&&!r.redirected))for(let i=0;i<files.length;i++)await cache.put(files[i],updates[i])
  }catch{}
