@@ -16,6 +16,20 @@ $('light').hidden=!navigator.wakeLock
 $('light').onclick=async()=>{if(lock){keep=false;await lock.release()}else{keep=true;await illuminate()}}
 document.addEventListener('visibilitychange',illuminate)
 const cacheName='hawkins-75810-v2'
+async function fetchFile(f){
+ for(let attempt=0;attempt<3;attempt++){
+  const controller=new AbortController()
+  const timeout=setTimeout(()=>controller.abort(),f.endsWith('.wav')?120000:35000)
+  try{
+   const response=await fetch(f,{cache:'no-store',signal:controller.signal})
+   if(!response.ok||response.redirected)throw Error(f)
+   return await response.blob()
+  }catch(e){
+   if(!navigator.onLine||attempt===2)throw e
+   await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)))
+  }finally{clearTimeout(timeout)}
+ }
+}
 async function prepare(save){
  if(busy)return
  busy=true;dload.disabled=true
@@ -24,7 +38,7 @@ async function prepare(save){
  registration=registration||await navigator.serviceWorker.register('./sw.js')
  await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),15000))])
  const cache=await caches.open(cacheName)
- const specs=await (await cache.match('files.json')||await fetch('files.json')).json()
+ const specs=await (await cache.match('files.json')||new Response(await fetchFile('files.json'))).json()
  const files=Object.keys(specs)
  const have=new Set((await cache.keys()).map(r=>r.url))
  const missing=files.filter(f=>!have.has(new URL(f,document.baseURI).href))
@@ -43,9 +57,7 @@ async function prepare(save){
  while(missing.length&&!failed){
  const f=missing.shift()
  try{
- const response=await fetch(f,{cache:'no-store'})
- if(!response.ok||response.redirected)throw Error(f)
- const data=await response.blob()
+ const data=await fetchFile(f)
  if(!data.size||specs[f]&&specs[f]!==data.size||f!=='index.html'&&data.type.includes('text/html'))throw Error(f)
  if(f==='index.html'&&!(await data.text()).includes('id="deviceMsg"'))throw Error(f)
  await cache.put(f,new Response(data,{headers:{'Content-Type':f.endsWith('.js')?'text/javascript':f.endsWith('.wav')?'audio/wav':f.endsWith('.html')?'text/html;charset=utf-8':data.type}}))
@@ -57,7 +69,7 @@ async function prepare(save){
  if(failed)throw done.find(d=>d.status==='rejected').reason
  }
  dload.hidden=count===files.length
- dload.textContent=count?'Продолжить загрузку':'Скачать для офлайна · 73 МБ'
+ dload.textContent=count?'Продолжить загрузку':'Скачать для офлайна · 75 МБ'
  }catch(e){
  message.textContent=save?'Не удалось закончить загрузку. Проверь сеть и свободное место. Уже сохранённые файлы останутся.':'Для загрузки открой сайт в Safari или Chrome с доступом к интернету.'
  dload.textContent='Повторить загрузку'

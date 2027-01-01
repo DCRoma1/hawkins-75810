@@ -5,8 +5,9 @@ self.onactivate=e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE)
  if(!await cache.match('index.html'))return
  try{
- const r=await fetch('index.html',{cache:'reload'})
- if(r.ok&&!r.redirected&&(await r.clone().text()).includes('ed.9001847a-5a42-a651-a792-ae2f072cfd44'))await cache.put('index.html',r)
+ const files=['app.js','cinema.css','assets/night.png','files.json','index.html']
+ const updates=await Promise.all(files.map(f=>fetch(f,{cache:'reload'})))
+ if(updates.every(r=>r.ok&&!r.redirected))for(let i=0;i<files.length;i++)await cache.put(files[i],updates[i])
  }catch{}
 })())
 self.onfetch=e=>{
@@ -15,7 +16,7 @@ self.onfetch=e=>{
  if(!u.pathname.startsWith(root))return
  const relative=u.pathname.slice(root.length)
  if(!relative||relative==='index.html'){u.pathname=root+'index.html';u.search=''}
- else if(!/^\/(assets\/|icon-|app\.js|manifest\.webmanifest|files\.json)/.test('/'+relative))return
+ else if(!/^\/(assets\/|cinema\.css|icon-|app\.js|manifest\.webmanifest|files\.json)/.test('/'+relative))return
  e.respondWith((async()=>{
   const res=await (await caches.open(CACHE)).match(u.href)
   if(!res)return fetch(r)
