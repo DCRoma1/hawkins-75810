@@ -72,7 +72,7 @@ footer a{color:#952313;text-decoration:underline;text-underline-offset:4px}
 <section id="warning" role="alert" hidden></section>
 <footer id="diagnostics">
 <small id="status" role="status">Проверяю версию инструкции…</small>
-<a id="testQuiz" href="./#quiz-check" hidden>Проверить викторину без сброса</a>
+<a id="testQuiz" href="./?round=83-12" hidden>Проверить викторину без сброса</a>
 <small id="testHint" hidden>В этой вкладке вопросы откроются прямо на странице.</small>
 </footer>
 </main>
@@ -194,7 +194,7 @@ async function checkVersion(){
   const index=await fetch(app.href,{cache:'no-store'})
   if(!index.ok)throw Error()
   const release=(await index.text()).match(/assets\/quiz\.js\?v=hawkins-(\d+)-(\d+)/)
-  if(!release||+release[1]===83&&+release[2]<11)throw Error()
+  if(!release||+release[1]===83&&+release[2]<12)throw Error()
   return release[1]+'.'+release[2]
 }
 let timer=setTimeout(()=>{$('status').textContent='Обновление ещё идёт. Сброс доступен уже сейчас.'},8000)

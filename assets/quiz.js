@@ -84,28 +84,38 @@ function signalLabel(){
   btn.title=automatic?'Начать раунд сейчас':'Включить автовопросы'
   btn.setAttribute('aria-label',btn.textContent.replace('  ›','')+(btn.textContent.includes('через')?'. Начать сейчас':''))
 }
-// The browser can dismiss or fail to display a dialog. A new countdown
-// starts only once the player interacts with the round or dismisses it.
+// The countdown belongs to an answer or an intentional skip, never to showing
+// the question, starting the light sequence or a browser dismissing a dialog.
 let pendingRound=null
-// The optional in-page test only affects this visit.
-let useQuizSheet=false
-function acceptRound(){
+const quizBuild='83.12'
+// Keep just the last attempt on this device. No answers, photos or user agent.
+let quizEvents=[]
+const directQuestion=new URLSearchParams(location.search).has('round')
+function markQuiz(event){
+  quizEvents.push(event)
+  quizEvents=quizEvents.slice(-6)
+  try{localStorage.setItem('hawkinsQuizCheck',JSON.stringify({build:quizBuild,events:quizEvents}))}catch{}
+}
+function acceptRound(reason){
   if(!pendingRound)return
   const p=pendingRound
   pendingRound=null
+  markQuiz(reason)
   if(p.key==='practice')pace.practice++
   else if(!pace.shown.includes(p.key))pace.shown.push(p.key)
   pace.steps=[];pace.wait=6
   savePace();signalLabel()
 }
-quiz.addEventListener('click',e=>{
-  if(e.target.closest('button'))acceptRound()
-},true)
-// An unsolicited native dismiss must not consume the promised question.
+// Do not treat script-generated clicks on the close/skip buttons as taps.
+function leaveQuiz(e){
+  if(!e.isTrusted){markQuiz('ignored');return}
+  acceptRound('skip')
+  closeQuiz()
+}
 quiz.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return
-  acceptRound()
-  if(quiz.classList.contains('quiz-fallback')){e.preventDefault();quiz.close()}
+  e.preventDefault()
+  leaveQuiz(e)
 })
 // Bonus transmissions are independent of the builder's page and step history.
 const transmissions=[
@@ -163,7 +173,7 @@ function nextRound(c){
   else startPair(miniRound(),true)
 }
 function advanceQuiz(i,k,built=false){
-  if(document.querySelector('dialog[open]'))return
+  if(document.querySelector('dialog[open],#quiz[open]'))return
   const c=pages[i][2],finish=built&&allDone(c)
   // Look up the event for the panel we left, exactly as its countdown did.
   const game=automatic&&window.journey?.upcoming(1,i,k)
@@ -177,6 +187,8 @@ function advanceQuiz(i,k,built=false){
   if(game)window.journey.immediate(game)
   else if(more&&automatic&&(pace.steps.length+1>=pace.wait||i===pages.length-1)){
     // Keep the last tick until a question has actually opened.
+    quizEvents=[]
+    markQuiz('due')
     nextRound(c)
   }else if(more){
     if(automatic)pace.steps.push(i+'/'+k)
@@ -266,6 +278,7 @@ function showClue(slot){
 }
 function clearSheet(title,label){
   playToken++
+  $('roundIssue').hidden=true
   scene.replaceChildren();answers.replaceChildren();feedback.replaceChildren()
   $('qnum').textContent=label
   $('question').textContent=title
@@ -273,17 +286,14 @@ function clearSheet(title,label){
   $('qscore').replaceChildren()
   quiz.removeAttribute('style')
   quiz.dataset.view=''
-  if(!quiz.open){
-    quiz.classList.remove('quiz-fallback')
-    if(!useQuizSheet){
-      try{quiz.showModal()}catch{ /* Use a fixed sheet if the browser rejects the modal. */ }
-    }
-    if(!quiz.open||!quiz.offsetHeight||getComputedStyle(quiz).visibility==='hidden'){
-      quiz.classList.add('quiz-fallback')
-      quiz.setAttribute('open','')
-      quiz.setAttribute('aria-modal','true')
-      $('desk').inert=true
-    }
+  if(!quiz.hasAttribute('open')){
+    // The question is its own screen. No showModal, backdrop or top-layer
+    // transition, even on Safari versions that implement only part of dialog.
+    quiz.hidden=false
+    quiz.setAttribute('open','')
+    document.body.classList.add('reading-quiz')
+    $('desk').inert=true
+    $('desk').setAttribute('aria-hidden','true')
   }
   $('question').focus({preventScroll:true})
   quiz.scrollTop=0
@@ -296,7 +306,7 @@ function hub(){
   scene.append(sample)
   const ready=pairs.filter(p=>openPair(p)&&pending(p))
   const current=pages[pos][2]
-  const next=ready.find(p=>p.c===current&&hasStarted(p))??ready.find(p=>p.c===current)??ready.at(-1)
+  const next=ready.find(p=>p.c===current&&hasStarted(p))??ready.find(p=>p.c===current)??ready[ready.length-1]
   const select=el('select','roundPicker')
   select.setAttribute('aria-label','Этап викторины')
   groups.forEach((g,i)=>select.add(new Option((i+1)+' · '+g.name,i)))
@@ -350,7 +360,30 @@ function startPair(pair,sample=false){
   pendingRound=null
   active=pair;trial=sample||!pending(pair)
   step=!sample&&answered(pair.ids[0])&&!answered(pair.ids[1])?1:0
-  ask()
+  markQuiz('opening')
+  try{ask()}catch(error){
+    console.error('Quiz render',error)
+    markQuiz('failed')
+    closeQuiz()
+    $('roundIssue').hidden=false
+    return
+  }
+  const token=playToken
+  requestAnimationFrame(()=>{
+    if(token!==playToken||!quiz.hasAttribute('open'))return
+    const top=document.elementFromPoint(innerWidth/2,innerHeight/2)
+    if(quiz.contains(top)){markQuiz('visible');return}
+    // Wait for the end of a screen change before reporting an obstruction.
+    setTimeout(()=>{
+      if(token!==playToken||!quiz.hasAttribute('open'))return
+      if(quiz.contains(document.elementFromPoint(innerWidth/2,innerHeight/2))){markQuiz('visible');return}
+      markQuiz('covered')
+      if(!quiz.getClientRects().length||getComputedStyle(quiz).visibility==='hidden'){
+        closeQuiz()
+        $('roundIssue').hidden=false
+      }
+    },300)
+  })
   if(!trial||pair.key==='practice'){
     pendingRound=pair
     if(!trial)pace.last=pair.key
@@ -358,22 +391,35 @@ function startPair(pair,sample=false){
   }
 }
 $('challenge').onclick=hub
-$('qclose').onclick=()=>quiz.close()
-quiz.onclose=()=>{
-  if(quiz.open)return
-  if(quiz.classList.contains('quiz-fallback')){
-    $('desk').inert=false
-    quiz.removeAttribute('aria-modal')
-    quiz.classList.remove('quiz-fallback')
-  }
+$('qclose').onclick=leaveQuiz
+function closeQuiz(){
+  if(!quiz.hasAttribute('open'))return
+  quiz.hidden=true
+  quiz.removeAttribute('open')
+  quiz.dispatchEvent(new Event('close'))
+}
+quiz.addEventListener('close',()=>{
+  if(quiz.hasAttribute('open'))return
+  document.body.classList.remove('reading-quiz')
+  $('desk').inert=false
+  $('desk').removeAttribute('aria-hidden')
+  if(pendingRound)markQuiz('interrupted')
   pendingRound=null
   playToken++
   if(pace.last){pace.last=null;savePace()}
   signalLabel()
-}
+})
 window.addEventListener('DOMContentLoaded',()=>{
+  if(directQuestion){
+    markQuiz('direct')
+    openQuiz()
+    const here=new URL(location.href)
+    here.searchParams.delete('round')
+    history.replaceState(history.state,'',here.href)
+    return
+  }
   const unfinished=pairs.find(p=>p.key===pace.last&&pending(p))
-  if(automatic&&unfinished&&!location.hash&&!document.querySelector('dialog[open]'))startPair(unfinished)
+  if(automatic&&unfinished&&!location.hash&&!document.querySelector('dialog[open],#quiz[open]'))startPair(unfinished)
 })
 
 
@@ -555,7 +601,7 @@ function sequenceScene(q,selected,submit){
     return
   }
   let entered=[],playing=false,attempt=0
-  const current=()=>quiz.open&&token===playToken&&row.isConnected
+  const current=()=>quiz.hasAttribute('open')&&token===playToken&&row.isConnected
   function refresh(){
     out.replaceChildren(...path.map((_,i)=>{
       const key=entered[i],index=options.indexOf(key)
@@ -653,17 +699,18 @@ function ask(){
     next.textContent=more?(done?'Второй вопрос':'Пропустить вопрос'):
       $('chapterOffer')?.textContent||'Вернуться к сборке'
     next.classList.toggle('primary',done)
-    next.onclick=()=>{
-      if(!quiz.open)return
+    next.onclick=e=>{
+      if(!quiz.hasAttribute('open'))return
+      if(!e.isTrusted){markQuiz('ignored');return}
+      acceptRound('skip')
       if(more){step=1;ask()}
-      else if($('chapterOffer'))$('chapterOffer').click()
-      else quiz.close()
+      else closeQuiz()
     }
   }
   navigation(prev!==undefined)
   const submit=value=>{
-    if(submitted||token!==playToken||!quiz.open)return
-    acceptRound()
+    if(submitted||token!==playToken||!quiz.hasAttribute('open'))return
+    acceptRound('answer')
     submitted=true
     // Invalidate any pending animation first. Do not let sound, a stale preview or
     // an unavailable store prevent showing the solution or moving on.

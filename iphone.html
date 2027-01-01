@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08161d">
+<title>Проверка викторины · Дом Байерсов</title>
+<style>
+@font-face{font-family:Yeseva;src:url(assets/yeseva.ttf);font-display:swap}
+@font-face{font-family:Manrope;src:url(assets/manrope-medium.woff2);font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#08161d;color:#24180f;font:16px/1.45 Manrope,system-ui,sans-serif}
+main{max-width:510px;margin:auto;min-height:100vh;min-height:100dvh;background:#fff0d6;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+header{color:#fff0d6;background:linear-gradient(90deg,#02131bfa,#05101850),#101214 url(assets/hawkins-house.webp) center/cover;padding:calc(env(safe-area-inset-top) + 10px) 21px 23px}
+h1{font:normal clamp(31px,9vw,41px)/1.02 Yeseva,Georgia,serif;margin:15px 0 0;letter-spacing:-.035em}
+header a{display:inline-flex;align-items:center;min-height:44px;color:inherit}
+section{padding:6px 21px 0}
+p{margin:14px 0}
+#status{font-weight:700}
+a,button{font:inherit;touch-action:manipulation;cursor:pointer;text-decoration:none}
+#tryRound,#retry{display:flex;width:100%;align-items:center;justify-content:center;background:#b62413;color:#fff6e8;border:0;border-radius:8px;min-height:53px;font-size:18px;font-weight:700}
+dl{font-size:15px;border-top:3px double #ba3823;margin:22px 0 12px}
+dl div{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:1px solid #cc8c74;padding:9px 0}
+dd{margin:0;font-weight:bold;text-align:right}
+small{display:block;font-size:14px;color:#624836}
+</style>
+<main>
+  <header><a href="./">‹ &nbsp; К сборке</a><h1>Проверка<br>викторины</h1></header>
+  <section>
+    <noscript>Чтобы открыть вопросы, включи JavaScript в Safari.</noscript>
+    <p role="status" id="status">Проверяю версию сборки…</p>
+    <a id="tryRound" href="./?round=83-12" hidden>Открыть вопрос</a>
+    <button id="retry" hidden>Повторить проверку</button>
+    <dl>
+      <div><dt>Браузер</dt><dd id="system">—</dd></div>
+      <div><dt>Версия сборки</dt><dd id="build">Проверяю…</dd></div>
+      <div><dt>Автовопросы</dt><dd id="prompts">—</dd></div>
+      <div><dt>До вопроса</dt><dd id="countdown">—</dd></div>
+      <div><dt>Последний раунд</dt><dd id="report">—</dd></div>
+    </dl>
+    <small id="log"></small>
+    <p><small>Проверка работает на этом устройстве. Прогресс и ответы сохранятся. Если вопрос не открылся, вернись сюда и сделай снимок экрана.</small></p>
+  </section>
+</main>
+<script>
+'use strict'
+const node=id=>document.getElementById(id)
+const link=node('tryRound')
+const os=navigator.userAgent.match(/iPhone OS ([\d_]+)/)
+const safari=navigator.userAgent.match(/Version\/([\d.]+)/)
+node('system').textContent=os?'iOS '+os[1].replace(/_/g,'.'):safari?'Safari '+safari[1]:'Веб-браузер'
+const labels={due:'Дошли до вопроса',direct:'Прямой вход',opening:'Начали открывать',visible:'Вопрос на экране',covered:'Вопрос перекрыт',ignored:'Автонажатие отменено',interrupted:'Показ прерван',skip:'Вопрос пропущен',answer:'Ответ записан',failed:'Ошибка показа'}
+function read(key){
+  try{return JSON.parse(localStorage.getItem(key))}catch{return null}
+}
+function refresh(){
+  const flow=read('hawkinsFlow1')||{}
+  const last=read('hawkinsQuizCheck')||{}
+  const events=Array.isArray(last.events)?last.events.filter(e=>Object.prototype.hasOwnProperty.call(labels,e)):[]
+  const answered=Object.keys(read('hawkinsQuiz1')||{}).length
+  const on=read('hawkinsPrompts')!==false
+  const left=(flow.wait||3)-(flow.steps||[]).length
+  node('prompts').textContent=on?'Включены':'Выключены'
+  node('countdown').textContent=on&&answered<80?left+' '+(left===1?'шаг':left<5?'шага':'шагов'):'—'
+  node('report').textContent=labels[events[events.length-1]]||
+    (!answered&&flow.wait===6?'Счётчик обновился без ответа':'Нет данных о показе')
+  node('log').textContent=events.length?'Запись '+last.build+' · '+events.map(e=>labels[e]).join(' → '):''
+  link.textContent=answered===80?'Открыть викторину':'Открыть вопрос'
+}
+refresh()
+addEventListener('pageshow',refresh)
+addEventListener('storage',refresh)
+node('retry').onclick=()=>location.reload()
+// Old offline workers resolve every index URL to their saved copy. This
+// independent entry can update the worker before opening the guide.
+async function update(){
+  if(!('serviceWorker' in navigator)||!navigator.onLine)return
+  const reg=await navigator.serviceWorker.getRegistration(location.href)
+  if(!reg||reg.scope!==new URL('./',location.href).href)return
+  await reg.update()
+  const next=reg.installing||reg.waiting
+  if(!next)return
+  await new Promise(resolve=>{
+    function check(){
+      if(next.state==='activated'||next.state==='redundant')resolve()
+    }
+    next.addEventListener('statechange',check)
+    check()
+  })
+}
+async function verify(){
+  const page=await fetch(link.href,{cache:'no-store'})
+  if(!page.ok)throw Error()
+  const version=(await page.text()).match(/assets\/quiz\.js\?v=hawkins-(\d+)-(\d+)/)
+  if(!version)throw Error()
+  const release=version[1]+'.'+version[2]
+  node('build').textContent=release
+  if(+version[1]===83&&+version[2]<12)return false
+  const code=await fetch(version[0],{cache:'no-store'})
+  return code.ok&&(await code.text()).includes("const quizBuild='"+release+"'")
+}
+async function start(){
+  if(!await verify().catch(()=>false)){
+    node('status').textContent='Обновляю файлы викторины. Сохранения останутся на месте.'
+    await update().catch(()=>{})
+    if(!await verify())throw Error()
+  }
+  node('status').textContent='Вопрос откроется на отдельном экране. Перелистывать шаги не нужно.'
+  link.hidden=false
+}
+const timer=setTimeout(()=>{node('retry').hidden=false},16000)
+start().catch(()=>{
+  if(node('build').textContent==='Проверяю…')node('build').textContent='Не удалось проверить'
+  node('status').textContent='Не удалось загрузить свежую версию. Проверь подключение к интернету и повтори проверку.'
+  node('retry').hidden=false
+}).finally(()=>{clearTimeout(timer);if(!link.hidden)node('retry').hidden=true})
+</script>
+</html>

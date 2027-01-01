@@ -20,7 +20,7 @@
 
 /* Small printed spreads. The score and the next action stay in normal reading
    order; only the navigation stays in reach when a long explanation scrolls. */
-body dialog#quiz[data-view]{
+body div#quiz[data-view]{
   --q-bg:#fff1d7;--q-ink:#1e1814;--q-line:#b32011;--q-lit:#9c1c0e;
   --q-cta:#b92111;--q-button:#fff6e6;--q-good:#075e4d;--q-bad:#aa2617;--q-sky:#145878;
   --q-fade:color-mix(in srgb,var(--q-ink) 72%,var(--q-bg));
@@ -36,14 +36,14 @@ body dialog#quiz[data-view]{
   font:550 16px/1.4 var(--q-font);letter-spacing:-.012em;
   box-sizing:border-box;box-shadow:0 16px 80px #03081159
 }
-body[data-tone=dusk] dialog#quiz[data-view]{--q-radius:5px}
-body[data-tone=night] dialog#quiz[data-view]{
+body[data-tone=dusk] div#quiz[data-view]{--q-radius:5px}
+body[data-tone=night] div#quiz[data-view]{
   color-scheme:dark;--q-bg:#0b161d;--q-ink:#ffefd5;--q-line:#ff6648;--q-lit:#ff947b;
   --q-cta:var(--q-ink);--q-button:#1e1814;--q-good:#92e9bf;--q-bad:#ff947b;--q-sky:#96dcff
 }
-body.blue dialog#quiz[data-view]{--q-line:#146585;--q-lit:#165575;--q-cta:#165575;--q-button:#f7fbff}
-body.blue[data-tone=night] dialog#quiz[data-view]{--q-line:#82ccfe;--q-lit:#93dafa;--q-cta:#bbe7ff;--q-button:#101c25}
-body.edition-ready dialog#quiz[data-view]{
+body.blue div#quiz[data-view]{--q-line:#146585;--q-lit:#165575;--q-cta:#165575;--q-button:#f7fbff}
+body.blue[data-tone=night] div#quiz[data-view]{--q-line:#82ccfe;--q-lit:#93dafa;--q-cta:#bbe7ff;--q-button:#101c25}
+body.edition-ready div#quiz[data-view]{
   --q-serif:var(--ed-display,Yeseva,Georgia,serif);--q-radius:var(--ed-round,22px);
   --q-cta:var(--ed-button,#b92111);--q-button:var(--ed-on,#fff6e6);
   --q-bg:var(--ed-cover,#fff1d7);--q-ink:var(--ed-text,#1e1814);
@@ -51,10 +51,26 @@ body.edition-ready dialog#quiz[data-view]{
   --q-fade:var(--ed-sub,#5a4b40);
   background-image:var(--print-grain,none);background-size:164px;background-blend-mode:multiply
 }
-body dialog#quiz[data-view][open]{animation:none;display:flex;flex-direction:column}
-body dialog#quiz.quiz-fallback[open]{
-  display:flex;position:fixed;inset:0;margin:auto;z-index:2147483647;
+body div#quiz[data-view][open]{animation:none;display:flex;flex-direction:column}
+body.reading-quiz{overflow:hidden}
+#roundIssue{
+  position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:5%;width:90%;
+  padding:18px;text-align:center;background:#a3200d;color:#fff6e8;border-radius:12px;
+  font:bold 16px/1.4 Manrope,system-ui,sans-serif;z-index:2147483647
+}
+body.reading-quiz #desk{pointer-events:none}
+body.reading-quiz div#quiz[open]{
+  position:fixed;inset:0;margin:auto;z-index:2147483647;
   box-shadow:0 0 0 100vmax #070910bc;visibility:visible;opacity:1
+}
+@media(max-width:560px){
+  body.reading-quiz #desk{visibility:hidden}
+}
+@supports not (height:100dvh){
+  body.reading-quiz div#quiz[data-view][open]{
+    height:100%;max-height:100%;--q-gap:10px;
+  }
+  body #quiz[data-view] #qscene .hawkinsWire{--sky:72px;--bow:22px;--glass:52px;--wire-text:19px}
 }
 body #quiz[data-view]>*{flex:none;min-width:0}
 body #quiz[data-view] :is(button,select,input,summary){
@@ -303,7 +319,7 @@ body #quiz[data-view] .hawkinsWire ~ .dots span{
 }
 body #quiz[data-view] .hawkinsWire ~ .dots .done{color:var(--q-ink);border-color:var(--q-lit)}
 @media(orientation:portrait) and (max-height:735px){
-  body dialog#quiz:is([data-view=code],[data-view=lights]){--q-gap:9px}
+  body div#quiz:is([data-view=code],[data-view=lights]){--q-gap:9px}
   body #quiz[data-view] #qscene .hawkinsWire{--sky:clamp(55px,calc(27dvh - 94px),110px);--bow:22px;--glass:clamp(46px,8dvh,58px);padding-bottom:7px}
   body #quiz[data-view] #qscene .hawkinsWire ~ .dots{margin:3px auto 7px;min-height:30px}
   body #quiz[data-view] #qscene .hawkinsWire ~ .help{font-size:13px;margin:8px auto 10px}
@@ -324,10 +340,10 @@ body #quiz .solved{padding:15px;background:var(--q-pale);border:0;border-radius:
 body #quiz .solved ol{text-align:left;padding-left:21px;margin-bottom:0;color:var(--q-ink)}
 body #quiz .solved small{font:650 15px/1.35 var(--q-font);letter-spacing:0}
 @media(max-width:560px),(max-height:615px){
-  body dialog#quiz[data-view]{height:100dvh;border-radius:0}
+  body div#quiz[data-view]{height:100dvh;border-radius:0}
 }
 @media(max-height:645px){
-  body dialog#quiz[data-view]{--q-gap:10px}
+  body div#quiz[data-view]{--q-gap:10px}
   body #quiz[data-view] #qhud{padding-block:max(5px,env(safe-area-inset-top)) 4px}
   body #quiz[data-view] #question{font-size:21px;line-height:1.12}
   body #quiz[data-view] #answers button,body #quiz[data-view] .orderRow button{padding-block:10px;min-height:44px}
@@ -338,7 +354,7 @@ body #quiz .solved small{font:650 15px/1.35 var(--q-font);letter-spacing:0}
   body #quiz .dots{margin:9px 0}
 }
 @media(orientation:landscape) and (max-height:550px){
-  body dialog#quiz[data-view]{max-width:100%;width:min(100%,850px);--q-pad:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+  body div#quiz[data-view]{max-width:100%;width:min(100%,850px);--q-pad:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right))}
   body #quiz[data-view] #question{font-size:21px;padding:0}
   body #quiz[data-view] #question::after{margin:8px auto}
   body #quiz .spot,body #quiz .worlds{max-width:min(55dvh,320px)}
@@ -346,7 +362,7 @@ body #quiz .solved small{font:650 15px/1.35 var(--q-font);letter-spacing:0}
   body #quiz[data-view] #qfoot{position:static}
   body #quiz[data-view=hub] .sample{min-height:110px}
   body #quiz[data-view] #qscore{font-size:12px}
-  body dialog#quiz[data-view]:not([data-view=hub])[open]{
+  body div#quiz[data-view]:not([data-view=hub])[open]{
     display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 3vw;
     grid-template-rows:auto auto auto auto 1fr auto;align-items:start
   }

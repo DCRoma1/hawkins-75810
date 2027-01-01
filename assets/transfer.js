@@ -244,7 +244,7 @@ window.createHandoff = function (catalogue) {
       window.addEventListener('storage',e=>{if(keys.includes(e.key))changed()})
     }
     if(notice)say(notice)
-    if(pending&&!document.querySelector('dialog[open]'))open()
+    if(pending&&!document.querySelector('dialog[open],#quiz[open]'))open()
   }
   document.addEventListener('DOMContentLoaded',mount,{once:true})
   return {changed}

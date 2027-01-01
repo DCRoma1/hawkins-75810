@@ -353,7 +353,7 @@
      // The announced activity always comes before the cover. A forward arrow
      // enters the new pack without marking the previous pack complete.
      if(layerDialog.open)layerDialog.addEventListener('close',show,{once:true})
-     else if(quiz.open){
+     else if(quiz.hasAttribute('open')){
        // A reload can restore an unfinished question at a package boundary.
        pace.cover={c,built,page:pos}
        savePace()
@@ -364,11 +364,15 @@
          offer.remove()
          delete pace.cover
          savePace()
-         if(quiz.open)quiz.close()
+         closeQuiz()
          show()
        }
-       const onClosed=()=>{if(!quiz.open)proceed()}
-       const offer=btn(final?'Открыть финал':'Перейти к следующей серии',proceed)
+       const onClosed=()=>{if(!quiz.hasAttribute('open'))proceed()}
+       const offer=btn(final?'Открыть финал':'Перейти к следующей серии',e=>{
+         if(!e.isTrusted)return
+         acceptRound('skip')
+         proceed()
+       })
        offer.id='chapterOffer'
        $('qhud').after(offer)
        quiz.addEventListener('close',onClosed)
@@ -381,7 +385,7 @@
    delete pace.cover
    savePace()
    if(page===pos&&Number.isInteger(c)&&groups[c]&&(!built||allDone(c))&&
-      !document.querySelector('dialog[open]:not(#quiz)'))onStep(c,!!built)
+      !document.querySelector('dialog[open]'))onStep(c,!!built)
  },{once:true})
  function upcoming(left,i=pos,k=currentSlot()){
    if(log.quiet)return null

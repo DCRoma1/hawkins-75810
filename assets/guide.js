@@ -830,7 +830,6 @@
    const hash=location.hash
    const cover=hash.match(/^#episode-([1-9]|10)$/)
    if(hash==='#quiz-check'){
-     useQuizSheet=true
      openQuiz()
      history.replaceState(null,'',location.pathname+location.search)
      return

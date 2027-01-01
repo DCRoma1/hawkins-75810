@@ -1,7 +1,7 @@
 // Shared instrument markings and navigation. The DOM owns all touch targets.
 ;(()=>{
  function shortcut(){
-   if(location.hash!=='#games'||document.querySelector('dialog[open]'))return
+   if(location.hash!=='#games'||document.querySelector('dialog[open],#quiz[open]'))return
    history.replaceState(history.state,'',location.pathname+location.search)
    window.journey.hubGames()
  }

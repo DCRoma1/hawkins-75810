@@ -61,11 +61,11 @@
  reduce.addEventListener?.('change',apply)
  // Keep hidden tabs and open overlays from spending energy on the scene.
  function freeze(){
-    desk.classList.toggle('paused-art',document.hidden||!!document.querySelector('dialog[open]'))
+    desk.classList.toggle('paused-art',document.hidden||!!document.querySelector('dialog[open],#quiz[open]'))
  }
  const dialogs=new MutationObserver(freeze)
  function followDialogs(){
-   document.querySelectorAll('dialog').forEach(d=>dialogs.observe(d,{attributes:true,attributeFilter:['open']}))
+   document.querySelectorAll('dialog,#quiz').forEach(d=>dialogs.observe(d,{attributes:true,attributeFilter:['open']}))
    freeze()
  }
  new MutationObserver(followDialogs).observe(body,{childList:true})
