@@ -164,7 +164,7 @@
       </div>`
     host.replaceChildren(root)
     const get = s => root.querySelector(s)
-    const field = get('.sg-field'), slider = get('input'), help = get('.sg-help')
+    const edge = get('.sg-edge'), field = get('.sg-field'), slider = get('input'), help = get('.sg-help')
     const head = get('h2'), text = get('p'), readout = get('.sg-display')
     const canvas = get('canvas'), c = canvas.getContext('2d')
     const [intro, prompt, victory, message] = guides[id]
@@ -216,7 +216,7 @@
       slider.max = radio ? 1023 : 100
       slider.value = radio ? frequency : 50
       slider.setAttribute('aria-label',radio ? 'Частота рации' : 'Граница двух миров')
-      get('.sg-edge').hidden=!diff
+      edge.hidden=!diff
       if(radio){
         const scale=document.createElement('div')
         scale.className='sg-scale'
@@ -253,16 +253,19 @@
         if(readout.lastChild.data!==display)readout.lastChild.data=display
         for(let i=0;i<lamps.children.length;i++)lamps.children[i].classList.toggle('lit',i<found.size)
       }else if(readout.textContent!==display)readout.textContent=display
-      const tone = portal ? 1-clamp((x-.47)/.28) : radio ? 1-clamp(Math.abs(frequency-983)/30)
-        : frost ? progress/100 : diff ? split : found.size/3
-      root.style.setProperty('--sg-tone','rgb('+[Math.round(138+117*tone),Math.round(207-92*tone),Math.round(245-158*tone)].join(',')+')')
-      root.closest('#journey')?.style.setProperty('--signal',root.style.getPropertyValue('--sg-tone'))
+      // The comparison draws its own divider. Never recolour the whole game dialog.
       if (diff) {
-        root.style.setProperty('--sg-cut',100*split+'%')
         slider.setAttribute('aria-valuetext','Хоукинс '+Math.round(split*100)+' %, Изнанка '+Math.round(100-split*100)+' %')
-      } else if (radio) {
-        root.style.setProperty('--sg-power',Math.round(1+tone*5))
-        slider.setAttribute('aria-valuetext',readout.textContent)
+      } else {
+        const tone = portal ? 1-clamp((x-.47)/.28) : radio ? 1-clamp(Math.abs(frequency-983)/30)
+          : frost ? progress/100 : found.size/3
+        const color='rgb('+[Math.round(138+117*tone),Math.round(207-92*tone),Math.round(245-158*tone)].join(',')+')'
+        root.closest('#journey')?.style.setProperty('--signal',color)
+        if (radio) {
+          readout.style.setProperty('--sg-tone',color)
+          readout.style.setProperty('--sg-power',Math.round(1+tone*5))
+          slider.setAttribute('aria-valuetext',readout.textContent)
+        }
       }
       schedule()
     }
@@ -286,7 +289,7 @@
       field.setAttribute('aria-disabled','true')
       slider.disabled=true
       get('.sg-track').hidden=true
-      get('.sg-edge').hidden=true
+      edge.hidden=true
       caption()
       win()
     }
@@ -472,6 +475,7 @@
       if(flash)drawBeam(now,t)
       if(!alive)return
       if(diff){
+        edge.style.setProperty('--sg-cut',100*split+'%')
         const offset=Math.round(split*size)
         if(offset<size)c.drawImage(cold,offset,0,size-offset,size,offset,0,size-offset,size)
         if(cursor||missed)circle(x*size,y*size,20,missed?'#ffa58a':'white',4,'#111a')

@@ -1,4 +1,5 @@
-// Preserve the order of the first 20 answers on phones with an older save.
+// The original 80 slot IDs and correct answer indices are part of HK1 saves.
+// 'diagrams' is the original key for slots 20–39, now mysteries about the show.
 const bank=questions.map(([question,choices,correct,why],i)=>({
   chapter:i>>1,kind:'choice',question,options:choices.split('|'),correct,why
 })).concat(stories.diagrams,stories.series,stories.spots,stories.special)
@@ -31,7 +32,6 @@ const anchors={"20": [27, 1], "21": [37, 2], "22": [46, 1], "23": [54, 0], "24":
 for(let id=20;id<60;id++){
   const q=bank[id]
   const [page,slot]=anchors[id]||[q.page,0]
-  q.picturePage=q.page
   q.page=page
   q.slot=slot
   q.index=indexOfPage(q.chapter,page)
@@ -41,12 +41,12 @@ for(let id=20;id<60;id++){
 const atStep=(i,k)=>clues.get(i)?.slot===k?clues.get(i):null
 for(let c=0;c<groups.length;c++){
   const j=2*c
-  const name=['Сигнал шерифа','Азбука огней','По порядку','Ответ из дома','Код на стене','Эхо из Изнанки','Два мира · Диван','Два мира · Крыльцо','Два мира · Гирлянда','Два мира · Под крышей'][c]
+  const name=['Сигнал шерифа','Азбука огней','Позывной Уилла','Ответ из дома','Код на стене','Эхо из Изнанки','Два мира · Лозы','Два мира · Лампа','Два мира · Гирлянда','Два мира · Послание'][c]
   function add(title,ids,kind){pairs.push({name:title,c,ids,kind,key:c+'-'+kind})}
   add(name,[70+c,j],'signal')
   add('За кадром',[j+40,j+20],'early')
-  add('Найди на схеме',[60+c,j+1],'spot')
-  add('Детали и факты',[j+41,j+21],'late')
+  add('Поиск улик',[60+c,j+1],'spot')
+  add('Тайны Хоукинса',[j+41,j+21],'late')
 }
 const activeChapter=c=>c===pages[pos][2]||c===0||groups[c].ids.some(i=>checked.has(i))||pace.opened.includes(c)
 const seenFact=i=>pace.seen[i]!==undefined||checked.has(bank[i].index)
@@ -81,40 +81,52 @@ function countRound(p){
   pace.last=p.key
   savePace();signalLabel()
 }
-// Alternate signals, words and recall tasks based on the last six visited panels.
+// Bonus transmissions are independent of the builder's page and step history.
+const transmissions=[
+  ['УИЛЛ','Кто пропал по дороге домой?','Мальчик с велосипедом вышел на связь.'],
+  ['МАЙК','Кто спрятал Одиннадцать у себя в подвале?','Майк открывает дверь. Можно спускаться.'],
+  ['БАРБ','Как друзья называют пропавшую подругу Нэнси?','Сигнал пришёл с вечеринки у бассейна.'],
+  ['ЭЛ','Как Майк коротко зовёт Одиннадцать?','На другом конце рации слышен голос девочки.'],
+  ['ВРАТА','Как в Хоукинсе называют проход в Изнанку?','Проход найден. Из темноты тянет холодом.'],
+  ['СОЛЬ','Что растворили в бассейне для поисков Уилла?','Одиннадцать держится на поверхности воды.'],
+  ['ЛУКАС','Кто из соседей Майка держит с ним связь по рации?','Лукас принял сигнал.'],
+  ['САРАЙ','Куда во дворе забежал Уилл, спасаясь от чудовища?','След тянется к двери сарая.'],
+  ['СВЕТ','Что подаёт знаки в доме Джойс, когда Уилл рядом?','Лампочка мигнула в ответ.'],
+  ['ДЖИМ','Как зовут шерифа Хоппера?','Джим принял вызов. Патруль уже в пути.'],
+  ['ВАФЛИ','Что Одиннадцать любит есть на завтрак?','Нашлась целая коробка Eggo.'],
+  ['НОЧЬ','Что наступает в Хоукинсе сразу после сумерек?','За окном уже темно. Пора включать фонарь.']
+]
+// Alternate the hidden object in each scene so the same print can tell a new story.
+const nightWatch=[
+  [[.752,.60],'На первом этаже ещё кто-то не спит. Коснись левого окна.','Из-за занавески льётся тёплый свет.'],
+  [[.518,.424],'Кто-то шёл к двери. Найди крупный след внизу крыльца.','Следы ведут прямо к дому.'],
+  [[.388,.609],'Над телевизором висит ещё один пейзаж. Найди его.','Небольшая картина прячется под гирляндой.'],
+  [[.738,.42],'На вышке горит маяк. Где приютился её смотритель?','У подножия вышки виден домик со светящимися окнами.'],
+  [[.746,.258],'Для связи нужна голубая лампочка. Зажги её.','Голубой огонь справа от красного.'],
+  [[.434,.731],'На столе лежит забытая газета. Найди её во тьме.','Даже в Изнанке на столике осталась газета.'],
+  [[.906,.211],'Коснись кирпичной трубы рядом с антенной.','Труба темнеет на фоне облаков.'],
+  [[.835,.123],'Подними взгляд. Найди водонапорную башню.','Сверху видны все огни Хоукинса.'],
+  [[.398,.297],'Прежде чем идти дальше, найди ручку открытой двери.','Слева на двери поблёскивает металл.'],
+  [[.82,.58],'Коснись руля, чтобы уехать от вышки.','Дорога свободна. Пора к остальным.']
+]
 function miniRound(){
   const round=pace.practice||0
   pace.practice=round+1
   savePace()
-  const words=['ЛЕС','ТЕНЬ','РАЦИЯ','ЛУКАС','ДВЕРЬ','ОГНИ','БАШНЯ','МАЙК','СОФА','НОЧЬ','ЗНАК','СЛЕД','ШЛЯПА','ДЫМ','ШИФР','ПОРТ','ВЕТКА','ЭФИР']
-  const code=i=>{
-    const seq=words[i%words.length]
-    const keys=[...new Set(seq+'ЬАКОВЛ')].slice(0,5).reverse().join('')
-    return {kind:'code',seq,keys,question:'Передай по гирлянде слово «'+seq+'».',why:'Сигнал получен!'}
-  }
-  // Traverse all 256 four-light patterns once before reusing a signal.
-  const seed=(Math.floor(round/2)*73+27)%256
-  const seq=Array.from({length:4},(_,j)=>String(1+((seed>>(j*2))&3))).join('')
-  const first=round%2?code(Math.floor(round/2)):
-    {kind:'lights',question:'Повтори сигнал гирлянды.',seq,why:'Частота поймана!'}
-  const rows=pace.recent.map(([i,k])=>{
-    const [b,page]=pages[i],file=b+'-'+page
-    const [number,,crop,total,tip]=buildSheets[file][k]
-    return {file,page,number,crop,total,tip}
-  })
-  const item=rows.slice().reverse().find(r=>r.number&&r.crop&&r.total>0)
-  const tips=[...new Set(rows.map(r=>r.tip).filter(Boolean))].slice(-3)
-  let second=code(Math.floor(round/2)+5)
-  if(tips.length===3&&(!item||round%3===1)){
-    second={kind:'order',options:tips,question:'В каком порядке ты проходил эти шаги?',why:'Это последовательность последних действий в инструкции.'}
-  }else if(item){
-    const {file,page,number,crop,total}=item
-    const lo=Math.max(1,total-1-round%4)
-    second={kind:'dial',options:Array.from({length:6},(_,i)=>String(lo+i)),correct:total-lo,
-      question:'Сколько деталей в рамке шага '+number+' на стр. '+page+'?',
-      why:'В рамке указано '+total+' шт. Считаем все экземпляры каждой детали.',preview:[file,crop]}
-  }
-  return {ids:[0,1],extra:[first,second],name:'Блиц',key:'practice'}
+  const n=Math.floor(round/2)
+  const [seq,question,why]=transmissions[n%transmissions.length]
+  const letters=[...new Set(seq+'ОКСМАНВР')].slice(0,5)
+  const offset=n%4+1
+  const code={kind:'code',seq,question,why,keys:letters.slice(offset).concat(letters.slice(0,offset)).join('')}
+  // Cycle through the four-lamp signals without repeating for 256 rounds.
+  const seed=(n*73+27)%256
+  const lights={kind:'lights',question:'Повтори сигнал гирлянды.',why:'Частота поймана!',
+    seq:Array.from({length:4},(_,j)=>String(1+((seed>>(j*2))&3))).join('')}
+  const i=(round*7+2)%nightWatch.length
+  const [target,prompt,note]=nightWatch[i]
+  const scene={...stories.spots[i],target,question:prompt,why:note}
+  const extra=round%2?[scene,code]:[lights,scene]
+  return {ids:[0,1],extra,name:'Ночной патруль',key:'practice'}
 }
 
 function nextRound(c){
@@ -142,7 +154,6 @@ function advanceQuiz(i,k,built=false){
   if(!automatic){savePace();if(finish)window.journey?.onStep(i,k,true);return}
   pace.count++
   pace.steps.push(key)
-  pace.recent.push([i,k]);pace.recent=pace.recent.slice(-6)
   if(!finish&&window.journey?.onStep(i,k,false))return
   if(pace.steps.length>=pace.wait||i===pages.length-1)nextRound(c)
   else{savePace();signalLabel()}
@@ -166,11 +177,11 @@ signalLabel()
 const medals=[
   ['Первый контакт',()=>score()>=1,'Первый верный ответ'],
   ['Без помех',()=>pairs.some(p=>p.ids.every(right)),'Оба ответа в паре верны'],
-  ['Острый глаз',()=>stories.spots.some((q,i)=>right(i+60)),'Найди предмет на схеме'],
+  ['Острый глаз',()=>stories.spots.some((q,i)=>right(i+60)),'Найди улику в Хоукинсе'],
   ['Связист',()=>[70,71,73,74,75].some(right),'Передай сигнал огнями'],
   ['Между мирами',()=>[76,77,78,79].some(right),'Сравни два мира и ответь верно'],
   ['Киноман',()=>stories.series.filter((q,i)=>right(i+40)).length>=5,'Пять верных ответов о съёмках и сериале'],
-  ['Мастер деталей',()=>stories.diagrams.filter((q,i)=>right(i+20)).length>=10,'Десять верных ответов по схемам'],
+  ['Сыщик Хоукинса',()=>stories.diagrams.filter((q,i)=>right(i+20)).length>=10,'Раскрой десять тайн Хоукинса'],
   ['Архивариус',()=>played()===bank.length,'Заверши все раунды']
 ]
 function quizBadge(){
@@ -194,9 +205,9 @@ function sourceLink(q){
   a.href=url;a.target='_blank';a.rel='noopener noreferrer'
   return a
 }
-function frame(crop,cls=''){
+function frame(crop,cls='',aspect=1900/1352){
   const box=el('div','qframe '+cls)
-  box.style.aspectRatio=String(1900*crop[2]/(1352*crop[3]))
+  box.style.aspectRatio=String(aspect*crop[2]/crop[3])
   return box
 }
 function layer(image,[l,t,w,h],mirror=false){
@@ -204,35 +215,21 @@ function layer(image,[l,t,w,h],mirror=false){
   const pic=el('img')
   pic.alt='';pic.draggable=false
   Object.assign(pic.style,{width:100/w+'%',height:100/h+'%',left:-100*l/w+'%',top:-100*t/h+'%'})
-  pic.onerror=()=>{wrap.replaceChildren(el('span','missing','Схема недоступна. Проверь загрузку для офлайна.'))}
+  pic.onerror=()=>{wrap.replaceChildren(el('span','missing','Изображение недоступно. Проверь загрузку для офлайна.'))}
   pic.src='assets/'+image+'.webp'
   if(mirror)pic.style.transform='scaleX(-1)'
   if(mirror)pic.style.left=100*(l+w-1)/w+'%'
   wrap.append(pic)
   return wrap
 }
-function detail(q,container){
-  const crop=frame(q.crop,'detail')
-  crop.hidden=true
-  crop.setAttribute('role','img');crop.setAttribute('aria-label',q.fact)
-  const btn=action('Показать крупно','inspect',()=>{
-    if(!crop.firstChild)crop.append(layer((1+Math.floor(q.chapter/5))+'-'+(q.picturePage||q.page),q.crop))
-    crop.hidden=!crop.hidden
-    btn.textContent=crop.hidden?'Показать крупно':'Свернуть'
-    btn.setAttribute('aria-expanded',String(!crop.hidden))
-  })
-  btn.setAttribute('aria-expanded','false')
-  container.append(btn,crop)
-}
 function showClue(slot){
   const q=atStep(pos,slot), box=$('clue')
   box.replaceChildren();box.hidden=!q
   if(!q)return
   const tag=el('div','clueLine')
-  tag.append(el('small','',q.crop?'Деталь на схеме':'За кадром'))
-  if(!q.crop)tag.append(sourceLink(q))
+  tag.append(el('small','',q.id<40?'Дело Хоукинса':'За кадром'))
+  tag.append(sourceLink(q))
   box.append(tag,el('p','',q.fact))
-  if(q.crop)detail(q,box)
 }
 function clearSheet(title,label){
   playToken++
@@ -269,7 +266,7 @@ function hub(){
       const btn=action('','roundBtn',()=>startPair(pair))
       btn.disabled=!available
       const progress=pair.ids.filter(answered).length
-      const suffix=available?(progress===2?'✓ '+pair.ids.filter(right).length+'/2':progress?'Продолжить':'Начать'):(pair.kind==='early'||pair.kind==='late'?'После фактов':'На этапе '+(c+1))
+      const suffix=available?(progress===2?'↻  '+pair.ids.filter(right).length+'/2':progress?'Продолжить':'Начать'):(pair.kind==='early'||pair.kind==='late'?'После фактов':'На этапе '+(c+1))
       btn.append(el('span','',pair.name),el('small','',suffix))
       rows.append(btn)
     }
@@ -294,8 +291,8 @@ function hub(){
   archive.append(el('summary','','Мои факты · '+read.length+' из '+clues.size))
   for(const [i,q] of read){
     const item=el('div','readNote')
-    item.append(el('small','','Книга '+pages[i][0]+' · стр. '+q.page),el('p','',q.fact))
-    if(q.crop)detail(q,item);else item.append(sourceLink(q))
+    item.append(el('small','','Серия '+(q.chapter+1)),el('p','',q.fact))
+    item.append(sourceLink(q))
     archive.append(item)
   }
   if(!read.length)archive.append(el('p','','Здесь появятся факты с отмеченных страниц.'))
@@ -304,7 +301,9 @@ function hub(){
     (played()?'Верно '+score()+' из '+played()+'  ·  ':'')+'Первый раунд через 3 шага, дальше вопросы чередуются с играми. Стрелки и свайпы тоже считаются. Только «Готово» отмечает сборку.'
 }
 function startPair(pair,sample=false){
-  active=pair;trial=sample
+  // A completed round is replayable. Never present an old answer as a
+  // selection for a replacement question, or overwrite an earned point.
+  active=pair;trial=sample||!pending(pair)
   if(!sample&&pending(pair))countRound(pair)
   step=!sample&&answered(pair.ids[0])&&!answered(pair.ids[1])?1:0
   ask()
@@ -335,9 +334,11 @@ function addChoices(q,selected,submit){
   })
 }
 function splitScene(q){
-  const wrap=frame(q.a,'worlds')
+  const wrap=frame(q.a,'worlds',q.aspect)
   const cold=layer(q.right,q.b,q.mirror),warm=layer(q.left,q.a)
+  const aperture=el('div','peekWindow')
   warm.classList.add('warm')
+  aperture.append(warm)
   const slider=el('input','divider')
   slider.type='range';slider.min=0;slider.max=100;slider.value=50
   slider.setAttribute('aria-label','Сдвинь границу между мирами')
@@ -345,8 +346,8 @@ function splitScene(q){
   line.append(el('b','','‹ ›'))
   const labels=el('div','worldLabels')
   const update=value=>{
-    wrap.style.setProperty('--split',value+'%')
-    quiz.style.setProperty('--glow',value<50?'#92ccff':'#ff8876')
+    aperture.style.width=value+'%'
+    line.style.setProperty('--split',value+'%')
     line.firstChild.style.opacity=(value<7||value>93)?0:1
     slider.setAttribute('aria-valuetext','Хоукинс '+value+'%, Изнанка '+(100-value)+'%')
   }
@@ -356,17 +357,17 @@ function splitScene(q){
     labels.append(action(text,'',()=>{slider.value=n;update(n)}))
   }
   update(50)
-  wrap.append(cold,warm,line,slider)
+  wrap.append(cold,aperture,line,slider)
   scene.append(labels,wrap,el('p','help','Сдвинь границу или нажми на название мира.'))
 }
 function spotScene(q,selected,submit){
   const [l,t,w,h]=q.crop
   const x=(q.target[0]-l)/w, y=(q.target[1]-t)/h
-  const box=frame(q.crop,'spot')
+  const box=frame(q.crop,'spot',q.aspect)
   box.append(layer(q.image,q.crop))
   const pin=el('span','pin')
   const move=(x,y)=>{pin.style.left=x*100+'%';pin.style.top=y*100+'%'}
-  const hint=el('p','help','Коснись предмета на рисунке.')
+  const hint=el('p','help','Коснись улики на картинке.')
   hint.setAttribute('role','status')
   const hit=(u,v)=>{
     const {width,height}=box.getBoundingClientRect()
@@ -398,7 +399,7 @@ function spotScene(q,selected,submit){
     answers.append(action('Показать ответ','reveal',()=>submit(-1)))
   }else{
     move(x,y);box.append(pin);pin.classList.add('found')
-    hint.textContent='Книга '+q.image.replace('-',' · стр. ')
+    hint.textContent=selected===0?'Улика найдена':'Здесь спрятана улика'
   }
   scene.append(box,hint)
 }
@@ -427,29 +428,23 @@ function dialScene(q,selected,submit){
   if(selected===undefined)answers.append(action('Ответить','choice confirm',()=>submit(Number(dial.value))))
 }
 function sequenceScene(q,selected,submit){
-  const token=playToken, memory=q.kind==='lights', code=q.kind==='code'
-  const path=memory||code?[...q.seq]:q.options
-  const options=memory?['1','2','3','4']:code?[...q.keys]:[path[2],path[0],path[1]]
-  const row=el('div',memory||code?'lightsRow':'orderRow')
+  const token=playToken, memory=q.kind==='lights'
+  const path=[...q.seq]
+  const options=memory?['1','2','3','4']:[...q.keys]
+  const row=el('div','lightsRow')
   const text=el('p','help')
   text.setAttribute('role','status')
   const out=el('div','dots')
   const colors=['#ff8174','#ffe38b','#78edc6','#75bfff','#eaafff']
   if(selected!==undefined){
     const solved=el('div','solved')
-    solved.append(el('small','',memory?'Правильный порядок огней':code?'Сообщение':'Правильный порядок'))
-    if(!memory&&!code){
-      const list=el('ol')
-      for(const item of path)list.append(el('li','',item))
-      solved.append(list)
-    }else{
-      path.forEach(v=>{
-        const dot=el('span','done',v)
-        dot.style.setProperty('--lamp',colors[options.indexOf(v)])
-        out.append(dot)
-      })
-      solved.append(out)
-    }
+    solved.append(el('small','',memory?'Сигнал':'Сообщение'))
+    path.forEach(v=>{
+      const dot=el('span','done',v)
+      dot.style.setProperty('--lamp',colors[options.indexOf(v)])
+      out.append(dot)
+    })
+    solved.append(out)
     scene.append(solved)
     return
   }
@@ -458,17 +453,14 @@ function sequenceScene(q,selected,submit){
   function refresh(){
     out.replaceChildren(...path.map((_,i)=>{
       const key=entered[i],index=options.indexOf(key)
-      const dot=el('span',key!==undefined?'done':'',key===undefined?'·':memory||code?key:String(index+1))
-      if(index>=0&&(memory||code))dot.style.setProperty('--lamp',colors[index])
+      const dot=el('span',key!==undefined?'done':'',key??'·')
+      if(index>=0)dot.style.setProperty('--lamp',colors[index])
       return dot
     }))
-    Array.from(row.children).forEach((btn,i)=>{
-      btn.disabled=playing||(!memory&&entered.includes(options[i])&&entered.length<path.length)
-      if(!memory&&!code)btn.dataset.order=entered.includes(options[i])?String(entered.indexOf(options[i])+1):''
-    })
+    for(const btn of row.children)btn.disabled=playing
   }
   function idle(){
-    text.textContent=memory?'Посмотри сигнал и повтори его на лампочках.':code?'Нажимай буквы по порядку.':'Расставь действия по порядку.'
+    text.textContent=memory?'Посмотри сигнал и повтори его на лампочках.':'Набери ответ на гирлянде. Буквы можно повторять.'
     entered=[];refresh()
   }
   function light(b,i){
@@ -486,7 +478,7 @@ function sequenceScene(q,selected,submit){
       refresh()
       if(entered.length===path.length){
         if(entered.every((v,j)=>v===path[j])){submit(0);return}
-        text.textContent='Порядок не совпал. Начни с нужной кнопки или открой ответ.'
+        text.textContent=memory?'Сигнал отличается. Попробуй ещё раз.':'Попробуй другое слово или открой ответ.'
         text.classList.add('miss')
       }else{
         text.classList.remove('miss')
@@ -543,7 +535,7 @@ function sequenceScene(q,selected,submit){
 function ask(){
   const id=active.ids[step], q=active.extra?.[step]||bank[id]
   const prev=trial?undefined:results[id]
-  clearSheet(q.question,(trial&&!active.extra?'Пробный эфир':active.name)+' · '+(step+1)+'/2')
+  clearSheet(q.question,active.name+' · '+(step+1)+'/2')
   const token=playToken
   quiz.dataset.view=q.kind
   let submitted=false
@@ -595,15 +587,8 @@ function ask(){
   function render(value,fresh=false,earned=[]){
     const done=value!==undefined
     if(q.kind==='spot')spotScene(q,value,submit)
-    else if(q.kind==='dial'){
-      if(q.preview){
-        const [file,crop]=q.preview
-        const box=frame(crop,'detail')
-        box.append(layer(file,crop));scene.append(box)
-      }
-      dialScene(q,value,submit)
-    }
-    else if(['lights','order','code'].includes(q.kind))sequenceScene(q,value,submit)
+    else if(q.kind==='dial')dialScene(q,value,submit)
+    else if(q.kind==='lights'||q.kind==='code')sequenceScene(q,value,submit)
     else{
       if(q.kind==='split'&&!fresh)splitScene(q)
       addChoices(q,value,submit)
@@ -619,13 +604,12 @@ function ask(){
       }
       feedback.append(banner,el('p','',q.why))
       if(q.source!==undefined)feedback.append(sourceLink(q))
-      if(q.crop&&q.page)detail(q,feedback)
     }else if(q.fact){
       const recap=el('details','recap')
-      recap.append(el('summary','','Вспомнить факт · стр. '+q.page),el('p','',q.fact))
+      recap.append(el('summary','','Вспомнить факт'),el('p','',q.fact))
       feedback.append(recap)
     }else if(q.kind==='choice')feedback.append(el('p','help','Выбери один вариант.'))
-    $('qscore').textContent=trial?(active.extra?'Блиц не влияет на счёт.':'Пробный эфир не влияет на счёт.'):'Верно '+score()+' из '+played()+'  ·  Всего '+bank.length
+    $('qscore').textContent=trial?(active.extra?'Патруль не влияет на счёт.':active.key?'Повтор не меняет счёт.':'Пробный эфир не влияет на счёт.'):'Верно '+score()+' из '+played()+'  ·  Всего '+bank.length
   }
   render(prev)
 }

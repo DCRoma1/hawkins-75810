@@ -2,10 +2,9 @@
    the photo during a drag or when the additional action becomes available. */
 body dialog#twoWorlds{
   --tw-paper:#fff1d7;--tw-bg:var(--tw-paper);--tw-ink:#1e1814;
-  --tw-accent:#ce170b;--tw-chill:#076498;--tw-ice:0%;
-  --tw-line:color-mix(in srgb,var(--tw-chill) var(--tw-ice),var(--tw-accent));
+  --tw-accent:#ce170b;--tw-chill:#076498;
+  --tw-line:var(--tw-accent);
   --tw-border:var(--tw-line);--tw-red:#c61c0a;
-  --tw-grain:url("data:image/svg+xml,%3Csvg viewBox='0 0 158 158' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g' color-interpolation-filters='sRGB' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='.65 1.2 .35 0 -.6 .65 1.2 .35 0 -.6 .65 1.2 .35 0 -.6 0 0 0 0 1'/%3E%3C/filter%3E%3Cpath d='M0 0h158v158H0z' filter='url(%23g)'/%3E%3C/svg%3E");
   --tw-cta:#b92111;--tw-button:#fff5e1;--tw-serif:Yeseva,Georgia,serif;
   position:fixed;inset:0;width:min(100%,max(388px,55dvh));height:100dvh;
   max-width:none;max-height:none;margin:auto;box-sizing:border-box;overflow:hidden auto;
@@ -17,9 +16,8 @@ body dialog#twoWorlds{
 body[data-tone=night] dialog#twoWorlds{
   --tw-paper:#ffefd5;--tw-bg:#0b161d;--tw-ink:var(--tw-paper);
   --tw-accent:#f93619;--tw-chill:#8ad9ff;--tw-cta:var(--tw-paper);--tw-button:#1e1814;
-  --tw-border:var(--tw-paper);--tw-trees:url(edition-episode-night.webp)
+  --tw-border:var(--tw-paper)
 }
-body[data-tone=dusk] dialog#twoWorlds{--tw-trees:url(edition-episode-dusk.webp)}
 body.blue dialog#twoWorlds{--tw-cta:#175a81;--tw-button:#f6faff}
 body.blue[data-tone=night] dialog#twoWorlds{--tw-cta:#bbecff;--tw-button:#0b161d}
 body.edition-ready dialog#twoWorlds{
@@ -29,9 +27,6 @@ body.edition-ready dialog#twoWorlds{
   background-image:var(--print-grain,none);background-size:164px;background-blend-mode:multiply
 }
 body[data-tone=night]:not(.blue) dialog#twoWorlds{--tw-bg:#04121a}
-body[data-tone=night] #twoWorlds .tw-wrap::before{
-  content:"";position:absolute;inset:0;pointer-events:none;background:var(--tw-grain) 0 0/158px;opacity:.034;mix-blend-mode:screen
-}
 #twoWorlds[open]::backdrop{background:#05080bc7}
 #twoWorlds *{box-sizing:border-box}
 #twoWorlds [hidden]{display:none!important}
@@ -53,37 +48,33 @@ body:not(.useKeyboard) #twoWorlds .tw-back:focus-visible{outline:none}
 #twoWorlds .tw-back svg{width:60%;height:60%;stroke-width:3.25}
 #twoWorlds #tw-name{
   margin:0;font:var(--ed-weight,400) min(15.45cqw,7.85cqh)/1 var(--tw-serif);letter-spacing:-.041em;
-  white-space:nowrap;transform:scaleX(1.025);text-shadow:0 0 .19em rgba(var(--tw-glow),.12)
+  white-space:nowrap;transform:translateZ(0) scaleX(1.025);text-shadow:0 0 .19em rgba(var(--tw-glow),.28)
 }
 body[data-font=yes] #twoWorlds #tw-name{-webkit-text-stroke:.026em}
 body[data-tone=dusk][data-font=yes] #twoWorlds #tw-name{-webkit-text-stroke:.035em}
 body[data-font=sans] #twoWorlds #tw-name{font-size:min(14.4cqw,7.45cqh);transform:none}
 #twoWorlds .tw-sub,#twoWorlds .tw-rule{display:flex;align-items:center;justify-content:center;gap:3.5cqw}
-#twoWorlds .tw-sub{margin:1cqh auto 0;font-size:min(5.15cqw,2.7cqh);font-weight:650;letter-spacing:.013em}
+#twoWorlds .tw-sub{--tw-line:color-mix(in srgb,var(--tw-chill) var(--tw-ice,0%),var(--tw-accent));margin:1cqh auto 0;font-size:min(5.15cqw,2.7cqh);font-weight:650;letter-spacing:.013em}
 #twoWorlds .tw-rule i{width:1.75cqw;height:1.75cqw;transform:rotate(45deg);background:currentColor}
 #twoWorlds :is(.tw-rule,.tw-sub)::before,#twoWorlds :is(.tw-rule,.tw-sub)::after{content:"";height:clamp(1.5px,.44cqw,3px);flex:1;background:var(--tw-line)}
 #twoWorlds .tw-head .tw-rule{margin:1.35cqh auto 0;width:50%}
 body[data-tone=dusk] #twoWorlds .tw-wrap{--tw-floor:max(32.4cqh,calc(176px + 2cqh))}
 body[data-tone=dusk] #twoWorlds .tw-wrap::before{
   content:"";position:absolute;inset:0 0 calc(var(--tw-floor) - 1.7cqh);pointer-events:none;
-  background:var(--print-grain,none) 0 0/164px,linear-gradient(#0e0e0f 94%,#211712bc 97%,transparent)
+  background:linear-gradient(#0e0e0f 94%,#211712bc 97%,transparent)
 }
 body[data-tone=dusk] #twoWorlds .tw-head{
   color:var(--tw-paper);height:20cqh;padding:5.5cqh 7.6cqw 0;
-  --tw-line:color-mix(in srgb,#82dcff var(--tw-ice),#f04025)
+  --tw-chill:#82dcff;--tw-accent:#f04025
 }
-/* Expose only the top-right spray of branches, above the printed lettering.
-   Every heading, divider and control is live type or linework. */
+/* Static sky. No animated masks or blend layers over the comparison. */
 body:is([data-tone=dusk],[data-tone=night]) #twoWorlds .tw-head::before{
-  content:"";position:absolute;right:0;top:0;width:76%;height:13.35cqw;
-  z-index:-1;pointer-events:none;background:var(--tw-trees) right top/300cqw auto no-repeat;
-  --tw-fade:linear-gradient(90deg,transparent,#000 6cqw),linear-gradient(180deg,#000 48%,transparent 100%);
-  -webkit-mask-image:var(--tw-fade);mask-image:var(--tw-fade);
-  -webkit-mask-composite:source-in;mask-composite:intersect
+  content:"";position:absolute;inset:0 0 auto;height:15cqw;
+  z-index:-1;pointer-events:none;--tw-sky:#0e0e0f;transform:translateZ(0);
+  background:linear-gradient(0deg,var(--tw-sky),transparent 90%),
+    linear-gradient(90deg,var(--tw-sky) 6%,transparent 85%),url(edition-sky.webp) center top / 100% auto no-repeat
 }
-body[data-tone=night] #twoWorlds .tw-head::before{
-  width:36%;height:15cqw
-}
+body[data-tone=night] #twoWorlds .tw-head::before{--tw-sky:var(--tw-bg);background-position:center,center,center 58%}
 body[data-tone=dusk] #twoWorlds #tw-name{font-size:min(15.65cqw,8cqh);letter-spacing:-.023em}
 body[data-tone=dusk] #twoWorlds .tw-sub{margin-top:.58cqh;font-weight:600;letter-spacing:.036em}
 body[data-tone=dusk] #twoWorlds .tw-sub::before,body[data-tone=dusk] #twoWorlds .tw-sub::after{height:clamp(2px,.68cqw,4px)}
@@ -100,10 +91,8 @@ body[data-tone=dusk] #twoWorlds .tw-panel .tw-rule i{visibility:hidden;width:0}
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 }
 body[data-tone=dusk] #twoWorlds .tw-scene{inset:19.9cqh 2.7cqw var(--tw-floor);border-radius:3.6cqw}
-#twoWorlds .tw-scene::before{
-  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
-  background:var(--tw-grain) 0 0/158px;mix-blend-mode:overlay;opacity:.44
-}
+#twoWorlds .tw-photos{position:absolute;inset:0;container-type:inline-size;pointer-events:none}
+#twoWorlds .tw-window{position:absolute;inset:0 auto 0 0;width:50%;overflow:hidden}
 #twoWorlds .tw-scene::after{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:inherit;
   box-shadow:inset 0 0 0 1px #fff3c540,inset 0 0 7cqw #17080357;
@@ -113,9 +102,7 @@ body[data-tone=dusk] #twoWorlds .tw-scene{inset:19.9cqh 2.7cqw var(--tw-floor);b
   display:block;position:absolute;inset:0;margin:0;padding:0;
   width:100%;height:100%;object-fit:cover;pointer-events:none
 }
-#twoWorlds .tw-warm{clip-path:inset(0 calc(100% - var(--tw-split)) 0 0)}
-#twoWorlds .tw-warm{filter:contrast(1.12) saturate(1.18)}
-#twoWorlds .tw-cold{filter:contrast(1.17) saturate(1.5) hue-rotate(-9deg) brightness(1.08)}
+#twoWorlds .tw-window img.tw-warm{width:100cqw;max-width:none}
 #twoWorlds .tw-side{
   position:absolute;top:max(1.5cqw,calc(7.8cqw - 22px));z-index:3;color:#fff5df;
   font-size:clamp(14px,5cqw,26px);font-weight:750;line-height:1.18;letter-spacing:-.016em
@@ -222,7 +209,7 @@ body[data-shape=ticket] #twoWorlds[data-phase=answer] .tw-action{-webkit-mask:va
   #twoWorlds .tw-head{width:48%;height:41cqh;padding:13cqh 3cqw 0}
   body[data-tone=dusk] #twoWorlds .tw-wrap::before{display:none}
   body[data-tone=dusk] #twoWorlds .tw-head{height:41cqh;padding:13cqh 3cqw 0;background:#0e0e0f}
-  body:is([data-tone=dusk],[data-tone=night]) #twoWorlds .tw-head::before{background-size:144cqw auto;height:6.4cqw}
+  body:is([data-tone=dusk],[data-tone=night]) #twoWorlds .tw-head::before{height:6.4cqw}
   #twoWorlds .tw-back,body[data-tone=dusk] #twoWorlds .tw-back{top:1cqh;left:.6cqw;width:44px}
   #twoWorlds #tw-name,body[data-tone=dusk] #twoWorlds #tw-name{font-size:min(6.65cqw,12cqh)}
   #twoWorlds .tw-sub{font-size:clamp(13px,2.55cqw,20px);margin-top:2cqh;gap:1.25cqw}

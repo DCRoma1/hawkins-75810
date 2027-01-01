@@ -9,52 +9,8 @@
  const saved=getStore(store,{})
  const prefs={mode:valid(modes,saved.mode),font:valid(fonts,saved.font),shape:shapes.includes(saved.shape)?saved.shape:'auto',motion:saved.motion!==false}
  const clock=document.querySelector('meta[name="theme-color"]')
- const hasPrint=getComputedStyle(body).getPropertyValue('--live-print').trim()==='1'
- const quickMode=hasPrint&&$('timeMode')
- const sky=desk.querySelector('.artSky')
- let update, cover, retry, requestedTone
- function clearCover(){
-   clearTimeout(retry)
-   if(body.classList.contains('mast-ready'))body.classList.remove('mast-ready')
-   if(cover)cover.remove()
-   cover=null
- }
- function ensureCover(tone,attempt=0){
-   if(!hasPrint||(!attempt&&requestedTone===tone))return
-   requestedTone=tone
-   clearCover()
-   if(tone==='day')return
-   // Mount the actual image that loads. No second CSS fetch or URL resolution.
-   const artwork=new Image()
-   cover=artwork
-   artwork.alt=''
-   artwork.className='mastPrint'
-   artwork.dataset.tone=tone
-   artwork.fetchPriority='high'
-   artwork.draggable=false
-   function fallback(){
-     if(artwork!==cover)return
-     clearCover()
-     if(!attempt)retry=setTimeout(()=>{
-       if(requestedTone===tone&&!document.hidden)ensureCover(tone,1)
-     },1600)
-   }
-   artwork.onerror=fallback
-   artwork.onload=async()=>{
-     if(artwork!==cover)return
-     try{if(artwork.decode)await artwork.decode()}catch{return fallback()}
-     if(artwork!==cover||tone!==body.dataset.tone)return
-     if(!artwork.naturalWidth||!artwork.naturalHeight)return fallback()
-     body.classList.add('mast-ready')
-   }
-   sky.append(artwork)
-   artwork.src='assets/edition-episode-'+tone+'.webp'
- }
- function resumeCover(){
-   if(!document.hidden&&!cover)requestedTone=null
-   apply()
- }
- window.addEventListener('online',resumeCover)
+ let update
+ const quickMode=$('timeMode')
  if(quickMode){
    quickMode.onchange=()=>{prefs.mode=valid(modes,quickMode.value);save()}
    $('daylight').hidden=false
@@ -65,17 +21,18 @@
    for(const [key,val] of Object.entries({tone:actual,font:prefs.font,shape:prefs.shape==='auto'?(actual==='night'?'pill':'ticket'):prefs.shape})){
      if(body.dataset[key]!==val)body.dataset[key]=val
    }
-   ensureCover(actual)
    if(quickMode){
      quickMode.value=prefs.mode
-     $('daylightLabel').textContent=names[modes.indexOf(actual)]
+     // The icon shows the resolved scene; keep the selected mode visible too.
+     $('daylightLabel').textContent=names[modes.indexOf(prefs.mode)]
+     quickMode.title=prefs.mode==='auto'?'Авто · '+names[modes.indexOf(actual)]:'Время суток'
    }
    body.classList.toggle('still-edition',reduce.matches||!prefs.motion)
    $('motionOk').checked=reduce.matches?false:prefs.motion
    $('motionOk').disabled=reduce.matches
    $('moveLabel').title=reduce.matches?'Включено уменьшение движения в системе':''
    if(clock)clock.content=body.classList.contains('blue')?'#0a1b29':actual==='day'?'#fff1d7':'#0e161b'
-   $('clockLabel').textContent=(prefs.mode==='auto'?'Сейчас · ':'Выбрано · ')+names[modes.indexOf(actual)]
+   $('clockLabel').textContent=(prefs.mode==='auto'?'Авто · ':'Выбрано · ')+names[modes.indexOf(actual)]
    for(const button of document.querySelectorAll('#editionModes button,#printStyle .samples button')){
      const key=Object.keys(button.dataset)[0]
      button.setAttribute('aria-pressed',button.dataset[key]===(key==='shape'?body.dataset.shape:prefs[key])?'true':'false')
@@ -98,8 +55,8 @@
     clearTimeout(proof);$('proofBtn').textContent='Готово ✓'
     proof=setTimeout(()=>$('proofBtn').textContent='Готово',850)
  }
- document.addEventListener('visibilitychange',resumeCover)
- addEventListener('pageshow',e=>e.persisted?resumeCover():apply())
+ document.addEventListener('visibilitychange',apply)
+ addEventListener('pageshow',apply)
  addEventListener('focus',apply)
  reduce.addEventListener?.('change',apply)
  // Keep hidden tabs and open overlays from spending energy on the scene.

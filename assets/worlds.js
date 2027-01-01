@@ -29,8 +29,10 @@
           <div class="tw-rule" aria-hidden="true"><i></i></div>
         </div>
         <div class="tw-scene">
-          <img class="tw-cold" alt="" draggable="false">
-          <img class="tw-warm" alt="" draggable="false">
+          <div class="tw-photos">
+            <img class="tw-cold" alt="" draggable="false">
+            <div class="tw-window"><img class="tw-warm" alt="" draggable="false"></div>
+          </div>
           <button class="tw-side tw-left" type="button" aria-label="Показать Хоукинс"><span>Хоукинс</span></button>
           <button class="tw-side tw-right" type="button" aria-label="Показать Изнанку"><span>Изнанка</span></button>
           <input type="range" min="0" max="100" value="50" aria-label="Граница двух миров" aria-describedby="tw-hint">
@@ -62,7 +64,9 @@
     const action = find('.tw-action'), feedback = find('.tw-feedback');
     const unavailable = find('.tw-unavailable'), retry = find('.tw-retry');
     const photos = [find('.tw-warm'), find('.tw-cold')];
-    let watchdog;
+    const aperture = find('.tw-window'), line = find('.tw-line'), knob = find('.tw-knob');
+    const title = find('#tw-name'), subtitle = find('.tw-sub');
+    let watchdog, bounds, frame = 0, target, painted;
     let pointer = null, initial, changed, won = false;
 
     function loadPhotos() {
@@ -102,13 +106,20 @@
     function move(value) {
       slider.value = value;
       const warm = slider.valueAsNumber;
-      scene.style.setProperty('--tw-split', warm + '%');
+      if (painted === warm) return;
+      painted = warm;
+      // Keep both images and the header art stationary. Only expose a different strip.
+      aperture.style.width = warm + '%';
+      line.style.setProperty('--tw-split', warm + '%');
+      knob.style.setProperty('--tw-split', warm + '%');
       slider.setAttribute('aria-valuetext', 'Хоукинс ' + warm + ' %, Изнанка ' + (100 - warm) + ' %');
       // The half-open room keeps its red glow. Blue builds as the cold side fills it.
       const t = (1 - warm / 100) ** 3;
       const blend = (a, b) => Math.round(a + (b - a) * t);
-      dialog.style.setProperty('--tw-glow', [blend(255, 75), blend(76, 190), blend(58, 255)].join(','));
-      dialog.style.setProperty('--tw-ice', (100*t).toFixed(1) + '%');
+      const glow = [blend(255, 75), blend(76, 190), blend(58, 255)].join(',');
+      title.style.setProperty('--tw-glow', glow);
+      knob.style.setProperty('--tw-glow', glow);
+      subtitle.style.setProperty('--tw-ice', (100*t).toFixed(1) + '%');
     }
     function compare() {
       if (dialog.dataset.phase !== 'compare') return;
@@ -133,14 +144,24 @@
       retry.hidden = false;
       (correct ? action : retry).focus({ preventScroll: true });
     }
-    function drag(event) {
-      const bounds = scene.getBoundingClientRect();
-      move(100 * (event.clientX - bounds.left) / bounds.width);
+    function paint() {
+      frame = 0;
+      move(target);
       if (Math.abs(slider.valueAsNumber - initial) >= 2) changed = true;
     }
+    function drag(event) {
+      target = 100 * (event.clientX - bounds.left) / bounds.width;
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
+    function stop() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      pointer = null;
+      scene.classList.remove('tw-drag');
+    }
     scene.addEventListener('pointerdown', event => {
-      if (!unavailable.hidden) return;
       if (!event.isPrimary || event.button !== 0 || !unavailable.hidden || event.target.closest('button')) return;
+      bounds = scene.getBoundingClientRect();
       pointer = event.pointerId;
       initial = slider.valueAsNumber;
       changed = false;
@@ -155,10 +176,13 @@
     });
     function release(event) {
       if (pointer !== event.pointerId) return;
-      pointer = null;
-      scene.classList.remove('tw-drag');
+      if (event.type === 'pointerup') drag(event);
+      stop();
+      paint();
       if (changed) compare();
     }
+    dialog.addEventListener('close', stop);
+    window.addEventListener('resize', stop);
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(name => scene.addEventListener(name, release));
     slider.oninput = () => { move(slider.value); compare(); };
     find('.tw-left').onclick = () => { move(100); compare(); };
@@ -179,8 +203,7 @@
       feedback.classList.remove('tw-lit');
       feedback.textContent = '';
       action.textContent = 'Показать ответ';
-      pointer = null;
-      scene.classList.remove('tw-drag');
+      stop();
       move(50);
     }
     retry.onclick = () => {

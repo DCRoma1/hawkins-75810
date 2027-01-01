@@ -189,8 +189,9 @@ body #quiz[data-view] .worldLabels button{
   min-width:86px;color:#fff4df;background:linear-gradient(#ae2013,#ae2013) center/100% 76% no-repeat;
   border-radius:0;font-size:15px;font-weight:750;padding:5px 11px
 }
-body #quiz .worlds{margin:3px auto 0;max-width:min(100%,41dvh);box-shadow:0 0 0 1.5px var(--glow);border-radius:12px}
-body #quiz .worlds .warm{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+body #quiz .worlds{margin:3px auto 0;max-width:min(100%,41dvh);container-type:inline-size;box-shadow:0 0 0 1.5px var(--q-sky);border-radius:12px}
+body #quiz .peekWindow{position:absolute;inset:0 auto 0 0;width:50%;overflow:hidden;pointer-events:none}
+body #quiz .peekWindow .warm{width:100cqw}
 body #quiz .splitLine{
   position:absolute;inset:0 auto 0 var(--split);width:2px;transform:translateX(-50%);
   background:#fff0d6;box-shadow:0 0 5px #050815aa;pointer-events:none

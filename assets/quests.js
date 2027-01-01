@@ -76,7 +76,7 @@
         </div>
         <button type="button" class="hq-go hq-turn">Перевернуть Изнанку</button>
         <div class="hq-pins" hidden></div>`,
-        'Коснись нижнего дома, затем сдвинь его влево или коснись ещё раз. Переноси детали на такие же значки. Можно нажать на деталь, затем на место. Для сборки модели сверься с шагом 249.')
+        'Коснись нижнего дома, затем сдвинь его влево или коснись ещё раз. Переноси детали на такие же значки. Можно нажать на деталь, затем на место.')
       const board=find('portal'), under=find('under'), turn=find('turn')
       const rack=find('pins'), docks=find('docks')
       let stage=0, start, selected, drag, placed=0, swiped=false
