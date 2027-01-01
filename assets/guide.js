@@ -10,15 +10,25 @@
    remember('hawkinsSteps2',{page:pos,slot,partial})
  }
  const clearZoom=()=>{x=y=0;z=1;drag=null;pinch=0;touches.clear()}
+ window.currentSlot=()=>slot
  function visit(i){
+   hideMessage()
    slot=clamp(i,0,current().length-1)
    clearZoom();renderStep()
  }
+ function choosePanel(i){
+   const from=slot
+   visit(i)
+   if(i>from&&!reader.open)advanceQuiz(pos,from)
+ }
  window.navigateStep=function(dir){
-   if(!reader.open && current()[slot+dir]){visit(slot+dir);return}
+   if(reader.open){if(pages[pos+dir])go(pos+dir);return}
+   if(current()[slot+dir]){choosePanel(slot+dir);return}
    if(!pages[pos+dir])return
+   const from=pos,oldSlot=slot
    go(pos+dir)
-   if(!reader.open)visit(dir<0?current().length-1:0)
+   visit(dir<0?current().length-1:0)
+   if(dir>0)advanceQuiz(from,oldSlot)
  }
  window.handlePart=function(){
    const rows=current()
@@ -38,7 +48,10 @@
    }
    cue(clickFx)
    const next=rows.findIndex((r,i)=>i>slot&&!done.includes(i))
-   visit(next<0?rows.findIndex((r,i)=>!done.includes(i)):next)
+   const from=pos,oldSlot=slot
+   if(next<0&&pages[pos+1])go(pos+1)
+   else visit(next<0?rows.findIndex((r,i)=>!done.includes(i)):next)
+   advanceQuiz(from,oldSlot)
    return true
  }
  const base=[0,0,1,1]
@@ -102,21 +115,26 @@
    pick.hidden=rows.length<2
    pick.classList.toggle('many',rows.length>3)
    if(rows.length>1)rows.forEach(([number],i)=>{
-     const btn=action(String(number||i+1),'',()=>visit(i))
+     const btn=action(String(number||i+1),'',()=>choosePanel(i))
      btn.setAttribute('aria-pressed',String(i===slot))
      btn.classList.toggle('marked',isDone(i))
      btn.setAttribute('aria-label',(number?'Шаг '+number:'Часть '+(i+1))+(isDone(i)?', готово':''))
      pick.append(btn)
    })
    const tip=caption||$('tip').textContent
-   const special=clues.get(pos)
+   signalLabel()
+   showClue(slot)
+   const special=atStep(pos,slot)
    const hint=$('whisper')
-   hint.replaceChildren(el('span','',slot===0&&special?special.fact:tip))
+   const lines=el('div','copy')
+   lines.append(el('span','',tip))
+   if(special)lines.append(el('small','inlineFact',special.fact))
+   hint.replaceChildren(lines)
    if(special||!$('note').hidden){
      hint.classList.add('story')
      hint.append(el('b','','✦'))
    }else hint.classList.remove('story')
-   hint.setAttribute('aria-label',hint.innerText+' · Подсказки и факты')
+   hint.setAttribute('aria-label',tip+(special?' '+special.fact:'')+' · Подсказки и факты')
    hint.title='Подсказки и факты'
    $('fullTip').textContent=tip
    document.querySelector('#fieldNotes .hint').hidden=tip===$('tip').textContent

@@ -169,3 +169,29 @@ body{overscroll-behavior:none}
 #desk #stepTitle{overflow-wrap:anywhere}
 #desk #stepPick .marked[aria-pressed=true]{background:#bbefde}
 #shelf #navPair button{min-height:42px}
+
+/* Caption, clue and countdown stay with the visible step. */
+#stepHelp{grid-area:whisper;align-self:start;min-width:0}
+#desk #stepHelp #whisper{width:100%;min-height:0;padding:10px 5px 1px;font-size:clamp(15px,4.1vw,18px)}
+#whisper .copy{min-width:0}
+#whisper .inlineFact{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;color:#d6d6db;font-size:14px;line-height:1.32}
+#desk #stepHelp #nextSignal{display:flex;align-items:center;padding:2px 5px 5px;min-height:36px;color:#ffb898;font-size:14px;font-weight:575;background:none;border:0;text-align:left}
+.blue #desk #stepHelp #nextSignal{color:#a5dfff}
+#quiz[open],#fieldNotes[open],#fieldNotes .hint.changed{animation:none}
+@media(max-height:690px){
+ #desk #stepHelp #whisper{font-size:14px;padding:6px 4px 0}
+ #whisper .inlineFact{font-size:13px;margin-top:2px;-webkit-line-clamp:2}
+ #desk #stepHelp #nextSignal{min-height:32px;font-size:13px;padding:1px 4px 3px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #desk #stepHelp #whisper{font-size:13px;padding:4px 2px 0}
+ #desk #stepHelp #whisper span{-webkit-line-clamp:2}
+ #whisper .inlineFact{font-size:12px;-webkit-line-clamp:1}
+ #desk #stepHelp #nextSignal{min-height:30px;padding:0 2px}
+}
+@media(orientation:landscape) and (max-height:340px){
+ #desk #stepHelp #whisper.story span{-webkit-line-clamp:1}
+}
+/* Messages never cover the controls used to navigate or dismiss a hint. */
+body #toast{top:calc(10px + env(safe-area-inset-top));bottom:auto;max-width:min(92vw,490px);pointer-events:none}
+@media(min-height:700px){#desk #stepHelp #nextSignal{min-height:40px}}

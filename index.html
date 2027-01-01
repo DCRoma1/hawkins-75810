@@ -54,7 +54,8 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
   <button id="partTray" aria-label="Рассмотреть детали" hidden></button>
   <div id="stage"><div id="paper"><img id="pic" draggable="false" alt="Схема LEGO"></div></div>
 </div>
-<button id="whisper" aria-label="Подсказка и факты"></button>
+<div id="stepHelp"><button id="whisper" aria-label="Подсказка и факты"></button>
+<button id="nextSignal" aria-haspopup="dialog"></button></div>
 <footer><button id="prev" aria-label="Предыдущий шаг"></button><button id="done" class="primary">Готово</button><button id="next" aria-label="Следующий шаг"></button></footer>
 </main>
 <dialog id="shelf" aria-labelledby="shelfTitle">
@@ -128,15 +129,16 @@ function save(){
  try{localStorage.setItem(key,JSON.stringify({pos,done:[...checked]}));$('status').textContent='Сохранено в этом браузере'}
  catch{$('status').textContent='Сохранение недоступно. Запиши номер книги и страницы перед выходом.'}
 }
+function hideMessage(){clearTimeout(timer);$('toast').hidden=true}
 function say(msg){
- clearTimeout(timer);$('toast').textContent=msg;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3300)
+ clearTimeout(timer);$('toast').textContent=msg;$('toast').hidden=false;timer=setTimeout(hideMessage,msg.length>45?4200:1800)
 }
 function fit(){window.fitStep?.()}
 function zoom(n,e){
  const r=stage.getBoundingClientRect(),a=e?e.clientX-r.left-r.width/2:0,b=e?e.clientY-r.top-r.height/2:0
  n=clamp(n,1,4);x=a-(a-x)*n/z;y=b-(b-y)*n/z;z=n;fit()
 }
-new ResizeObserver(fit).observe(stage);window.addEventListener('resize',fit);pic.onload=()=>{stage.classList.remove('loading');fit();if(pages[pos+1]&&!navigator.connection?.saveData){const preload=new Image();preload.src=pages[pos+1][3]}}
+new ResizeObserver(fit).observe(stage);window.addEventListener('resize',fit);pic.onload=()=>{stage.classList.remove('loading');if($('toast').textContent==='Дождись загрузки схемы')hideMessage();fit();if(pages[pos+1]&&!navigator.connection?.saveData){const preload=new Image();preload.src=pages[pos+1][3]}}
 pic.onerror=()=>{stage.classList.remove('loading');say('Схема не загрузилась. Проверь интернет и нажми на рисунок для повтора.')}
 stage.addEventListener('click',()=>{if(!pic.naturalWidth){stage.classList.add('loading');pic.src=pages[pos][3]}})
 $('minus').onclick=()=>zoom(z-.5);$('plus').onclick=()=>zoom(z+.5);$('scale').onclick=()=>zoom(1)
@@ -258,13 +260,13 @@ $('library').onclick=()=>{$('archive').showModal();selectTab('read')}
 
 
 function go(i){
+ hideMessage()
  compare.onlostpointercapture()
  compare.disabled=i<=0
  pos=clamp(i,0,pages.length-1)
  const [b,p,c,src]=pages[pos],g=groups[c],n=checked.size
  document.body.classList.toggle('blue',b===2)
  radioPage(b,p,c)
- window.showClue?.(b,p)
  $('book').value=b;$('page').value=p;$('page').min=pages.find(v=>v[0]===b)[1];$('page').max=(b===1?146:164)
  $('total').textContent='/ '+$('page').max
  $('slider').value=pos;$('slider').style.setProperty('--amount',pos*100/(pages.length-1)+'%')
@@ -319,17 +321,19 @@ $('page').onchange=e=>{const p=clamp(Math.round(+e.target.value),+e.target.min,+
 $('page').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
 $('done').onclick=()=>{
  if(!pic.complete||!pic.naturalWidth||comparing){say('Дождись загрузки схемы');return}
+ if(!window.currentSlot)return
+ const oldSlot=window.currentSlot()
  if(window.handlePart?.())return
  if(checked.delete(pos)){go(pos);return}
  const finished=pos
  checked.add(pos)
  const c=pages[pos][2]
  cue(groups[c].ids.every(j=>checked.has(j))?endFx:clickFx)
+ go(pos+1)
  if(checked.size===pages.length)say('Все огни горят! Дом Байерсов собран. Сфотографируй оба мира с одного ракурса.')
  else if(groups[c].ids.every(i=>checked.has(i)))say(label(c)+' ✓ Зажёгся огонёк! Загляни в «Все этапы сборки».')
- else if(pos===pages.length-1)say('Нажми «К сборке», чтобы вернуться к пропущенным страницам.')
- go(pos+1)
- window.afterBuild?.(finished)
+ else if(finished===pages.length-1)say('Нажми «К сборке», чтобы вернуться к пропущенным страницам.')
+ advanceQuiz(finished,oldSlot)
 }
 document.addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]')||['INPUT','SELECT'].includes(e.target.tagName)||e.altKey||e.ctrlKey)return

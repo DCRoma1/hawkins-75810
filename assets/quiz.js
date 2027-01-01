@@ -21,27 +21,137 @@ let active, step, trial, playToken=0
 const pairs=[]
 const clues=new Map()
 const indexOfPage=(c,n)=>groups[c].ids.find(i=>pages[i][1]===n)
-const completed=ids=>ids.every(i=>checked.has(i))
-const allDone=c=>completed(groups[c].ids)
+const allDone=c=>groups[c].ids.every(i=>checked.has(i))
 const pending=pair=>pair.ids.some(i=>!answered(i))
 const hasStarted=pair=>pair.ids.some(answered)
-const openPair=pair=>hasStarted(pair)||(pair.unlock===null?pair.c===0||allDone(pair.c):completed(pair.unlock))
-
-// Three stops per chapter. A page turn without a check mark never starts a round.
-for(let c=0;c<groups.length;c++){
-  const ids=groups[c].ids, j=c*2
-  const [a,b]=stories.diagrams.slice(j,j+2)
-  const [u,v]=stories.series.slice(j,j+2)
-  for(const note of [a,b,u,v])clues.set(indexOfPage(c,note.page),note)
-  const last=ids.at(-1)
-  function add(name,qs,unlock){pairs.push({c,name,ids:qs,unlock})}
-  const segment=(from,to)=>ids.filter(i=>pages[i][1]>=from&&pages[i][1]<=to)
-  add('За кадром',[40+j,20+j],segment(Math.min(a.page,u.page),a.ask))
-  add(['Сигнал шерифа','Азбука огней','По порядку','Ответ из дома','Код на стене','Эхо из Изнанки','Два мира · Диван','Два мира · Крыльцо','Два мира · Гирлянда','Два мира · Под крышей'][c],
-    [70+c,21+j],segment(b.page,Math.max(b.page+3,Math.min(b.ask,pages[last][1]-3))))
-  add('Найди на схеме',[60+c,41+j],ids)
-  add('Знаток Хоукинса',[j,j+1],null)
+// Count forward gestures independently of the check marks on the printed pages.
+const pace=Object.assign({steps:[],seen:{},shown:[],opened:[],count:0,wait:3,recent:[],last:null},getStore('hawkinsFlow1',{}))
+const savePace=()=>remember('hawkinsFlow1',pace)
+const anchors={"20": [27, 1], "21": [37, 2], "22": [46, 1], "23": [54, 0], "24": [72, 4], "27": [111, 0], "37": [112, 0], "40": [25, 1], "41": [38, 0]}
+for(let id=20;id<60;id++){
+  const q=bank[id]
+  const [page,slot]=anchors[id]||[q.page,0]
+  q.picturePage=q.page
+  q.page=page
+  q.slot=slot
+  q.index=indexOfPage(q.chapter,page)
+  q.id=id
+  clues.set(q.index,q)
 }
+const atStep=(i,k)=>clues.get(i)?.slot===k?clues.get(i):null
+for(let c=0;c<groups.length;c++){
+  const j=2*c
+  const name=['Сигнал шерифа','Азбука огней','По порядку','Ответ из дома','Код на стене','Эхо из Изнанки','Два мира · Диван','Два мира · Крыльцо','Два мира · Гирлянда','Два мира · Под крышей'][c]
+  function add(title,ids,kind){pairs.push({name:title,c,ids,kind,key:c+'-'+kind})}
+  add(name,[70+c,j],'signal')
+  add('За кадром',[j+40,j+20],'early')
+  add('Найди на схеме',[60+c,j+1],'spot')
+  add('Детали и факты',[j+41,j+21],'late')
+}
+const activeChapter=c=>c===pages[pos][2]||c===0||groups[c].ids.some(i=>checked.has(i))||pace.opened.includes(c)
+const seenFact=i=>pace.seen[i]!==undefined||checked.has(bank[i].index)
+const familiar=p=>p.ids.every(i=>!bank[i].fact||seenFact(i))
+const openPair=p=>hasStarted(p)||pace.shown.includes(p.key)||allDone(p.c)||
+  (activeChapter(p.c)&&(p.kind==='signal'||(p.kind==='spot'?pace.shown.includes(p.c+'-signal'):familiar(p))))
+const readyFact=p=>p.ids.every(i=>!bank[i].fact||checked.has(bank[i].index)&&pace.seen[i]===undefined||
+  pace.count-pace.seen[i]>=3)
+function candidate(c){
+  const pool=pairs.filter(p=>p.c===c&&pending(p)&&!pace.shown.includes(p.key))
+  // A new builder always gets a tactile activity, even after opening a shared step.
+  const visual=pool.find(p=>p.kind==='signal')||pool.find(p=>p.kind==='spot')
+  const recall=pool.find(p=>['early','late'].includes(p.kind)&&readyFact(p))
+  return pace.wait===3&&visual ? visual : recall||visual
+}
+function signalLabel(){
+  const btn=$('nextSignal')
+  if(!btn)return
+  // Each of the last six printed pages is a single step.
+  const left=Math.min(pace.wait-pace.steps.length,pages.length-pos)
+  btn.textContent=!automatic?'Включить вопросы':played()===bank.length?'Викторина · 80/80':
+    pos===pages.length-1&&checked.has(pos)?'Открыть викторину  ›':
+    'Викторина через '+left+' '+(left===1?'шаг':left<5?'шага':'шагов')+'  ›'
+  btn.title=automatic?'Начать раунд сейчас':'Включить автовопросы'
+  btn.setAttribute('aria-label',btn.textContent.replace('  ›','')+(btn.textContent.includes('через')?'. Начать сейчас':''))
+}
+function countRound(p){
+  if(!pace.shown.includes(p.key))pace.shown.push(p.key)
+  pace.steps=[];pace.wait=6
+  pace.last=p.key
+  savePace();signalLabel()
+}
+// Alternate signals, words and recall tasks based on the last six visited panels.
+function miniRound(){
+  const round=pace.practice||0
+  pace.practice=round+1
+  savePace()
+  const words=['ЛЕС','ТЕНЬ','РАЦИЯ','ЛУКАС','ДВЕРЬ','ОГНИ','БАШНЯ','МАЙК','СОФА','НОЧЬ','ЗНАК','СЛЕД','ШЛЯПА','ДЫМ','ШИФР','ПОРТ','ВЕТКА','ЭФИР']
+  const code=i=>{
+    const seq=words[i%words.length]
+    const keys=[...new Set(seq+'ЬАКОВЛ')].slice(0,5).reverse().join('')
+    return {kind:'code',seq,keys,question:'Передай по гирлянде слово «'+seq+'».',why:'Сигнал получен!'}
+  }
+  // Traverse all 256 four-light patterns once before reusing a signal.
+  const seed=(Math.floor(round/2)*73+27)%256
+  const seq=Array.from({length:4},(_,j)=>String(1+((seed>>(j*2))&3))).join('')
+  const first=round%2?code(Math.floor(round/2)):
+    {kind:'lights',question:'Повтори сигнал гирлянды.',seq,why:'Частота поймана!'}
+  const rows=pace.recent.map(([i,k])=>{
+    const [b,page]=pages[i],file=b+'-'+page
+    const [number,,crop,total,tip]=buildSheets[file][k]
+    return {file,page,number,crop,total,tip}
+  })
+  const item=rows.slice().reverse().find(r=>r.number&&r.crop&&r.total>0)
+  const tips=[...new Set(rows.map(r=>r.tip).filter(Boolean))].slice(-3)
+  let second=code(Math.floor(round/2)+5)
+  if(tips.length===3&&(!item||round%3===1)){
+    second={kind:'order',options:tips,question:'В каком порядке ты проходил эти шаги?',why:'Это последовательность последних действий в инструкции.'}
+  }else if(item){
+    const {file,page,number,crop,total}=item
+    const lo=Math.max(1,total-1-round%4)
+    second={kind:'dial',options:Array.from({length:6},(_,i)=>String(lo+i)),correct:total-lo,
+      question:'Сколько деталей в рамке шага '+number+' на стр. '+page+'?',
+      why:'В рамке указано '+total+' шт. Считаем все экземпляры каждой детали.',preview:[file,crop]}
+  }
+  return {ids:[0,1],extra:[first,second],name:'Блиц',key:'practice'}
+}
+
+function nextRound(c){
+  const p=candidate(c)||pairs.find(p=>p.c!==c&&['early','late'].includes(p.kind)&&pace.opened.includes(p.c)&&
+    !pace.shown.includes(p.key)&&pending(p)&&familiar(p)&&readyFact(p))
+  if(p)startPair(p)
+  else{
+    pace.steps=[];pace.wait=6;signalLabel()
+    startPair(miniRound(),true)
+  }
+}
+function advanceQuiz(i,k){
+  if(played()===bank.length||document.querySelector('dialog[open]'))return
+  const key=i+'/'+k
+  if(pace.steps.includes(key)&&i!==pages.length-1)return
+  const c=pages[i][2]
+  if(!pace.opened.includes(c))pace.opened.push(c)
+  const q=atStep(i,k)
+  if(q&&pace.seen[q.id]===undefined)pace.seen[q.id]=pace.count
+  if(!automatic){savePace();return}
+  pace.count++
+  pace.steps.push(key)
+  pace.recent.push([i,k]);pace.recent=pace.recent.slice(-6)
+  if(pace.steps.length>=pace.wait||i===pages.length-1)nextRound(c)
+  else{savePace();signalLabel()}
+}
+function togglePrompts(value){
+  automatic=value
+  remember('hawkinsPrompts',automatic)
+  if(value){pace.wait=3;pace.steps=[];savePace()}
+  signalLabel()
+}
+$('nextSignal').onclick=()=>{
+  if(!automatic){togglePrompts(true);return}
+  if(played()===bank.length||pos===pages.length-1&&checked.has(pos)){hub();return}
+  nextRound(pages[pos][2])
+}
+signalLabel()
+
 const medals=[
   ['Первый контакт',()=>score()>=1,'Первый верный ответ'],
   ['Без помех',()=>pairs.some(p=>p.ids.every(right)),'Оба ответа в паре верны'],
@@ -94,7 +204,7 @@ function detail(q,container){
   crop.hidden=true
   crop.setAttribute('role','img');crop.setAttribute('aria-label',q.fact)
   const btn=action('Показать крупно','inspect',()=>{
-    if(!crop.firstChild)crop.append(layer((1+Math.floor(q.chapter/5))+'-'+q.page,q.crop))
+    if(!crop.firstChild)crop.append(layer((1+Math.floor(q.chapter/5))+'-'+(q.picturePage||q.page),q.crop))
     crop.hidden=!crop.hidden
     btn.textContent=crop.hidden?'Показать крупно':'Свернуть'
     btn.setAttribute('aria-expanded',String(!crop.hidden))
@@ -102,8 +212,8 @@ function detail(q,container){
   btn.setAttribute('aria-expanded','false')
   container.append(btn,crop)
 }
-function showClue(){
-  const q=clues.get(pos), box=$('clue')
+function showClue(slot){
+  const q=atStep(pos,slot), box=$('clue')
   box.replaceChildren();box.hidden=!q
   if(!q)return
   const tag=el('div','clueLine')
@@ -111,11 +221,6 @@ function showClue(){
   if(!q.crop)tag.append(sourceLink(q))
   box.append(tag,el('p','',q.fact))
   if(q.crop)detail(q,box)
-}
-function afterBuild(i){
-  if(!automatic||quiz.open||document.body.classList.contains('focus'))return
-  const pair=pairs.find(p=>p.unlock?.includes(i)&&pending(p)&&openPair(p))
-  if(pair)startPair(pair)
 }
 function clearSheet(title,label){
   playToken++
@@ -138,7 +243,7 @@ function hub(){
   scene.append(sample)
   const ready=pairs.filter(p=>openPair(p)&&pending(p))
   const current=pages[pos][2]
-  const next=ready.find(p=>p.c===current)??ready.at(-1)
+  const next=ready.find(p=>p.c===current&&hasStarted(p))??ready.find(p=>p.c===current)??ready.at(-1)
   const select=el('select','roundPicker')
   select.setAttribute('aria-label','Этап викторины')
   groups.forEach((g,i)=>select.add(new Option((i+1)+' · '+g.name,i)))
@@ -152,7 +257,7 @@ function hub(){
       const btn=action('','roundBtn',()=>startPair(pair))
       btn.disabled=!available
       const progress=pair.ids.filter(answered).length
-      const suffix=available?(progress===2?'✓ '+pair.ids.filter(right).length+'/2':progress?'Продолжить':'Начать'):(pair.unlock&&pair.unlock!==groups[c].ids?'Стр. '+pages[pair.unlock[0]][1]+'–'+pages[pair.unlock.at(-1)][1]:'В конце этапа')
+      const suffix=available?(progress===2?'✓ '+pair.ids.filter(right).length+'/2':progress?'Продолжить':'Начать'):(pair.kind==='early'||pair.kind==='late'?'После фактов':'На этапе '+(c+1))
       btn.append(el('span','',pair.name),el('small','',suffix))
       rows.append(btn)
     }
@@ -162,7 +267,7 @@ function hub(){
   const label=el('label','autoQuiz','Показывать вопросы по ходу сборки')
   const auto=el('input')
   auto.type='checkbox';auto.checked=automatic
-  auto.onchange=()=>{automatic=auto.checked;remember('hawkinsPrompts',automatic)}
+  auto.onchange=()=>togglePrompts(auto.checked)
   label.append(auto)
   const collection=el('details','collection')
   collection.append(el('summary','','Мои награды · '+medals.filter(m=>m[1]()).length+' из '+medals.length))
@@ -173,7 +278,7 @@ function hub(){
   }
   scene.append(label,collection)
   const archive=el('details','collection')
-  const read=[...clues].filter(([i])=>checked.has(i)||pos===i).sort((a,b)=>a[0]-b[0])
+  const read=[...clues].filter(([i,q])=>seenFact(q.id)||pos===i&&q.slot===window.currentSlot?.()).sort((a,b)=>a[0]-b[0])
   archive.append(el('summary','','Мои факты · '+read.length+' из '+clues.size))
   for(const [i,q] of read){
     const item=el('div','readNote')
@@ -184,16 +289,26 @@ function hub(){
   if(!read.length)archive.append(el('p','','Здесь появятся факты с отмеченных страниц.'))
   scene.append(archive)
   $('qscore').textContent=played()===bank.length?'Все задания пройдены! Верно '+score()+' из '+bank.length:
-    (played()?'Верно '+score()+' из '+played()+'  ·  ':'')+'Отмечай страницы кнопкой «Готово», чтобы открыть новые пары.'
+    (played()?'Верно '+score()+' из '+played()+'  ·  ':'')+'Первый раунд через 3 шага, дальше каждые 6. Стрелки и свайпы тоже считаются. Только «Готово» отмечает сборку.'
 }
 function startPair(pair,sample=false){
   active=pair;trial=sample
+  if(!sample&&pending(pair))countRound(pair)
   step=!sample&&answered(pair.ids[0])&&!answered(pair.ids[1])?1:0
   ask()
 }
 $('challenge').onclick=hub
 $('qclose').onclick=()=>quiz.close()
-quiz.onclose=()=>{playToken++}
+quiz.onclose=()=>{
+  if(quiz.open)return
+  playToken++
+  if(pace.last){pace.last=null;savePace()}
+  signalLabel()
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  const unfinished=pairs.find(p=>p.key===pace.last&&pending(p))
+  if(automatic&&unfinished&&!location.hash&&!document.querySelector('dialog[open]'))startPair(unfinished)
+})
 
 
 function addChoices(q,selected,submit){
@@ -364,9 +479,9 @@ function sequenceScene(q,selected,submit){
   answers.append(replay,action('Показать ответ','reveal',()=>submit(-1)))
 }
 function ask(){
-  const id=active.ids[step], q=bank[id]
+  const id=active.ids[step], q=active.extra?.[step]||bank[id]
   const prev=trial?undefined:results[id]
-  clearSheet(q.question,(trial?'Пробный эфир':active.name)+' · '+(step+1)+'/2')
+  clearSheet(q.question,(trial&&!active.extra?'Пробный эфир':active.name)+' · '+(step+1)+'/2')
   const token=playToken
   quiz.dataset.view=q.kind
   let submitted=false
@@ -377,7 +492,7 @@ function ask(){
     if(!trial){
       results[id]=value
       remember('hawkinsQuiz1',results)
-      quizBadge()
+      quizBadge();signalLabel()
     }
     playToken++
     const correct=value===answerKey(q)
@@ -393,7 +508,14 @@ function ask(){
   function render(value,fresh=false,earned=[]){
     const done=value!==undefined
     if(q.kind==='spot')spotScene(q,value,submit)
-    else if(q.kind==='dial')dialScene(q,value,submit)
+    else if(q.kind==='dial'){
+      if(q.preview){
+        const [file,crop]=q.preview
+        const box=frame(crop,'detail')
+        box.append(layer(file,crop));scene.append(box)
+      }
+      dialScene(q,value,submit)
+    }
     else if(['lights','order','code'].includes(q.kind))sequenceScene(q,value,submit)
     else{
       if(q.kind==='split'&&!fresh)splitScene(q)
@@ -416,14 +538,13 @@ function ask(){
       recap.append(el('summary','','Вспомнить факт · стр. '+q.page),el('p','',q.fact))
       feedback.append(recap)
     }else if(q.kind==='choice')feedback.append(el('p','help','Выбери один вариант.'))
-    const more=step===0
+    const more=step===0&&(trial||!answered(active.ids[1]))
     $('qnext').hidden=false
     $('qnext').textContent=more?(done?'Второй вопрос':'Пропустить вопрос'):'Вернуться к сборке'
     $('qnext').classList.toggle('primary',done)
     $('qnext').onclick=()=>{if(more){step=1;ask()}else quiz.close()}
-    $('qscore').textContent=trial?'Пробный эфир не влияет на счёт.':'Верно '+score()+' из '+played()+'  ·  Всего '+bank.length
+    $('qscore').textContent=trial?(active.extra?'Блиц не влияет на счёт.':'Пробный эфир не влияет на счёт.'):'Верно '+score()+' из '+played()+'  ·  Всего '+bank.length
   }
   render(prev)
 }
 quizBadge()
-showClue()
