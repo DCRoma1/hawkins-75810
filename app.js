@@ -58,8 +58,9 @@ async function prepare(save){
  const f=missing.shift()
  try{
  const data=await fetchFile(f)
- if(!data.size||specs[f]&&specs[f]!==data.size||f!=='index.html'&&data.type.includes('text/html'))throw Error(f)
- if(f==='index.html'&&!(await data.text()).includes('id="deviceMsg"'))throw Error(f)
+ const marker=f==='index.html'?'id="deviceMsg"':f==='restart.html'?'id="confirmReset"':null
+ if(!data.size||specs[f]&&specs[f]!==data.size)throw Error(f)
+ if(marker?!(await data.text()).includes(marker):data.type.includes('text/html'))throw Error(f)
  await cache.put(f,new Response(data,{headers:{'Content-Type':f.endsWith('.js')?'text/javascript':f.endsWith('.wav')?'audio/wav':f.endsWith('.html')?'text/html;charset=utf-8':data.type}}))
  count++;update()
  }catch(e){failed=true;throw e}

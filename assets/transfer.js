@@ -32,7 +32,8 @@ window.createHandoff = function (catalogue) {
     requireValid(Array.isArray(recent) && recent.length<=6 && recent.every(r=>
       Array.isArray(r) && r.length===2 && panel(...r)))
     requireValid(Array.isArray(opened) && unique(opened) && opened.every(i=>int(i,9)))
-    requireValid(Array.isArray(shown) && unique(shown) && shown.every(group) && (last===null||shown.includes(last)))
+    // An open, untouched question has a last key before it enters shown.
+    requireValid(Array.isArray(shown) && unique(shown) && shown.every(group) && (last===null||group(last)))
     requireValid(seen && typeof seen==='object' && !Array.isArray(seen) &&
       Object.entries(seen).every(([id,n])=>/^[2-5]\d$/.test(id) && int(n,count)))
     return {count,wait,steps,seen,shown,opened,recent,last,practice}

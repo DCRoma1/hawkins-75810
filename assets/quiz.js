@@ -87,6 +87,8 @@ function signalLabel(){
 // The browser can dismiss or fail to display a dialog. A new countdown
 // starts only once the player interacts with the round or dismisses it.
 let pendingRound=null
+// The optional in-page test only affects this visit.
+let useQuizSheet=false
 function acceptRound(){
   if(!pendingRound)return
   const p=pendingRound
@@ -99,7 +101,12 @@ function acceptRound(){
 quiz.addEventListener('click',e=>{
   if(e.target.closest('button'))acceptRound()
 },true)
-quiz.addEventListener('cancel',acceptRound)
+// An unsolicited native dismiss must not consume the promised question.
+quiz.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return
+  acceptRound()
+  if(quiz.classList.contains('quiz-fallback')){e.preventDefault();quiz.close()}
+})
 // Bonus transmissions are independent of the builder's page and step history.
 const transmissions=[
   ['УИЛЛ','Кто пропал по дороге домой?','Мальчик с велосипедом вышел на связь.'],
@@ -268,10 +275,14 @@ function clearSheet(title,label){
   quiz.dataset.view=''
   if(!quiz.open){
     quiz.classList.remove('quiz-fallback')
-    try{quiz.showModal()}catch{ /* Use a fixed sheet if the browser rejects the modal. */ }
+    if(!useQuizSheet){
+      try{quiz.showModal()}catch{ /* Use a fixed sheet if the browser rejects the modal. */ }
+    }
     if(!quiz.open||!quiz.offsetHeight||getComputedStyle(quiz).visibility==='hidden'){
       quiz.classList.add('quiz-fallback')
       quiz.setAttribute('open','')
+      quiz.setAttribute('aria-modal','true')
+      $('desk').inert=true
     }
   }
   $('question').focus({preventScroll:true})
@@ -350,6 +361,11 @@ $('challenge').onclick=hub
 $('qclose').onclick=()=>quiz.close()
 quiz.onclose=()=>{
   if(quiz.open)return
+  if(quiz.classList.contains('quiz-fallback')){
+    $('desk').inert=false
+    quiz.removeAttribute('aria-modal')
+    quiz.classList.remove('quiz-fallback')
+  }
   pendingRound=null
   playToken++
   if(pace.last){pace.last=null;savePace()}

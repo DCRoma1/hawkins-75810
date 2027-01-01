@@ -820,6 +820,7 @@
  }
  $('whisper').onclick=()=>$('fieldNotes').showModal()
  $('locationBtn').onclick=()=>$('map').click()
+ $('startOver').onclick=()=>location.replace('./restart.html')
  $('more').onclick=()=>{shelf.showModal();shelf.scrollTop=0}
  $('showWorlds').onclick=()=>{shelf.close();window.openWorlds()}
  $('showPoster').onclick=()=>{shelf.close();window.openPoster()}
@@ -828,6 +829,12 @@
  function openDestination(){
    const hash=location.hash
    const cover=hash.match(/^#episode-([1-9]|10)$/)
+   if(hash==='#quiz-check'){
+     useQuizSheet=true
+     openQuiz()
+     history.replaceState(null,'',location.pathname+location.search)
+     return
+   }
    if(hash.startsWith('#game-')){
      if(window.journey.openGame(hash.slice(6)))history.replaceState(null,'',location.pathname+location.search)
      return
