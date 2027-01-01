@@ -60,12 +60,12 @@
    "374": "В светлом мире крона зелёная, а внизу остаются голые ветви. Лучше всего контраст виден на фоне однотонной стены."
 }
  const entries=[
-   ['portal','Портал','Найди частоту','Проводник','aperture'],
+   ['portal','Портал','Найди три цифры','Проводник','aperture'],
    ['radio','Рация','Настрой волну','Радист','radio'],
    ['frost','Иней','Верни свет','Оттепель','snow'],
    ['flashlight','Фонарик','Отыщи три улики','Следопыт','torch'],
    ['compass','Компас','Найди аномалию','Навигатор','compass'],
-   ['differences','Два мира','Заметь пять отличий','Зоркий глаз','split'],
+   ['differences','Пять отличий','Сравни две гостиные','Зоркий глаз','split'],
    ['letters','Стена с буквами','Прочти послание','Дешифровщик','code'],
    ['brick','Световой кирпичик','Передай ритм','Связист','bulb'],
    ['seal','Закрой портал','Соедини два дома','Хранитель границы','link'],
@@ -78,7 +78,7 @@
  const episodes=[
   ['Сигнал в лесу','У дороги остался велосипед. В рации Хоппера сквозь треск слышны три цифры. Найди их в гостиной.'],
   ['Следы у крыльца','К дому ведут два следа. У порога один обрывается. Второй уходит прямо под пол.'],
-  ['Свет в окне','В пустой гостиной горит торшер. На столе лежит раскрытая газета. Загляни под диван.'],
+   ['Свет в окне','На столе раскрытая газета. Загляни под диван.'],
   ['За стеной','Из соседней комнаты доносится стук. Ты обходишь перегородку, но там никого. Стук теперь позади.'],
   ['Первая буква','Кто-то пытается связаться с тобой через гирлянду. Световой кирпичик под крышей поможет ответить.'],
   ['Вторая сторона','На той же дороге снова видны следы. Теперь они идут в обратную сторону.'],
@@ -134,7 +134,6 @@
  }
  layerDialog.addEventListener('close',()=>{if(!layerDialog.open)clean()})
  back.onclick=leave
- list.onclick=hubGames
  function view(label,style){
    clean()
    main.replaceChildren();foot.replaceChildren();foot.hidden=true
@@ -142,8 +141,10 @@
    delete layerDialog.dataset.playing
    aura.replaceChildren()
    main.dataset.enter=String(run%2)
+   back.onclick=leave
    back.setAttribute('aria-label','К сборке')
    get('.jtop b').textContent=label
+   list.onclick=()=>hubGames()
    list.hidden=style==='list'
    if(!layerDialog.open)layerDialog.showModal()
    layerDialog.scrollTop=0
@@ -162,7 +163,7 @@
    leave()
    window.openDiary(c)
  }
- function hubGames(){
+ function hubGames(bookmark){
    const c=pages[pos][2]
    view('Игровой зал','list')
    const head=el('div','jg-heading')
@@ -172,7 +173,9 @@
    const order=[9,10,11,0,1,2,3,4,5,6,7,8]
    order.forEach((n,slot)=>{
      const [id,name,desc,award]=entries[n]
-     const item=action('','jrow gameTile',()=>play(n,true))
+     const item=action('','jrow gameTile',()=>play(n,true,{
+       id,top:layerDialog.scrollTop,width:layerDialog.clientWidth,height:layerDialog.clientHeight
+     }))
      item.dataset.gameId=id
      const caption=el('div','jg-label')
      const title=el('b','',name)
@@ -202,10 +205,20 @@
    const credit=el('a','gameSources','Открытый код и лицензии')
    credit.href='assets/arcade-MIT.txt';credit.target='_blank';credit.rel='noopener'
    main.append(credit)
+   if(bookmark){
+     const tile=grid.querySelector('[data-game-id="'+bookmark.id+'"]')
+     if(!tile)return
+     tile.focus({preventScroll:true})
+     // Preserve the tapped card if the phone was rotated during play.
+     if(layerDialog.clientWidth!==bookmark.width||layerDialog.clientHeight!==bookmark.height)
+       tile.scrollIntoView({block:'center',behavior:'instant'})
+     else layerDialog.scrollTop=bookmark.top
+   }
  }
- function play(n,manual=false){
+ function play(n,manual=false,bookmark){
    const [id,name,,award]=entries[n]
    const token=view(name,'game')
+   if(bookmark)list.onclick=()=>hubGames(bookmark)
    layerDialog.dataset.playing=id
    aura.append(window.gameCover(n))
    let complete=false
@@ -216,7 +229,7 @@
      log.won|=awardBit(n);saveLog()
      const next=manual&&n<2
      const badge=n<3&&!repeat&&[0,1,2].every(owns)?award+' · Исследователь Изнанки':award
-     foot.append(el('div','jaward',(repeat?'✓  ':'✦  ')+badge),btn(next?'Далее · '+entries[n+1][1]:'К сборке',next?()=>play(n+1,true):leave))
+     foot.append(el('div','jaward',(repeat?'✓  ':'✦  ')+badge),btn(next?'Далее · '+entries[n+1][1]:'К сборке',next?()=>play(n+1,true,bookmark):leave))
      foot.hidden=false
      softCue(6)
    }
@@ -229,43 +242,44 @@
      foot.hidden=false;foot.append(btn('К сборке',leave))
    }
  }
- function chapter(c,done){
+ function tickets(){
+   view('Мои билеты','tickets')
+   list.hidden=true
+   window.storyCards.book(main,episodes,c=>ticket(c,tickets),()=>chapter(9,true,tickets))
+ }
+ function ticket(c,from){
+   if(!allDone(c))return tickets()
+   view('Билет № '+String(c+1).padStart(2,'0'),'ticket')
+   list.hidden=true
+   back.onclick=from
+   back.setAttribute('aria-label','Назад')
+   dispose=window.storyCards.ticket(main,c,episodes[c],()=>chapter(c,false,()=>ticket(c,from)))
+ }
+ function chapter(c,done=false,from=leave){
    const end=done&&checked.size===pages.length
-   const next=done&&c<9?c+1:c
-   view(end?'Финал':'Серия '+(next+1)+' из 10','chapter')
-   const art=el('div','jart')
-   if(end)art.style.backgroundImage='linear-gradient(0deg,#0a0c11 1%,transparent 64%),url(assets/poster-cover.webp)'
-   else{
-     const scene=[9,3,1,4,6,5,2,0,8,7][next]
-     art.append(window.gameCover(scene));aura.append(window.gameCover(scene))
-   }
-   main.append(art)
-   const lamps=el('div','jlamps')
-   const text='ЯЗДЕСЬМАМА'
-   groups.forEach((g,i)=>{
-     const on=g.ids.every(j=>checked.has(j))
-     const dot=el('i',on?'on':'',on?text[i]:'')
-     dot.style.setProperty('--delay',Math.min(i*.115,1.1)+'s')
-     dot.style.setProperty('--bulb',['#ff6c65','#ffda8d','#69e3c2','#79c7ff'][i%4])
-     lamps.append(dot)
-   })
-   main.append(lamps)
-   if(end){
-     main.append(el('small','jtag','Все 386 шагов · 2 287 деталей'),el('h2','','Я здесь, мама'),el('p','jmuted','Десять огней сложились в послание. Ты собрал оба мира и получил награду «Спаситель Хоукинса».'))
-     main.append(btn('Мой постер',async()=>{
-       leave()
-       try{await window.openFinalPoster()}catch{window.openPoster()}
-     }),btn('Собрать таймлапс',()=>photo(9)))
-   }else{
-     main.append(el('small','jtag',done&&next!==c?'Следующая серия  /  '+label(next):label(c)),el('h2','',episodes[next][0]),el('p','jmuted',episodes[next][1]))
-     if(done)main.append(btn('Сфотографировать сборку',()=>photo(c)))
-     main.append(btn(done&&c<9?'Дальше · '+label(next):'К сборке',leave))
-   }
+   // A user can complete the last pack first, then return for a skipped step.
+   let next=c
    if(done&&!end){
-     const label=el('p','chapter-badge','Огонёк '+(c+1)+' из 10  ·  '+episodes[c][0])
-     lamps.after(label)
+     next=groups.findIndex((_,i)=>i>c&&!allDone(i))
+     if(next<0)next=groups.findIndex((_,i)=>!allDone(i))
    }
-   if(done)softCue(6)
+   view(end?'Финал':'Серия '+(next+1)+' из 10','chapter')
+   list.hidden=true
+   back.onclick=from
+   back.setAttribute('aria-label',from===leave?'К сборке':'Назад')
+   const resume=()=>{
+     leave()
+     if(done&&!end&&(pages[pos][2]!==next||checked.has(pos)))
+       go(groups[next].ids.find(i=>!checked.has(i)))
+   }
+   const again=()=>chapter(c,done,from)
+   window.storyCards.cover(main,{
+     current:c,next,done,end,episode:episodes[next],resume,
+     ticket:()=>ticket(c,again),tickets,
+     photo:()=>photo(end?9:c),
+     poster:async()=>{leave();try{await window.openFinalPoster()}catch{window.openPoster()}},
+     paper:()=>{leave();window.openGazette()}
+   })
  }
  // Rewind is a read-only preview until the builder explicitly jumps to a panel.
  function still(n){
@@ -296,13 +310,25 @@
    const c=pages[i][2]
    if(built&&allDone(c)){
      hideMessage()
-     const show=()=>chapter(c,true)
+     const show=()=>{if(!layerDialog.open)chapter(c,true)}
+     // Keep the final two questions reachable, but never require an answer.
+     // Every exit from this quiz (including Escape) leads to the chapter.
      if(quiz.open){
-       const offer=btn(checked.size===pages.length?'Открыть финал':'Пакет готов · сделать фото',()=>{quiz.close();show()})
+       const final=checked.size===pages.length
+       const proceed=()=>{
+         if(!offer.isConnected)return
+         quiz.removeEventListener('close',onClosed)
+         offer.remove()
+         if(quiz.open)quiz.close()
+         show()
+       }
+       const onClosed=()=>{if(!quiz.open)proceed()}
+       const offer=btn(final?'Открыть финал':'Перейти к следующей серии',proceed)
        offer.id='chapterOffer'
-       quiz.append(offer)
-       quiz.addEventListener('close',()=>offer.remove(),{once:true})
-     }else if(!layerDialog.open)show()
+       $('qhud').after(offer)
+       quiz.addEventListener('close',onClosed)
+     }else show()
+     return true
    }
    if(automatic&&!log.quiet&&r>=0&&!document.querySelector('dialog[open]')){
      log.seen|=1<<r;saveLog()
@@ -330,6 +356,7 @@
    return notes[n]||''
  }
  $('currentEpisode').onclick=()=>{$('shelf').close();chapter(pages[pos][2],false)}
+ if($('ticketBook'))$('ticketBook').onclick=()=>{$('shelf').close();tickets()}
  $('adventures').onclick=()=>{$('shelf').close();hubGames()}
  $('photoDiary').onclick=()=>{$('shelf').close();photo(pages[pos][2])}
  $('lookBack').onclick=()=>{$('shelf').close();rewind()}
@@ -339,7 +366,7 @@
    pace.steps=[];pace.wait=6;savePace();signalLabel()
    play(match.n)
  }
- window.journey={immediate,onStep,upcoming,render,play,chapter,hubGames,rewind,refresh:()=>{log=getStore(storage,{won:0,seen:0})}}
+ window.journey={immediate,onStep,upcoming,render,play,chapter,tickets,hubGames,rewind,refresh:()=>{log=getStore(storage,{won:0,seen:0})}}
  render(pos,currentSlot())
  window.renderStep()
 })()

@@ -485,7 +485,7 @@
     const dots=find('.ride-score span')
     for(let i=0;i<goal;i++)dots.append(document.createElement('i'))
     function status() {
-      score.textContent='Огни '+lights
+      score.textContent='Огни '+lights+' из '+goal
       stage.textContent=passed===arrival.length?'Финиш':'Участок '+(passed+1)+' из '+arrival.length
       score.setAttribute('aria-label','Собрано огней '+lights+', нужно '+goal)
       stage.setAttribute('aria-label','Пройдено участков '+passed+' из '+arrival.length)

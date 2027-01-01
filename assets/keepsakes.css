@@ -1,0 +1,126 @@
+/* Local photo tools keep their original media surfaces and touch targets. */
+body.edition-ready :is(#myDiary,#myPoster,#journey[data-page="rewind"]){
+  --ks-ink:#fff1dc;--ks-sub:#d4c4b3;--ks-bg:#211c1b;--ks-card:#342c29;
+  --ks-accent:#ff967b;--ks-edge:#edc8a435;--ks-tint:208 73 38;
+  font-family:Manrope,system-ui,sans-serif;color:var(--ks-ink);background:var(--ks-bg);
+}
+body.edition-ready[data-tone="day"] :is(#myDiary,#myPoster,#journey[data-page="rewind"]){
+  --ks-ink:var(--ed-text);--ks-sub:var(--ed-sub);--ks-bg:var(--ed-cover);
+  --ks-card:#fff8ea;--ks-accent:#a02b1b;--ks-edge:#4a281736;--ks-tint:161 47 27;
+  color-scheme:light;
+}
+body.edition-ready[data-tone="night"] :is(#myDiary,#myPoster,#journey[data-page="rewind"]){
+  --ks-ink:var(--ed-text);--ks-sub:var(--ed-sub);--ks-bg:var(--ed-cover);
+  --ks-card:#162735;--ks-accent:#98d6fa;--ks-edge:#a4daf145;--ks-tint:117 186 235;
+}
+body.edition-ready.blue[data-tone="day"] :is(#myDiary,#myPoster,#journey[data-page="rewind"]){
+  --ks-card:#f3fafb;--ks-accent:var(--ed-rule);--ks-edge:var(--ed-edge);--ks-tint:29 86 116;
+}
+body.edition-ready.blue[data-tone="dusk"] :is(#myDiary,#myPoster,#journey[data-page="rewind"]){
+  --ks-ink:#e0f6fc;--ks-sub:#bdd7e4;--ks-bg:#0b1d2a;
+  --ks-card:#162735;--ks-accent:#98d6fa;--ks-edge:#a4daf145;--ks-tint:117 186 235;
+}
+body.edition-ready #myDiary :is(h2,h3,.dy-empty strong),
+body.edition-ready #myPoster :is(h2,h3),
+body.edition-ready #journey[data-page="rewind"] :is(.jtop b,.rwTitle){
+  font-family:var(--ed-display);font-weight:var(--ed-weight);letter-spacing:-.015em;
+  color:var(--ks-ink);
+}
+body.edition-ready #myDiary .dy-primary,
+body.edition-ready #myPoster :is(.mp-save,.mp-primary),
+body.edition-ready #journey[data-page="rewind"] .rwDeck .rwJump{
+  background:var(--ed-button);color:var(--ed-on);border-radius:var(--ed-round);border:none;
+  -webkit-mask:var(--ed-mask,none);mask:var(--ed-mask,none);
+  font-family:var(--ed-display);font-weight:var(--ed-weight);letter-spacing:0;
+  box-shadow:none;
+}
+body.edition-ready #myDiary .dy-back svg,
+body.edition-ready #myPoster .mp-back svg{
+  background:var(--ks-card);border:1px solid var(--ks-edge);
+  color:var(--ks-ink);width:35px;height:35px;padding:7px;
+}
+body.edition-ready #myDiary .dy-tools button+button:before,
+body.edition-ready #myPoster .mp-tools i{background:var(--ks-edge)}
+body.edition-ready #myDiary :is(.dy-advice,.dy-note,.dy-status,.dy-total),
+body.edition-ready #myPoster :is(.mp-info,.mp-sheet p,.mp-label){color:var(--ks-sub)}
+body.edition-ready #myDiary .dy-warning,
+body.edition-ready #myPoster :is(.mp-controls,.mp-sheet-head,.mp-chosen) button,
+body.edition-ready #myPoster .mp-error{color:var(--ks-accent)}
+
+body.edition-ready #myDiary{--dy-hot:var(--ks-accent);--dy-tint:var(--ks-tint);border-radius:0}
+body.edition-ready #myDiary .dy-bag{
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  font-weight:700;letter-spacing:.17em;
+}
+body.edition-ready #myDiary .dy-bag::before,
+body.edition-ready #myDiary .dy-bag::after{
+  content:"";width:40px;height:1px;background:currentColor;
+}
+body.edition-ready #myDiary .dy-frame{
+  background:radial-gradient(ellipse at 50% 48%,rgb(var(--ks-tint)/.1),transparent 74%),var(--ks-card);
+}
+body.edition-ready #myDiary :is(.dy-frame,.dy-screen),
+body.edition-ready #myPoster .mp-frame{
+  border-radius:12px;box-shadow:0 2px 8px #240f080f,0 0 0 1px var(--ks-edge);
+}
+body.edition-ready #myDiary .dy-empty{color:var(--ks-ink)}
+body.edition-ready #myDiary .dy-shot{background:var(--ks-card)}
+body.edition-ready #myDiary :is(.dy-delete,.dy-confirm),
+body.edition-ready #myPoster .mp-tip{color:#fff3e1}
+body.edition-ready #myDiary .dy-strip button{
+  color:var(--ks-sub);background:var(--ks-card);border:1px solid var(--ks-edge);border-radius:8px;
+}
+body.edition-ready #myDiary .dy-strip button[aria-pressed=true]{
+  outline-color:var(--ks-accent);color:var(--ks-ink);background:rgb(var(--ks-tint)/.15);
+}
+body.edition-ready #myDiary .dy-primary:disabled{background:var(--ks-card);color:var(--ks-sub)}
+body.edition-ready #myDiary .dy-seek{accent-color:var(--ks-accent)}
+body.edition-ready #myDiary .dy-download:not(.dy-primary){color:var(--ks-accent)}
+body.edition-ready #myDiary .dy-rate,
+body.edition-ready #myPoster :is(.mp-sheet,.mp-row button,.mp-name){
+  background:var(--ks-card);color:var(--ks-ink);box-shadow:inset 0 0 0 1px var(--ks-edge);
+}
+body.edition-ready #myPoster .mp-sheet{background:var(--ks-bg)}
+body.edition-ready #myPoster .mp-name::placeholder{color:var(--ks-sub)}
+body.edition-ready #myPoster .mp-chosen{border-color:var(--ks-edge)}
+body.edition-ready #myDiary .dy-rate button[aria-pressed=true],
+body.edition-ready #myPoster .mp-row button[aria-pressed=true]{
+  background:var(--ed-button);color:var(--ed-on);box-shadow:none;
+}
+
+body.edition-ready #journey[data-page="rewind"]{
+  --rw-bg:var(--ks-bg);--rw-paper:var(--ks-ink);--rw-warm:var(--ks-accent);
+  --rw-light:var(--ks-accent);
+}
+body.edition-ready #journey[data-page="rewind"] .rwDeck{--rw-line:var(--ks-edge);--rw-glass:var(--ks-card)}
+body.edition-ready #journey[data-page="rewind"] .jtop{min-height:60px;margin-bottom:0}
+body.edition-ready #journey[data-page="rewind"] :is(.jtop,.jtop::before){background:var(--ks-bg)}
+body.edition-ready #journey[data-page="rewind"] .jtop button,
+body.edition-ready #journey[data-page="rewind"] .rwHead .rwCompare{
+  background:var(--ks-card);color:var(--ks-ink);border:1px solid var(--ks-edge);box-shadow:none;
+}
+body.edition-ready #journey[data-page="rewind"] .rwHead .rwCompare[aria-pressed=true]{
+  background:var(--ed-button);color:var(--ed-on);border-color:transparent;
+}
+body.edition-ready #journey[data-page="rewind"] .rwCaption{color:var(--ks-ink);font-weight:600}
+body.edition-ready #journey[data-page="rewind"] .rwPicture{
+  border-radius:12px;box-shadow:0 0 0 1px var(--ks-edge);
+}
+body.edition-ready #journey[data-page="rewind"] .rwDeck .jscrub .jbutton{
+  color:var(--ks-ink);background:var(--ks-card);box-shadow:none;
+  -webkit-mask:none;mask:none;border:1px solid var(--ks-edge);border-radius:50%;
+}
+body.edition-ready #journey[data-page="rewind"] .rwTrack:before{
+  background:linear-gradient(90deg,var(--rw-warm) var(--at),var(--ks-edge) var(--at));
+}
+body.edition-ready #journey[data-page="rewind"] .rwSplit i{color:#161315}
+body.edition-ready[data-tone="day"] #journey[data-page="rewind"] .rwSplit i{color:#fff5e5}
+body.edition-ready #journey[data-page="rewind"] .rwSplit:before{box-shadow:none}
+@media(orientation:landscape) and (max-height:600px){
+  body.edition-ready #journey[data-page="rewind"] .jtop{min-height:50px;margin-bottom:4px}
+}
+@media (max-width:365px),(orientation:landscape) and (max-height:520px){
+  body.edition-ready #myDiary .dy-tools button{gap:3px;padding-inline:2px;font-size:12px}
+  body.edition-ready #myDiary h2{font-size:16px}
+  body.edition-ready #myDiary .dy-primary{font-size:16px}
+}

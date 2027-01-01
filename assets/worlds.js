@@ -13,18 +13,15 @@
           <button class="tw-back" type="button" aria-label="Вернуться к сборке" autofocus>
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
           </button>
-          <div class="tw-logo"><span>Дом</span><strong>Байерсов</strong></div>
-        </div>
-        <div class="tw-intro">
           <h2 id="tw-name">Два мира</h2>
-          <div>Гостиная Джойс</div>
+          <div class="tw-sub">Гостиная Джойс</div>
+          <div class="tw-rule" aria-hidden="true"><i></i></div>
         </div>
         <div class="tw-scene">
           <img class="tw-cold" alt="" draggable="false">
           <img class="tw-warm" alt="" draggable="false">
-          <div class="tw-shade"></div>
-          <button class="tw-side tw-left" type="button" aria-label="Показать Хоукинс">Хоукинс</button>
-          <button class="tw-side tw-right" type="button" aria-label="Показать Изнанку">Изнанка</button>
+          <button class="tw-side tw-left" type="button" aria-label="Показать Хоукинс"><span>Хоукинс</span></button>
+          <button class="tw-side tw-right" type="button" aria-label="Показать Изнанку"><span>Изнанка</span></button>
           <input type="range" min="0" max="100" value="50" aria-label="Граница двух миров" aria-describedby="tw-hint">
           <div class="tw-line"></div>
           <div class="tw-knob">
@@ -35,23 +32,24 @@
             <button type="button">Попробовать снова</button>
           </div>
         </div>
-        <div id="tw-hint">Потяни границу и сравни комнаты</div>
+        <div id="tw-hint" hidden>Потяни границу и сравни комнаты</div>
         <div class="tw-panel">
-          <div class="tw-question" id="tw-question">Что изменилось в гирлянде?</div>
-          <div class="tw-options" role="group" aria-labelledby="tw-question" hidden>
-            <button type="button">Лампочки стали синими</button>
-            <button type="button" data-correct>Огоньки погасли, появились лианы</button>
-            <button type="button">Гирлянда исчезла</button>
+          <div class="tw-rule" aria-hidden="true"><i></i></div>
+          <div class="tw-question" id="tw-question"><span>Что изменилось в гирлянде?</span></div>
+          <div class="tw-options" role="group" aria-labelledby="tw-question">
+            <button type="button" data-correct><span>Лампы погасли</span></button>
+            <button type="button"><span>Сменился цвет</span></button>
           </div>
           <div class="tw-feedback" role="status" aria-live="polite"></div>
           <button class="tw-action" type="button">Показать ответ</button>
+          <button class="tw-retry" type="button" hidden>Ещё раз</button>
         </div>
       </div>`;
     document.body.append(dialog);
     const find = s => dialog.querySelector(s);
     const scene = find('.tw-scene'), slider = find('input'), options = find('.tw-options');
     const action = find('.tw-action'), feedback = find('.tw-feedback');
-    const unavailable = find('.tw-unavailable');
+    const unavailable = find('.tw-unavailable'), retry = find('.tw-retry');
     const photos = [find('.tw-warm'), find('.tw-cold')];
     const sources = ['assets/living.webp', 'assets/other.webp'];
     let pointer = null, initial, changed, won = false;
@@ -74,11 +72,12 @@
       const t = (1 - warm / 100) ** 3;
       const blend = (a, b) => Math.round(a + (b - a) * t);
       dialog.style.setProperty('--tw-glow', [blend(255, 75), blend(76, 190), blend(58, 255)].join(','));
+      dialog.style.setProperty('--tw-ice', (100*t).toFixed(1) + '%');
     }
     function compare() {
       if (dialog.dataset.phase !== 'compare') return;
       dialog.dataset.phase = 'question';
-      options.hidden = false;
+      action.hidden = false;
     }
     function finish(correct) {
       dialog.dataset.phase = 'answer';
@@ -92,9 +91,11 @@
       } else if (correct === false) {
         label = 'Присмотрись к проводу';
       }
-      feedback.innerHTML = '<strong>' + label + '</strong>В Изнанке разноцветные лампочки погасли, а гирлянду оплели лианы.';
-      action.textContent = 'Вернуться к сборке';
-      action.focus({ preventScroll: true });
+      feedback.innerHTML = '<strong>' + label + '</strong>В Изнанке лампы погасли, а провод оплели лианы.';
+      action.hidden = false;
+      action.textContent = 'К сборке';
+      retry.hidden = false;
+      (correct ? action : retry).focus({ preventScroll: true });
     }
     function drag(event) {
       const bounds = scene.getBoundingClientRect();
@@ -133,16 +134,25 @@
     };
     action.onclick = () => dialog.dataset.phase === 'answer' ? dialog.close() : finish();
     dialog.addEventListener('keydown', event => event.stopPropagation());
-    start = () => {
-      try { won = won || localStorage.getItem(awardKey) === '1'; } catch {}
+    function reset() {
       dialog.dataset.phase = 'compare';
-      options.hidden = true;
+      options.hidden = false;
+      retry.hidden = true;
+      action.hidden = true;
       feedback.classList.remove('tw-lit');
       feedback.textContent = '';
       action.textContent = 'Показать ответ';
       pointer = null;
       scene.classList.remove('tw-drag');
       move(50);
+    }
+    retry.onclick = () => {
+      reset();
+      slider.focus({preventScroll:true});
+    };
+    start = () => {
+      try { won = won || localStorage.getItem(awardKey) === '1'; } catch {}
+      reset();
       loadPhotos();
       dialog.showModal();
       dialog.scrollTop = 0;

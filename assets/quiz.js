@@ -68,6 +68,7 @@ function signalLabel(){
   // Each of the last six printed pages is a single step.
   const game=window.journey?.upcoming(pace.wait-pace.steps.length)
   const left=game?.left??Math.min(pace.wait-pace.steps.length,pages.length-pos)
+  btn.classList.toggle('soon',!automatic||left<=1)
   btn.textContent=!automatic?'Включить вопросы':!game&&played()===bank.length?'Викторина · 80/80':
     pos===pages.length-1&&checked.has(pos)?'Открыть викторину':
     (game?'Мини-игра через ':'Викторина через ')+left+' '+(left===1?'шаг':left<5?'шага':'шагов')
@@ -551,12 +552,12 @@ function ask(){
     const next=$('qnext')
     next.hidden=false
     next.textContent=more?(done?'Второй вопрос':'Пропустить вопрос'):
-      checked.size===pages.length&&$('chapterOffer')?'Открыть финал':'Вернуться к сборке'
+      $('chapterOffer')?.textContent||'Вернуться к сборке'
     next.classList.toggle('primary',done)
     next.onclick=()=>{
       if(!quiz.open)return
       if(more){step=1;ask()}
-      else if($('chapterOffer')&&checked.size===pages.length)$('chapterOffer').click()
+      else if($('chapterOffer'))$('chapterOffer').click()
       else quiz.close()
     }
   }

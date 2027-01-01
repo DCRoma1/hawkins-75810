@@ -1,254 +1,244 @@
-#twoWorlds {
-  --tw-glow: 255,92,77;
-  --tw-pad: clamp(15px,4vw,24px);
-  --tw-white: #fafafa;
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  padding: env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  overflow: hidden auto;
-  background: #030406;
-  color: var(--tw-white);
-  font: 500 16px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
-  letter-spacing: -.025em;
-  -webkit-text-size-adjust: 100%;
-  overscroll-behavior: contain;
+/* The two-room spread uses one fixed frame for both photos. Controls never resize
+   the photo during a drag or when the additional action becomes available. */
+body dialog#twoWorlds{
+  --tw-paper:#fff1d7;--tw-bg:var(--tw-paper);--tw-ink:#1e1814;
+  --tw-accent:#ce170b;--tw-chill:#076498;--tw-ice:0%;
+  --tw-line:color-mix(in srgb,var(--tw-chill) var(--tw-ice),var(--tw-accent));
+  --tw-border:var(--tw-line);--tw-red:#c61c0a;
+  --tw-grain:url("data:image/svg+xml,%3Csvg viewBox='0 0 158 158' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g' color-interpolation-filters='sRGB' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='.65 1.2 .35 0 -.6 .65 1.2 .35 0 -.6 .65 1.2 .35 0 -.6 0 0 0 0 1'/%3E%3C/filter%3E%3Cpath d='M0 0h158v158H0z' filter='url(%23g)'/%3E%3C/svg%3E");
+  --tw-cta:#b92111;--tw-button:#fff5e1;--tw-serif:Yeseva,Georgia,serif;
+  position:fixed;inset:0;width:min(100%,max(388px,55dvh));height:100dvh;
+  max-width:none;max-height:none;margin:auto;box-sizing:border-box;overflow:hidden auto;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border:0;border-radius:0;background:var(--tw-bg);color:var(--tw-ink);
+  font:500 16px/1.25 Manrope,system-ui,sans-serif;letter-spacing:-.015em;
+  -webkit-text-size-adjust:100%;overscroll-behavior:contain;isolation:isolate
 }
-#twoWorlds::backdrop { background: #030406 }
-#twoWorlds .tw-wrap {
-  margin: auto;
-  width: min(100%, max(350px,55dvh));
-  height: 100%;
-  display: grid;
-  grid-template-rows: auto auto minmax(165px,1fr) auto auto;
+body[data-tone=night] dialog#twoWorlds{
+  --tw-paper:#ffefd5;--tw-bg:#0b161d;--tw-ink:var(--tw-paper);
+  --tw-accent:#f93619;--tw-chill:#8ad9ff;--tw-cta:var(--tw-paper);--tw-button:#1e1814;
+  --tw-border:var(--tw-paper);--tw-trees:url(edition-episode-night.webp)
 }
-#twoWorlds button {
-  border: none;
-  appearance: none;
-  margin: 0;
-  padding: 0;
-  border-radius: 0;
-  color: inherit;
-  background: none;
-  font: inherit;
-  font-weight: 650;
-  letter-spacing: inherit;
-  min-height: 44px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+body[data-tone=dusk] dialog#twoWorlds{--tw-trees:url(edition-episode-dusk.webp)}
+body.blue dialog#twoWorlds{--tw-cta:#175a81;--tw-button:#f6faff}
+body.blue[data-tone=night] dialog#twoWorlds{--tw-cta:#bbecff;--tw-button:#0b161d}
+body.edition-ready dialog#twoWorlds{
+  --tw-serif:var(--ed-display,Yeseva,Georgia,serif);
+  --tw-cta:var(--ed-button,#b92111);--tw-button:var(--ed-on,#fff5e1);
+  --tw-bg:var(--ed-cover,#fff1d7);--tw-ink:var(--ed-text,#1e1814);
+  background-image:var(--print-grain,none);background-size:164px;background-blend-mode:multiply
 }
-#twoWorlds button:focus-visible { outline: 2px solid #a7dcff; outline-offset: -3px }
-#twoWorlds svg { display: block; stroke: currentColor; stroke-width: 2.25; fill: none; stroke-linecap: round; stroke-linejoin: round }
-#twoWorlds .tw-head { position: relative; display: grid; place-items: center; padding: 2.4dvh 0 }
-#twoWorlds .tw-back {
-  position: absolute;
-  left: calc(var(--tw-pad) - 3px);
-  display: grid;
-  place-items: center;
-  background: #191a1ef0;
-  border-radius: 50%;
-  width: 44px;
-  height: 44px;
+body[data-tone=night]:not(.blue) dialog#twoWorlds{--tw-bg:#04121a}
+body[data-tone=night] #twoWorlds .tw-wrap::before{
+  content:"";position:absolute;inset:0;pointer-events:none;background:var(--tw-grain) 0 0/158px;opacity:.034;mix-blend-mode:screen
 }
-#twoWorlds .tw-logo {
-  font: 900 clamp(20px,min(6vw,2.86dvh),33px)/1.07 Playfair,Georgia,serif;
-  letter-spacing: -.034em;
-  text-transform: uppercase;
-  color: rgba(var(--tw-glow),.13);
-  -webkit-text-stroke: .037em rgb(var(--tw-glow));
-  text-shadow: 0 0 .2em rgba(var(--tw-glow),.72), 0 0 .7em rgba(var(--tw-glow),.3);
-  transition: color .13s, -webkit-text-stroke-color .13s, text-shadow .13s;
+#twoWorlds[open]::backdrop{background:#05080bc7}
+#twoWorlds *{box-sizing:border-box}
+#twoWorlds [hidden]{display:none!important}
+#twoWorlds .tw-wrap{position:relative;container-type:size;height:100%;min-height:470px}
+#twoWorlds button{
+  display:flex;align-items:center;justify-content:center;min-height:44px;
+  margin:0;border:0;appearance:none;padding:0;background:none;border-radius:0;
+  font:inherit;font-weight:650;color:inherit;letter-spacing:inherit;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation
 }
-#twoWorlds .tw-logo span { display: flex; align-items: center; gap: .27em; font-size: .94em; margin-bottom: .08em }
-#twoWorlds .tw-logo span::before, #twoWorlds .tw-logo span::after {
-  content: "";
-  flex: 1;
-  height: .055em;
-  min-height: 1px;
-  background: rgb(var(--tw-glow));
-  box-shadow: 0 0 .3em rgb(var(--tw-glow));
+#twoWorlds svg{display:block;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#twoWorlds button:focus-visible,#twoWorlds input:focus-visible ~ .tw-knob{outline:3px solid #238dca;outline-offset:1px}
+body:not(.useKeyboard) #twoWorlds .tw-back:focus-visible{outline:none}
+#twoWorlds .tw-head{position:absolute;display:block;inset:0 0 auto;height:23.5cqh;text-align:center;padding:6.6cqh 9cqw 0;isolation:isolate}
+#twoWorlds .tw-back{
+  position:absolute;top:1.6cqh;left:5.3cqw;width:clamp(44px,9.4cqw,58px);aspect-ratio:1;
+  border:2.3px solid currentColor;border-radius:50%;z-index:1
 }
-#twoWorlds .tw-logo strong { font-weight: 900 }
-#twoWorlds .tw-intro {
-  padding: 1.45dvh var(--tw-pad) 3.2dvh;
-  font-size: clamp(17px,min(5.2vw,2.6dvh),28px);
-  color: #9d9da2;
+#twoWorlds .tw-back svg{width:60%;height:60%;stroke-width:3.25}
+#twoWorlds #tw-name{
+  margin:0;font:var(--ed-weight,400) min(15.45cqw,7.85cqh)/1 var(--tw-serif);letter-spacing:-.041em;
+  white-space:nowrap;transform:scaleX(1.025);text-shadow:0 0 .19em rgba(var(--tw-glow),.12)
 }
-#twoWorlds h2 {
-  font: inherit;
-  font-size: 1.54em;
-  font-weight: 760;
-  letter-spacing: -.04em;
-  line-height: 1.12;
-  color: var(--tw-white);
-  margin: 0 0 .31em;
+body[data-font=yes] #twoWorlds #tw-name{-webkit-text-stroke:.026em}
+body[data-tone=dusk][data-font=yes] #twoWorlds #tw-name{-webkit-text-stroke:.035em}
+body[data-font=sans] #twoWorlds #tw-name{font-size:min(14.4cqw,7.45cqh);transform:none}
+#twoWorlds .tw-sub,#twoWorlds .tw-rule{display:flex;align-items:center;justify-content:center;gap:3.5cqw}
+#twoWorlds .tw-sub{margin:1cqh auto 0;font-size:min(5.15cqw,2.7cqh);font-weight:650;letter-spacing:.013em}
+#twoWorlds .tw-rule i{width:1.75cqw;height:1.75cqw;transform:rotate(45deg);background:currentColor}
+#twoWorlds :is(.tw-rule,.tw-sub)::before,#twoWorlds :is(.tw-rule,.tw-sub)::after{content:"";height:clamp(1.5px,.44cqw,3px);flex:1;background:var(--tw-line)}
+#twoWorlds .tw-head .tw-rule{margin:1.35cqh auto 0;width:50%}
+body[data-tone=dusk] #twoWorlds .tw-wrap{--tw-floor:max(32.4cqh,calc(176px + 2cqh))}
+body[data-tone=dusk] #twoWorlds .tw-wrap::before{
+  content:"";position:absolute;inset:0 0 calc(var(--tw-floor) - 1.7cqh);pointer-events:none;
+  background:var(--print-grain,none) 0 0/164px,linear-gradient(#0e0e0f 94%,#211712bc 97%,transparent)
 }
-#twoWorlds .tw-scene {
-  position: relative;
-  isolation: isolate;
-  min-height: 0;
-  overflow: hidden;
-  background: linear-gradient(100deg,#381b09,#07172b);
-  border-radius: 7px;
-  touch-action: none;
-  cursor: ew-resize;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
+body[data-tone=dusk] #twoWorlds .tw-head{
+  color:var(--tw-paper);height:20cqh;padding:5.5cqh 7.6cqw 0;
+  --tw-line:color-mix(in srgb,#82dcff var(--tw-ice),#f04025)
 }
-#twoWorlds .tw-scene img, #twoWorlds .tw-shade, #twoWorlds .tw-scene input {
-  display: block;
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
+/* Expose only the top-right spray of branches, above the printed lettering.
+   Every heading, divider and control is live type or linework. */
+body:is([data-tone=dusk],[data-tone=night]) #twoWorlds .tw-head::before{
+  content:"";position:absolute;right:0;top:0;width:76%;height:13.35cqw;
+  z-index:-1;pointer-events:none;background:var(--tw-trees) right top/300cqw auto no-repeat;
+  --tw-fade:linear-gradient(90deg,transparent,#000 6cqw),linear-gradient(180deg,#000 48%,transparent 100%);
+  -webkit-mask-image:var(--tw-fade);mask-image:var(--tw-fade);
+  -webkit-mask-composite:source-in;mask-composite:intersect
 }
-#twoWorlds .tw-warm { clip-path: inset(0 calc(100% - var(--tw-split)) 0 0) }
-#twoWorlds .tw-shade { background: linear-gradient(to bottom,#03060cbf,transparent 27%) }
-#twoWorlds .tw-side {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  min-height: clamp(44px,6dvh,60px);
-  padding: 0 var(--tw-pad);
-  text-shadow: 0 0 2px #000,0 1px 5px #000,0 0 16px #000b;
-  font-size: clamp(16px,4.45vw,21px);
+body[data-tone=night] #twoWorlds .tw-head::before{
+  width:36%;height:15cqw
 }
-#twoWorlds .tw-left { left: 0 }
-#twoWorlds .tw-right { right: 0 }
-#twoWorlds .tw-scene input { opacity: 0 }
-#twoWorlds .tw-line {
-  position: absolute;
-  inset: 0 auto 0 clamp(0%,calc(var(--tw-split) - 1px),calc(100% - 2px));
-  width: 2px;
-  background: #fff;
-  box-shadow: 0 0 5px #0006;
-  pointer-events: none;
+body[data-tone=dusk] #twoWorlds #tw-name{font-size:min(15.65cqw,8cqh);letter-spacing:-.023em}
+body[data-tone=dusk] #twoWorlds .tw-sub{margin-top:.58cqh;font-weight:600;letter-spacing:.036em}
+body[data-tone=dusk] #twoWorlds .tw-sub::before,body[data-tone=dusk] #twoWorlds .tw-sub::after{height:clamp(2px,.68cqw,4px)}
+body[data-tone=dusk] #twoWorlds .tw-back{left:3.15cqw;border:none}
+body[data-tone=dusk] #twoWorlds .tw-back svg{width:89%;height:89%;stroke-width:3.1}
+body[data-tone=dusk] #twoWorlds .tw-head .tw-rule{display:none}
+body[data-tone=dusk] #twoWorlds .tw-panel .tw-rule{gap:0}
+body[data-tone=dusk] #twoWorlds .tw-panel .tw-rule::before,body[data-tone=dusk] #twoWorlds .tw-panel .tw-rule::after{height:clamp(2px,.75cqw,4px)}
+body[data-tone=dusk] #twoWorlds .tw-panel .tw-rule i{visibility:hidden;width:0}
+#twoWorlds .tw-scene{
+  position:absolute;inset:22.5cqh 3.5cqw 32.1cqh;isolation:isolate;
+  overflow:hidden;background:linear-gradient(100deg,#76341a,#07172b);
+  border-radius:4cqw;touch-action:none;cursor:ew-resize;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 }
-#twoWorlds .tw-knob {
-  position: absolute;
-  left: clamp(20px,var(--tw-split),calc(100% - 20px));
-  top: 50%;
-  transform: translate(-50%,-50%);
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 12px #0005;
-  color: #555;
-  transition: transform .15s;
-  pointer-events: none;
+body[data-tone=dusk] #twoWorlds .tw-scene{inset:19.9cqh 2.7cqw var(--tw-floor);border-radius:3.6cqw}
+#twoWorlds .tw-scene::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:var(--tw-grain) 0 0/158px;mix-blend-mode:overlay;opacity:.44
 }
-#twoWorlds .tw-knob svg { width: 22px }
-#twoWorlds .tw-drag .tw-knob { transform: translate(-50%,-50%) scale(1.18) }
-#twoWorlds input:focus-visible ~ .tw-knob { outline: 3px solid #58bffe; outline-offset: 2px }
-#twoWorlds #tw-hint {
-  text-align: center;
-  font-size: clamp(13px,min(3.6vw,1.8dvh),18px);
-  color: #a7a7ac;
-  padding: 1.6dvh 0;
+#twoWorlds .tw-scene::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px #fff3c540,inset 0 0 7cqw #17080357;
+  background:radial-gradient(ellipse at center,transparent 59%,#070a0d24)
 }
-#twoWorlds .tw-panel { padding: 2.75dvh var(--tw-pad) clamp(18px,6.8dvh - env(safe-area-inset-bottom,0px),80px) }
-#twoWorlds .tw-question { font-size: clamp(17px,min(4.9vw,2.55dvh),27px); font-weight: 720; letter-spacing: -.032em }
-#twoWorlds .tw-action {
-  color: #09090b;
-  background: var(--tw-white);
-  width: 100%;
-  border-radius: 50px;
-  margin-top: 3.1dvh;
-  min-height: clamp(48px,6dvh,60px);
-  font-size: clamp(16px,4.45vw,19px);
+#twoWorlds .tw-scene :is(img,input){
+  display:block;position:absolute;inset:0;margin:0;padding:0;
+  width:100%;height:100%;object-fit:cover;pointer-events:none
 }
-#twoWorlds .tw-options { display: grid; gap: 6px; margin: 12px 0 3px }
-#twoWorlds .tw-options button, #twoWorlds .tw-unavailable button {
-  background: #191a1e;
-  font-size: clamp(14px,3.94vw,18px);
-  font-weight: 530;
-  padding: 8px 10px;
-  border-radius: 13px;
+#twoWorlds .tw-warm{clip-path:inset(0 calc(100% - var(--tw-split)) 0 0)}
+#twoWorlds .tw-warm{filter:contrast(1.12) saturate(1.18)}
+#twoWorlds .tw-cold{filter:contrast(1.17) saturate(1.5) hue-rotate(-9deg) brightness(1.08)}
+#twoWorlds .tw-side{
+  position:absolute;top:max(1.5cqw,calc(7.8cqw - 22px));z-index:3;color:#fff5df;
+  font-size:clamp(14px,5cqw,26px);font-weight:750;line-height:1.18;letter-spacing:-.016em
 }
-#twoWorlds[data-phase="question"] .tw-action { background: none; color: white; min-height: 44px; margin-top: 0; font-size: 15px }
-#twoWorlds .tw-feedback:not(:empty) { margin: 12px 0; color: #ccced3; line-height: 1.38; font-size: clamp(15px,3.9vw,18px) }
-#twoWorlds .tw-feedback strong { display: block; color: #fff; margin-bottom: .35em }
-#twoWorlds .tw-lit strong::before {
-  content: "";
-  display: inline-block;
-  width: .65em;
-  height: .82em;
-  margin-right: .65em;
-  border-radius: 45% 45% 65% 65%;
-  background: #fff3b2;
-  box-shadow: 0 0 6px #ffb34a,0 0 18px #ff9027;
+#twoWorlds .tw-side span{
+  background:var(--print-grain,none) center/158px var(--tw-red);background-blend-mode:multiply;
+  padding:.19em .5em;transform:scaleX(.97);-webkit-text-stroke:.026em
 }
-#twoWorlds .tw-unavailable {
-  position: absolute; inset: 0; background: #16171b; z-index: 2;
-  display: grid; place-content: center; gap: 15px; text-align: center;
+#twoWorlds .tw-left{left:4%}
+#twoWorlds .tw-right{right:4%}
+#twoWorlds .tw-scene input{opacity:0}
+#twoWorlds .tw-line{
+  position:absolute;inset:0 auto 0 clamp(0%,calc(var(--tw-split) - 1px),calc(100% - 2px));
+  width:clamp(2px,.58cqw,3px);background:var(--tw-paper);box-shadow:0 0 5px #0006;pointer-events:none;z-index:2
 }
-#twoWorlds .tw-unavailable button { background: #31343b }
-#twoWorlds:not([data-phase="compare"]) .tw-head { padding-block: 1.1dvh }
-#twoWorlds:not([data-phase="compare"]) .tw-intro { padding-block: .8dvh 1.8dvh }
-#twoWorlds:not([data-phase="compare"]) .tw-panel { padding-block: .45dvh 1.6dvh }
-#twoWorlds:not([data-phase="compare"]) .tw-action { margin-top: 0 }
-@media (max-height:760px) {
-  #twoWorlds .tw-head { padding-block: 1.4dvh }
-  #twoWorlds .tw-intro { padding-block: 1dvh 2dvh }
-  #twoWorlds .tw-panel { padding-block: 1.8dvh 3.4dvh }
-  #twoWorlds .tw-action { margin-top: 2dvh }
-  #twoWorlds:not([data-phase="compare"]) .tw-intro { display:flex; align-items:baseline; gap: .6em; font-size:15px }
-  #twoWorlds:not([data-phase="compare"]) h2 { margin:0 }
-  #twoWorlds .tw-options { gap: 4px; margin-block: 8px 0 }
+#twoWorlds .tw-knob{
+  --knob:clamp(36px,10.3cqw,58px);position:absolute;pointer-events:none;
+  left:clamp(calc(var(--knob)/2),var(--tw-split),calc(100% - var(--knob)/2));
+  top:54.5%;transform:translate(-50%,-50%);display:grid;place-items:center;z-index:2;
+  width:var(--knob);height:var(--knob);border-radius:50%;background:var(--tw-paper);
+  box-shadow:0 2px 14px #0005;color:#19120c;transition:transform .15s
 }
-@media (min-width: 820px) and (orientation:landscape), (max-height: 550px) and (min-width: 545px) {
-  #twoWorlds .tw-wrap {
-    width: min(100%,156dvh,1490px);
-    padding: min(4dvh,40px) min(4vw,54px);
-    grid-template-columns: .85fr 1.35fr;
-    grid-template-rows: auto 1fr auto 1fr;
-    column-gap: min(6vw,9dvh,95px);
-    align-items: center;
+#twoWorlds .tw-knob svg{width:68%;height:68%;stroke-width:3.6}
+#twoWorlds .tw-drag .tw-knob{transform:translate(-50%,-50%) scale(1.1);box-shadow:0 0 12px rgba(var(--tw-glow),.58)}
+#twoWorlds .tw-panel{
+  position:absolute;inset:auto 7cqw 0;display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(38px,7.2cqh) minmax(88px,14.6cqh) max(44px,6.2cqh)
+}
+body[data-tone=dusk] #twoWorlds .tw-question{
+  font:var(--ed-weight,400) min(8cqw,4.25cqh)/1.15 var(--tw-serif);letter-spacing:-.017em;
+  margin-inline:-2.8cqw
+}
+body[data-tone=dusk][data-font=yes] #twoWorlds .tw-question{-webkit-text-stroke:.042em}
+#twoWorlds .tw-question{
+  font-size:clamp(17px,min(6.56cqw,3.4cqh),38px);font-weight:750;
+  line-height:1.18;letter-spacing:-.038em;align-self:center;text-align:center;
+  display:flex;justify-content:center;align-items:center;overflow:hidden;margin-inline:-2cqw
+}
+body:not([data-tone=dusk]) #twoWorlds .tw-question{-webkit-text-stroke:.016em;letter-spacing:-.018em;word-spacing:.04em}
+#twoWorlds .tw-question span{display:block;flex:none;white-space:nowrap;transform:scaleX(.927)}
+body[data-tone=dusk] #twoWorlds .tw-question span{transform:scaleX(.764)}
+#twoWorlds .tw-options{display:grid;grid-template-rows:1fr 1fr}
+#twoWorlds .tw-options button{
+  --tw-hair:clamp(1.2px,.36cqw,2px);
+  box-shadow:inset 0 var(--tw-hair) var(--tw-border);font-size:clamp(16px,5.72cqw,32px);
+  font-weight:650;justify-content:flex-start;gap:5.2cqw;padding-left:1.6cqw
+}
+#twoWorlds .tw-options button:last-child{box-shadow:inset 0 var(--tw-hair) var(--tw-border),inset 0 calc(-1*var(--tw-hair)) var(--tw-border)}
+#twoWorlds .tw-options button::before{content:"";box-sizing:border-box;width:1.15em;aspect-ratio:1;border:clamp(2px,.62cqw,3.6px) solid var(--tw-border);border-radius:50%}
+body[data-tone=dusk] #twoWorlds .tw-options button{padding-left:.8cqw;gap:4.25cqw;font-size:min(6.1cqw,3.28cqh)}
+body[data-tone=dusk] #twoWorlds .tw-options button span{transform:scaleX(.928);transform-origin:left center;-webkit-text-stroke:.018em}
+body[data-tone=dusk] #twoWorlds .tw-options button::before{width:1.27em}
+@media(orientation:portrait),(min-height:601px){
+  body[data-tone=dusk] #twoWorlds .tw-side{top:max(1.2cqw,calc(7.7cqw - 22px))}
+  body[data-tone=dusk] #twoWorlds .tw-knob{top:54%}
+  body[data-tone=dusk] #twoWorlds:not([data-phase=answer]) .tw-panel{
+    grid-template-rows:auto minmax(38px,7.85cqh) minmax(88px,14.9cqh) max(44px,6.2cqh)
   }
-  #twoWorlds .tw-scene { grid-area: 1/2/-1/3; width: 100%; height: 100%; max-height: 66vw; border-radius: 18px }
-  #twoWorlds .tw-head { padding: 0 }
-  #twoWorlds .tw-back { left: 0 }
-  #twoWorlds .tw-intro, #twoWorlds .tw-panel { padding: 0 }
-  #twoWorlds .tw-intro { align-self: end }
-  #twoWorlds #tw-hint { text-align: left; padding-block: 2.5dvh 5dvh }
-  #twoWorlds .tw-panel { align-self: start }
-  #twoWorlds .tw-question { font-size: clamp(18px,2.3vw,27px) }
-  #twoWorlds .tw-options button { font-size: clamp(15px,1.5vw,18px); min-height: clamp(44px,6dvh,60px) }
-  #twoWorlds:not([data-phase="compare"]) :is(.tw-head,.tw-intro,.tw-panel) { padding: 0 }
 }
-@media (min-width: 950px) and (min-height: 675px) and (orientation:landscape) {
-  #twoWorlds .tw-logo { font-size: clamp(24px,3.7dvh,34px) }
-  #twoWorlds .tw-intro { font-size: clamp(23px,3dvh,31px) }
-  #twoWorlds h2 { font-size: 1.88em }
-  #twoWorlds #tw-hint { font-size: 17px }
+#twoWorlds .tw-options button:active::before{background:var(--tw-line);box-shadow:inset 0 0 0 3px var(--tw-bg)}
+#twoWorlds .tw-action{grid-row:4;font-size:clamp(13px,3.65cqw,19px);color:var(--tw-line);transition:none}
+#twoWorlds .tw-feedback:empty{display:none}
+#twoWorlds[data-phase=answer] .tw-panel{
+  grid-template-rows:auto minmax(70px,1fr) auto;grid-template-columns:1fr 1fr;column-gap:3cqw;
+  padding-bottom:3cqh;min-height:28.5cqh;text-align:center
 }
-@media (orientation:landscape) and (max-height:550px) {
-  #twoWorlds .tw-wrap { grid-template-columns: 1fr 1fr; padding: 8px; width: min(100%,222dvh); column-gap: 3vw }
-  #twoWorlds .tw-intro { font-size: 15px }
-  #twoWorlds #tw-hint { padding: 9px 0 }
-  #twoWorlds:not([data-phase="compare"]) :is(.tw-intro,#tw-hint) { display: none }
-  #twoWorlds:not([data-phase="compare"]) .tw-panel { grid-row: 2/-1; align-self: center }
-  #twoWorlds .tw-question { font-size: 16px }
-  #twoWorlds .tw-options button, #twoWorlds .tw-side { font-size: 14px }
+#twoWorlds[data-phase=answer] .tw-question{display:none}
+#twoWorlds[data-phase=answer] .tw-rule,#twoWorlds .tw-feedback{grid-column:1/-1}
+#twoWorlds .tw-feedback{align-self:center;font-size:clamp(14px,min(4.5cqw,2.3cqh),22px);line-height:1.32;padding:6px 0}
+#twoWorlds .tw-feedback strong{display:block;font:var(--ed-weight,400) 1.35em/1.12 var(--tw-serif);letter-spacing:-.03em;margin-bottom:.24em}
+#twoWorlds .tw-lit strong::before{
+  content:"";display:inline-block;width:.4em;height:.55em;margin-right:.45em;
+  border-radius:45% 45% 65% 65%;background:#ffbf39;box-shadow:0 0 6px #ffb34a,0 0 18px #ff9027
 }
-@media (hover:hover) {
-  #twoWorlds .tw-action:hover { background: #dadbe0 }
-  #twoWorlds .tw-options button:hover, #twoWorlds .tw-back:hover { background: #303137 }
+#twoWorlds[data-phase=answer] :is(.tw-action,.tw-retry){
+  grid-row:3;min-height:clamp(44px,6.2cqh,68px);font-size:clamp(16px,4.4cqw,24px);
+  background:var(--tw-cta);color:var(--tw-button);border-radius:var(--ed-round,99px)
 }
-@media (prefers-reduced-motion:reduce) {
-  #twoWorlds[open], #twoWorlds * { transition: none; animation: none }
+#twoWorlds[data-phase=answer] .tw-action{grid-column:2}
+#twoWorlds[data-phase=answer] .tw-retry{grid-column:1;border:1px solid currentColor;background:none;color:inherit}
+body[data-shape=ticket] #twoWorlds[data-phase=answer] :is(.tw-action,.tw-retry){font-family:var(--tw-serif);font-weight:var(--ed-weight,400)}
+body[data-shape=ticket] #twoWorlds[data-phase=answer] .tw-action{-webkit-mask:var(--ed-mask,none);mask:var(--ed-mask,none)}
+#twoWorlds .tw-unavailable{
+  position:absolute;inset:0;background:#16171b;z-index:4;color:var(--tw-paper);
+  display:grid;place-content:center;gap:15px;text-align:center
+}
+#twoWorlds .tw-unavailable button{background:var(--tw-paper);color:#141312;padding:8px 14px;border-radius:30px;justify-self:center}
+@media(max-height:640px) and (orientation:portrait){
+  #twoWorlds .tw-scene{bottom:max(31.5cqh,calc(176px + 2cqh))}
+  #twoWorlds[data-phase=answer] .tw-panel{min-height:150px}
+  #twoWorlds .tw-back{top:.65cqh;left:2cqw}
+  #twoWorlds #tw-name{font-size:min(13.65cqw,7.35cqh)}
+  #twoWorlds .tw-side{top:0}
+}
+@media(orientation:landscape) and (max-height:600px){
+  body dialog#twoWorlds{width:100%}
+  #twoWorlds .tw-wrap{min-height:270px;width:min(100%,206dvh);margin:auto}
+  #twoWorlds .tw-head{width:48%;height:41cqh;padding:13cqh 3cqw 0}
+  body[data-tone=dusk] #twoWorlds .tw-wrap::before{display:none}
+  body[data-tone=dusk] #twoWorlds .tw-head{height:41cqh;padding:13cqh 3cqw 0;background:#0e0e0f}
+  body:is([data-tone=dusk],[data-tone=night]) #twoWorlds .tw-head::before{background-size:144cqw auto;height:6.4cqw}
+  #twoWorlds .tw-back,body[data-tone=dusk] #twoWorlds .tw-back{top:1cqh;left:.6cqw;width:44px}
+  #twoWorlds #tw-name,body[data-tone=dusk] #twoWorlds #tw-name{font-size:min(6.65cqw,12cqh)}
+  #twoWorlds .tw-sub{font-size:clamp(13px,2.55cqw,20px);margin-top:2cqh;gap:1.25cqw}
+  #twoWorlds .tw-head .tw-rule{display:none}
+  #twoWorlds .tw-scene,body[data-tone=dusk] #twoWorlds .tw-scene{
+    inset:2cqh 1cqw 2cqh 48cqw;border-radius:2cqw
+  }
+  #twoWorlds .tw-side{font-size:clamp(13px,2.6cqw,22px);top:0}
+  #twoWorlds .tw-knob{--knob:clamp(35px,5.6cqw,55px)}
+  #twoWorlds .tw-panel{inset:42cqh 54.5cqw 0 2.5cqw;grid-template-rows:auto 1fr minmax(88px,29cqh) max(44px,13cqh)}
+  #twoWorlds .tw-rule i{width:.82cqw;height:.82cqw}
+  #twoWorlds .tw-question,body[data-tone=dusk] #twoWorlds .tw-question{font-size:clamp(14px,3cqw,23px)}
+  body[data-tone=dusk] #twoWorlds .tw-question{font-size:clamp(15px,3.7cqw,26px)}
+  #twoWorlds .tw-options button,body[data-tone=dusk] #twoWorlds .tw-options button{font-size:clamp(14px,2.6cqw,21px);gap:2cqw}
+  #twoWorlds .tw-action{font-size:clamp(13px,2.15cqw,17px)}
+  #twoWorlds .tw-feedback{font-size:clamp(13px,2.35cqw,19px)}
+  #twoWorlds[data-phase=answer] .tw-panel{column-gap:1.5cqw}
+  #twoWorlds[data-phase=answer] :is(.tw-action,.tw-retry){font-size:clamp(14px,2.65cqw,20px)}
+}
+@media(hover:hover){
+  #twoWorlds .tw-options button:hover,#twoWorlds .tw-back:hover{background:#997b5522}
+}
+@media(prefers-reduced-motion:reduce){
+  #twoWorlds[open],#twoWorlds *{transition:none;animation:none}
 }

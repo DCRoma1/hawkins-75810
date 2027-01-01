@@ -243,6 +243,7 @@
     }
     function status() {
       const digits=spots.map(([n],i)=>found.has(i)?n:'–')
+      if(portal) readout.dataset.count=found.size+' / 3'
       const display = portal ? digits[0]+digits[1]+','+digits[2]+' МГц'
         : radio ? MHz(frequency)+' МГц'
         : frost ? won?'Я ДОМА':progress+' %'

@@ -606,6 +606,12 @@
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden&&!theatre.hidden&&isPlaying)play(false)
   })
+  window.latestDiaryPhoto=async()=>{
+    if(!dbReady)dbReady=initialize()
+    await dbReady
+    const latest=[...data.values()].sort((a,b)=>b.time-a.time||b.stage-a.stage)[0]
+    return latest?dataSource(new Uint8Array(latest.jpg),'image/jpeg'):null
+  }
   window.openFinalPoster=async()=>{
     if(!dbReady)dbReady=initialize()
     await dbReady
