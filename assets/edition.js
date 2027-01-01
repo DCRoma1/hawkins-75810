@@ -9,17 +9,55 @@
  const saved=getStore(store,{})
  const prefs={mode:valid(modes,saved.mode),font:valid(fonts,saved.font),shape:shapes.includes(saved.shape)?saved.shape:'auto',motion:saved.motion!==false}
  const clock=document.querySelector('meta[name="theme-color"]')
- let update, coverTone
- function ensureCover(tone){
-   if(tone===coverTone)return
-   coverTone=tone
-   body.classList.remove('mast-ready')
+ const hasPrint=getComputedStyle(body).getPropertyValue('--live-print').trim()==='1'
+ const quickMode=hasPrint&&$('timeMode')
+ const sky=desk.querySelector('.artSky')
+ let update, cover, retry, requestedTone
+ function clearCover(){
+   clearTimeout(retry)
+   if(body.classList.contains('mast-ready'))body.classList.remove('mast-ready')
+   if(cover)cover.remove()
+   cover=null
+ }
+ function ensureCover(tone,attempt=0){
+   if(!hasPrint||(!attempt&&requestedTone===tone))return
+   requestedTone=tone
+   clearCover()
    if(tone==='day')return
+   // Mount the actual image that loads. No second CSS fetch or URL resolution.
    const artwork=new Image()
+   cover=artwork
+   artwork.alt=''
+   artwork.className='mastPrint'
+   artwork.dataset.tone=tone
    artwork.fetchPriority='high'
-   artwork.onload=()=>{if(coverTone===tone)body.classList.add('mast-ready')}
-   artwork.onerror=()=>{if(coverTone===tone)coverTone=null}
+   artwork.draggable=false
+   function fallback(){
+     if(artwork!==cover)return
+     clearCover()
+     if(!attempt)retry=setTimeout(()=>{
+       if(requestedTone===tone&&!document.hidden)ensureCover(tone,1)
+     },1600)
+   }
+   artwork.onerror=fallback
+   artwork.onload=async()=>{
+     if(artwork!==cover)return
+     try{if(artwork.decode)await artwork.decode()}catch{return fallback()}
+     if(artwork!==cover||tone!==body.dataset.tone)return
+     if(!artwork.naturalWidth||!artwork.naturalHeight)return fallback()
+     body.classList.add('mast-ready')
+   }
+   sky.append(artwork)
    artwork.src='assets/edition-episode-'+tone+'.webp'
+ }
+ function resumeCover(){
+   if(!document.hidden&&!cover)requestedTone=null
+   apply()
+ }
+ window.addEventListener('online',resumeCover)
+ if(quickMode){
+   quickMode.onchange=()=>{prefs.mode=valid(modes,quickMode.value);save()}
+   $('daylight').hidden=false
  }
  function apply(){
    const hour=new Date().getHours()
@@ -28,6 +66,10 @@
      if(body.dataset[key]!==val)body.dataset[key]=val
    }
    ensureCover(actual)
+   if(quickMode){
+     quickMode.value=prefs.mode
+     $('daylightLabel').textContent=names[modes.indexOf(actual)]
+   }
    body.classList.toggle('still-edition',reduce.matches||!prefs.motion)
    $('motionOk').checked=reduce.matches?false:prefs.motion
    $('motionOk').disabled=reduce.matches
@@ -56,8 +98,8 @@
     clearTimeout(proof);$('proofBtn').textContent='Готово ✓'
     proof=setTimeout(()=>$('proofBtn').textContent='Готово',850)
  }
- document.addEventListener('visibilitychange',apply)
- addEventListener('pageshow',apply)
+ document.addEventListener('visibilitychange',resumeCover)
+ addEventListener('pageshow',e=>e.persisted?resumeCover():apply())
  addEventListener('focus',apply)
  reduce.addEventListener?.('change',apply)
  // Keep hidden tabs and open overlays from spending energy on the scene.
