@@ -1,0 +1,302 @@
+/* Tuck the controls into the artwork. All type, icons and controls are live. */
+body dialog:is(#shelf,#archive){
+ --pad83:clamp(10px,3.1vw,18px);--ink83:#881d14;--cream83:#ffebca;--red83:#ac220e;
+ --max83:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);
+ max-height:var(--max83);padding:0 var(--pad83) 15px;max-width:100%;border:0;border-radius:15px;
+ overscroll-behavior:contain;overflow-anchor:none;scroll-padding:0;container-type:inline-size;
+ box-shadow:0 11px 60px #0008;scrollbar-width:thin;scrollbar-color:var(--ed-edge) transparent
+}
+body:is([data-tone=night],.blue) :is(#shelf,#archive){--ink83:var(--ed-rule)}
+body dialog#shelf,body dialog#archive:has(#sound:not([hidden])){
+ width:min(458px,calc(100vw - 12px));max-height:var(--max83);padding:0 var(--pad83) 15px
+}
+body dialog#shelf .sheetHead,body dialog#archive .top>.row{
+ position:relative;display:flex;align-items:center;text-align:left;justify-content:flex-start;
+ margin:0 calc(0px - var(--pad83));padding:0;isolation:isolate;border:0;overflow:hidden;
+ color:var(--cream83);background:#0a0c13 url(hawkins-house.webp) center/cover
+}
+body dialog#shelf .sheetHead{aspect-ratio:2.5/1}
+body dialog#shelf .shelfType{
+ padding:0 0 4.25% 5.2%;width:67%;filter:drop-shadow(0 2px 3px #180504af)
+}
+#shelf .shelfType span{
+ display:block;text-transform:uppercase;font:800 clamp(10px,3cqw,14px)/1 Manrope,sans-serif;letter-spacing:.32em;margin:0 0 2% 1%
+}
+body dialog#shelf #shelfTitle{
+ color:var(--cream83);font:var(--ed-weight) 10.9cqw/.9 var(--ed-display);
+ letter-spacing:-.048em;margin:0;text-wrap:nowrap
+}
+body dialog#shelf .sheetHead .studioClose, body dialog#archive .top>.row .studioClose{
+ position:absolute;top:5px;right:5px;width:44px;height:44px;min-height:44px;border:0;
+ color:#ffedcc;background:radial-gradient(circle,#0d0b0dcc 50%,#ffefd6 52% 55%,transparent 57%)
+}
+body dialog#shelf .sheetHead .studioClose svg,body dialog#archive .top>.row .studioClose svg{height:22px;width:22px}
+body #shelf #editionModes,body dialog#archive .top nav{
+ display:flex;gap:0;position:relative;padding:0;overflow:hidden;border-radius:8px;align-items:stretch
+}
+body #shelf #editionModes{
+ position:relative;isolation:isolate;overflow:visible;background:#101016;
+ border:1px solid #fae7cc;margin:0 0 12px
+}
+body #shelf #editionModes:before{
+ content:'';position:absolute;top:-1px;bottom:-57px;left:calc(-1px - var(--pad83));right:calc(-1px - var(--pad83));
+ background:linear-gradient(0deg,transparent 0 15%,#060911 15.1%);z-index:-1;pointer-events:none
+}
+body #shelf #editionModes button,body dialog#archive .top nav button{
+ flex:1 1 0;min-height:39px;padding:0 2px;font:700 clamp(12px,3.75cqw,17px)/1.1 Manrope,sans-serif;
+ color:var(--cream83);border:0;border-right:1px solid #f7ebc970;background:transparent;border-radius:0
+}
+body #shelf #editionModes button{position:relative;box-shadow:0 1px 0 #f7ebc9b5,0 -1px 0 #f7ebc9b5}
+body #shelf #editionModes button:first-child{border-radius:8px 0 0 8px;border-left:1px solid #f7ebc9b5}
+body #shelf #editionModes button:last-child{border-radius:0 8px 8px 0;border-right:1px solid #f7ebc9b5}
+body #shelf #editionModes button[aria-pressed=true],body dialog#archive .top nav button.playing{
+ background:var(--red83) var(--print-grain);background-blend-mode:soft-light;box-shadow:inset 0 0 0 1px #fff1d697;
+ border-radius:7px;color:#fff0ce
+}
+body #shelf #musicBar{
+ position:relative;isolation:isolate;margin:0 -3px 9px;padding:10px 10px 5px;gap:3px 7px;
+ border:3px double #938572;border-radius:11px;background:linear-gradient(155deg,#34302d,#121114 62%,#252324);
+ box-shadow:0 2px 3px #29110055,0 0 0 2px #100f12,inset 0 1px 1px #fff4,inset 0 -3px 2px #0008
+}
+body #shelf #musicBar:after,body #archive #deck:after{
+ position:absolute;inset:0;content:'';pointer-events:none;opacity:.22;background:var(--print-grain);
+ border-radius:inherit;mix-blend-mode:overlay
+}
+body #shelf #musicBar #myTracks{
+ padding:3px 4px;gap:8px;background:#100f0f;box-shadow:0 1px 1px #fce6b658,inset 1px 2px 4px black;
+ border-radius:4px;min-height:48px
+}
+body #shelf #musicBar #myTracks span.mini-tape{width:15cqw}
+body #shelf #musicBar #myTracks .mini-titles span{font-size:clamp(9px,2.7cqw,12px);letter-spacing:.075em}
+body #shelf #musicBar #myTracks #trackTitle{
+ font:var(--ed-weight) clamp(12px,3.8cqw,17px)/1.45 var(--ed-display);letter-spacing:-.035em;color:#ffedce
+}
+body #shelf #musicBar #songRow{gap:10px;padding:0 4px;color:#f6d1a1}
+body #shelf #musicBar #songRow #volumeNow{
+ --bar:linear-gradient(90deg,#f6b64b var(--amount,0%),#70675d 0%);height:33px;width:0
+}
+body #shelf #musicBar #volumeNow::-webkit-slider-thumb{
+ width:19px;height:19px;border-radius:50%;border:1px solid #fee2a6;
+ background:conic-gradient(#75401b,#ffda85,#a5612a,#efc67e,#75401b);box-shadow:0 1px 3px #000,0 0 0 1px #412a18
+}
+/* Woodcut banners. */
+body #shelf #adventures{
+ aspect-ratio:4.05/1;height:auto;min-height:0;isolation:isolate;margin:0;
+ background:#120d11;align-items:center;justify-content:flex-end;padding:0 6% 0 0
+}
+body #shelf #adventures:before{
+ display:block;position:absolute;inset:0;content:'';transform:scaleX(-1);z-index:-1;
+ background:linear-gradient(90deg,#09080ecc,transparent 76%),url(hawkins-dial.webp) 50% 100%/100% 202% no-repeat
+}
+body #shelf #adventures :is(.arc-cover,svg,small){display:none}
+body #shelf #adventures .arcadeCaption{padding:0;margin:0;text-align:right;position:relative}
+body #shelf #adventures .arcadeCaption b{
+ font:var(--ed-weight) 6.8cqw/1 var(--ed-display);color:var(--cream83);
+ text-transform:uppercase;letter-spacing:-.04em;text-shadow:0 2px 5px #000
+}
+body #shelf #adventures .arcadeCaption:after{
+ content:'';display:block;height:2px;margin:7px 0 0 5%;border-block:1.5px solid #ed3118
+}
+body #shelf #activities{gap:6px;margin:7px 0 0}
+body #shelf #activities button{
+ height:auto;min-height:0;aspect-ratio:1.67;isolation:isolate;position:relative;overflow:hidden;display:flex;
+ padding:7% 6%;align-items:center;justify-content:flex-start;text-align:left;background:#181016;
+ font:var(--ed-weight) 5.65cqw/.96 var(--ed-display);text-transform:uppercase;color:var(--cream83);
+ text-shadow:0 2px 7px #030101;letter-spacing:-.02em
+}
+body #shelf #activities button:before{
+ position:absolute;inset:0;z-index:-1;content:'';background:linear-gradient(90deg,#080609a1,transparent 74%),url(hawkins-sleeves.webp) 0 82%/202% 336%
+}
+body #shelf #activities #showPoster{align-items:flex-end}
+body #shelf #activities #showPoster:before{
+ background:linear-gradient(0deg,#0a070ff2,transparent 75%),url(hawkins-sleeves.webp) 100% 78%/202% 336%
+}
+body #shelf #extras,body #shelf .jlaunch{gap:7px;margin-top:9px}
+body #shelf :is(#extras,.jlaunch) button{
+ gap:2cqw;display:flex;justify-content:center;align-items:center;min-height:clamp(46px,14cqw,62px);
+ padding:5px 2px;letter-spacing:-.025em;font:var(--ed-weight) 3.94cqw/1 var(--ed-display);
+ text-transform:uppercase;background:var(--ed-wash);box-shadow:none;
+ -webkit-mask:none;mask:none;border:1px solid var(--ink83);border-radius:4px;color:var(--ink83)
+}
+body #shelf :is(#extras,.jlaunch) button svg{width:8.4cqw;height:8.4cqw;stroke-width:1.6;flex:none}
+body #shelf :is(#extras,.jlaunch) button,body #archive #sound #deck~.tapeFiles label[for=musicFiles]{
+ --cut83:radial-gradient(circle at 0 0,transparent 5px,#000 5.6px) 0 0,
+ radial-gradient(circle at 100% 0,transparent 5px,#000 5.6px) 100% 0,
+ radial-gradient(circle at 100% 100%,transparent 5px,#000 5.6px) 100% 100%,
+ radial-gradient(circle at 0 100%,transparent 5px,#000 5.6px) 0 100%;
+ -webkit-mask:var(--cut83);mask:var(--cut83);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-composite:source-in;mask-composite:intersect;
+ -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+ --corner83:transparent 5.3px,var(--ink83) 5.7px 6.3px,transparent 6.8px;
+ background:radial-gradient(circle at 0 0,var(--corner83)),radial-gradient(circle at 0 100%,var(--corner83)),
+ radial-gradient(circle at 100% 0,var(--corner83)),radial-gradient(circle at 100% 100%,var(--corner83)),var(--ed-wash);
+ background-origin:border-box;border-radius:0
+}
+body #shelf #ticketBook svg{transform:rotate(-14deg)}
+body #shelf #gazetteOpen svg{transform:rotate(-9deg)}
+body #shelf #chapter{
+ position:relative;grid-template-columns:auto 1fr 20px;align-items:center;
+ border:1px solid var(--ed-edge);border-radius:6px;margin:0;padding:10px 11px;min-height:51px;gap:9px
+}
+body #shelf #chapter #bag{font:var(--ed-weight) 4.55cqw/1.1 var(--ed-display);color:var(--ed-text);letter-spacing:-.035em}
+body #shelf #chapter #title{
+ font:650 clamp(12px,3.8cqw,17px)/1.22 Manrope,sans-serif;grid-column:2;grid-row:1;
+ border-left:1px solid var(--ed-edge);padding-left:10px;margin:0
+}
+body #shelf #chapter #currentEpisode{
+ position:absolute;inset:0;grid-area:auto;width:100%;height:100%;min-height:0;font-size:0;border:none;background:transparent;
+ display:flex;justify-content:flex-end;align-items:center;padding-right:13px
+}
+body #shelf #chapter #currentEpisode:after{
+ content:'';width:9px;height:9px;transform:rotate(45deg);border:2px solid var(--ed-text);border-width:2px 2px 0 0
+}
+body #shelf #editionBar{margin-top:4px}
+.inkDivider{
+ display:flex;align-items:center;justify-content:space-between;gap:22px;
+ margin:clamp(11px,4cqw,18px) 2px;min-height:10px;
+ background:linear-gradient(var(--ed-rule),var(--ed-rule)) center/10px 10px no-repeat;
+ clip-path:polygon(0 0,calc(50% - 5px) 0,calc(50% - 5px) 50%,50% 0,calc(50% + 5px) 50%,calc(50% + 5px) 0,100% 0,100% 100%,calc(50% + 5px) 100%,calc(50% + 5px) 50%,50% 100%,calc(50% - 5px) 50%,calc(50% - 5px) 100%,0 100%)
+}
+.inkDivider:before,.inkDivider:after{display:block;flex:1;content:'';height:2px;border-block:1.5px solid var(--ed-rule)}
+
+/* Radio mast, transport and record sleeves */
+body dialog#archive .top,body dialog#archive:has(#sound:not([hidden])) .top{
+ padding:0 0 9px;margin:0;border:0;position:sticky;top:0;display:block;
+ background:var(--ed-cover) var(--print-grain);background-blend-mode:soft-light
+}
+body dialog#archive .top>.row{
+ aspect-ratio:4.05;height:auto;
+ background:#07111b url(hawkins-dial.webp) center 0/100% 202% no-repeat
+}
+body dialog#archive .top #broadcastTitle{
+ margin:0 0 0 4%;color:var(--cream83);font:var(--ed-weight) min(9.1cqw,44px)/1 var(--ed-display);
+ text-shadow:0 2px 4px #000;letter-spacing:-.045em
+}
+body dialog#archive .top nav{
+ margin:9px 0 0;border:1px solid var(--ink83);background:none
+}
+body dialog#archive .top nav button{
+ color:var(--ed-text);font:var(--ed-weight) clamp(14px,4.6cqw,19px)/1 var(--ed-display);border-color:var(--ink83)
+}
+body dialog#archive .top nav button:last-child{border-right:0}
+body #archive #sound #studio83{padding:1px 0 0;border:0}
+body #archive #sound #deck{
+ --alloy:linear-gradient(112deg,#fde6c3a8,#b69678aa 47%,#f7e5c6cf 68%,#b89071aa),repeating-linear-gradient(#aea69c 0px,#f0e8da 1px,#c8baae 2px);
+ padding-inline:2.8%;border-radius:11px
+}
+body #archive #sound #deck .faceplate b{font-style:italic}
+body #archive #sound #deck .faceplate:before,body #archive #sound #deck .faceplate:after{
+ content:'';width:2.5cqw;height:2.5cqw;border-radius:50%;border:1px solid #100e0d;
+ box-shadow:0 1px 1px #fff8;flex:none;
+ background:linear-gradient(125deg,transparent 38%,#171312 39% 55%,transparent 56%),linear-gradient(130deg,#d7cdc1,#393331)
+}
+body #archive #sound #deck .faceplate:after{transform:rotate(66deg)}
+body #archive #sound #studio83 #windHint{font-size:clamp(12px,3.36cqw,15px);margin:8px 0 6px}
+body #archive #sound #deck~.tapeFiles :is(label,button){
+ font:var(--ed-weight) clamp(13px,4.1cqw,17px)/1.16 var(--ed-display);text-transform:uppercase;
+ color:var(--ink83);border-color:var(--ink83);min-height:44px
+}
+body #archive #sound #studio83 #importStatus:empty{display:none}
+body #archive #recordShelf{padding:0 0 9px}
+body #archive #recordShelf .inkDivider{margin:12px 1px 5px}
+body #archive #recordShelf h3{
+ text-align:center;text-transform:uppercase;color:var(--ink83);line-height:1.05;font-size:6.06cqw;letter-spacing:-.025em;margin:0 0 9px
+}
+body #archive #sound #recordShelf .recordCover{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3.8cqw;align-items:center;
+ color:#ffedce;background:#a92210 var(--print-grain);background-blend-mode:soft-light;
+ padding:1.8cqw 3cqw 1.8cqw 3.6cqw;min-height:66px;border-radius:10px;text-decoration:none;
+ box-shadow:inset 0 0 1px 1px #2903003b;transition:transform .14s ease-out;
+ -webkit-tap-highlight-color:transparent
+}
+body #archive #sound #recordShelf .recordCover+.recordCover{background-color:#0e2539;box-shadow:inset 0 0 0 1px #e0cfab54;margin-top:7px}
+.recordCover .sleeve{display:block;width:24cqw;position:relative;height:17.6cqw;isolation:isolate}
+.recordCover .sleeve:before,.recordCover .sleeve:after{
+ content:'';position:absolute;top:0;left:0;bottom:0;aspect-ratio:1;
+ border-radius:2px;box-shadow:0 2px 3px #0008;border:1px solid #ffecc7aa;background:#161117 url(hawkins-sleeves.webp) 0 0/202%
+}
+.recordCover+.recordCover .sleeve:before{background-position:100% 0}
+.recordCover .sleeve:after{
+ left:auto;right:0;top:4%;bottom:4%;border:1px solid #000;z-index:-1;border-radius:50%;
+ background:radial-gradient(circle,#eee3d1 2%,#b93015 3% 32%,transparent 33%),
+ repeating-radial-gradient(circle,#11101780 0 1px,transparent 1px 2px),
+ conic-gradient(from 28deg,#07080a,#8e8574,#161515 21%,#060507 50%,#524e46,#000 72%);
+ transition:transform .27s
+}
+.recordCover .recordText{display:block;border-left:1px solid #ffedcebd;padding-left:3.8cqw}
+body #archive #sound .recordCover .recordText small{
+ font:800 clamp(9px,2.72cqw,12px)/1.15 Manrope,sans-serif;letter-spacing:.19em;color:inherit;display:block;
+ margin:0 0 .9cqw;text-transform:uppercase
+}
+.recordCover .recordText b{
+ display:block;color:inherit;font:var(--ed-weight) 5.72cqw/.98 var(--ed-display);letter-spacing:-.03em;text-wrap:balance
+}
+.recordCover svg{display:block;width:5.9cqw;height:5.9cqw}
+body #archive #sound #recordShelf p{font-size:clamp(13px,3.7cqw,16px);margin:13px 0 5px}
+body #archive #recordShelf .recordCover:is(:focus-visible,:active),body #shelf :is(#adventures,#activities button,#extras button,.jlaunch button):active{transform:scale(.986)}
+body:not(.still-edition) #archive .recordCover:is(:active,:focus-visible) .sleeve:after{transform:translateX(10%) rotate(48deg)}
+@media(hover:hover){
+ body:not(.still-edition) #archive .recordCover:hover .sleeve:after{transform:translateX(10%) rotate(48deg)}
+}
+body.still-edition #archive :is(.recordCover,.sleeve:after){transition:none}
+@media(orientation:portrait) and (min-width:360px) and (max-height:970px){
+ body #archive #sound #deck .lid{padding:2.2% 9%}
+ body #archive #sound #deck .faceplate{height:30px}
+ body #archive #sound #deck .display83{height:33px;margin-top:5px}
+ body #archive #sound #deck .ruler{height:33px}
+ body #archive #sound #deck label.level83{height:35px;margin-block:0}
+ body dialog#archive .top nav{margin-top:7px}
+ body #archive #recordShelf .inkDivider{margin:10px 1px 4px}
+ body #archive #recordShelf h3{margin:0 0 7px}
+}
+@media(max-width:360px){
+ body #shelf #musicBar #myTracks{gap:5px;padding-left:1px}
+ body #shelf #musicBar #myTracks span.mini-tape{width:12cqw}
+ body #shelf #musicBar{padding-inline:6px}
+ body #shelf #musicBar #myTracks #trackTitle{font-size:3.8cqw}
+ body #archive #sound #studio83 #windHint{font-size:11px;letter-spacing:-.015em}
+}
+@media(max-height:680px){
+ body dialog#archive .top>.row{width:auto;aspect-ratio:auto;height:59px;background-size:100% 204%;background-position:50% 0}
+ body dialog#archive .top nav{margin-top:5px}
+ body dialog#archive .top,body dialog#archive:has(#sound:not([hidden])) .top{padding-bottom:6px}
+ body dialog#archive .top nav button{min-height:36px}
+ body dialog#archive .top #broadcastTitle{font-size:26px}
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:520px){
+ body dialog#archive:has(#sound:not([hidden])){width:min(740px,calc(100vw - 16px));--pad83:11px}
+ body dialog#archive:has(#sound:not([hidden])) .top{
+   position:absolute;right:var(--pad83);top:9px;width:calc(46% - 16px);padding:0;background:none
+ }
+ body dialog#archive:has(#sound:not([hidden])) .top>.row{
+   aspect-ratio:auto;height:clamp(55px,20dvh,90px);margin:0;background-size:100% 204%;background-position:top;border-radius:6px
+ }
+ body dialog#archive:has(#sound:not([hidden])) .top #broadcastTitle{font-size:min(4cqw,27px)}
+ body dialog#archive:has(#sound:not([hidden])) .top nav button{font-size:clamp(13px,2.5cqw,17px)}
+ body #archive #sound #studio83{
+   grid-template-columns:minmax(0,54fr) minmax(0,46fr);
+   grid-template-rows:minmax(calc(clamp(55px,20dvh,90px) + 55px),1fr) auto auto auto auto 1fr;
+   column-gap:14px;padding:9px 0 3px;align-items:center
+ }
+ body #archive #sound #studio83 #deck{grid-area:1/1/7/2;max-width:min(350px,81dvh);padding-inline:8px;align-self:start}
+ body #archive #sound #deck .faceplate{height:26px}
+ body #archive #sound #deck .lid{padding:1.8% 12%}
+ body #archive #sound #deck .display83{height:30px}
+ body #archive #sound #deck .ruler{height:31px}
+ body #archive #sound #deck label.level83{height:32px;margin:0}
+ body #archive #sound #studio83 #deck .keys83 button{height:44px;min-height:44px}
+ body #archive #sound #studio83 #windHint{grid-row:2;font-size:13px}
+ body #archive #sound #studio83 .tapeFiles{grid-column:2;grid-row:4}
+ body #archive #sound #studio83 #importStatus{grid-column:2;grid-row:5}
+ body #archive #sound #studio83 #deckMessage{grid-column:2;grid-row:3;margin:2px auto 6px;font-size:13px}
+ body #archive #sound #studio83 #deck~.tapeFiles :is(label,button){font-size:14px}
+ body #archive #sound #recordShelf{max-width:454px;margin:auto;container-type:inline-size}
+}
+
+/* Opening a sheet must keep its hit targets at the same coordinates. */
+body dialog:is(#shelf,#archive)[open]{animation:none}
+body:not(.still-edition) dialog:is(#shelf,#archive)[open]{animation:inkIn83 .16s ease-out}
+@keyframes inkIn83{from{opacity:.55}}
+body #archive #sound :is(button,select,input,a){scroll-margin-top:158px}
+@media(orientation:landscape) and (max-height:540px){
+ body #archive #sound :is(button,select,input,a){scroll-margin-top:0}
+}

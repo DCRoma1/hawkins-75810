@@ -1,0 +1,141 @@
+/* Hawkins HS–83. Labels are live text, the window and transport share one tape. */
+body #archive:has(#sound:not([hidden])){
+  width:min(490px,calc(100vw - 16px));max-width:100%;padding-inline:clamp(11px,3.5vw,22px);
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 18px);
+  overscroll-behavior:contain;scroll-padding-top:124px
+}
+body #archive .top{z-index:6}
+body #archive:has(#sound:not([hidden])) .top{padding:10px 0 12px;border:0}
+body #archive:has(#sound:not([hidden])) .top h2{font-size:clamp(25px,7.6vw,35px)}
+body #archive:has(#sound:not([hidden])) nav{margin-top:7px}
+body #archive #studio83{padding-top:4px;border-color:var(--ed-edge)}
+body #archive #sound [hidden],body #shelf #musicBar [hidden]{display:none!important}
+body #archive #sound article{border-color:var(--ed-edge)}
+body #archive #sound #deck{
+  font-family:Manrope,Arial,sans-serif;--amber:#ffaf55;--ring:#fff1dc;--key:#202021;
+  --alloy:linear-gradient(110deg,#ebe7dfe0,#c4c1bacc 36%,#f6f1e8ad 63%,#b6b1a8bf),repeating-linear-gradient(#b0aaa0 0px,#e6e2da 1px,#c8c6bd 2px);
+  position:relative;isolation:isolate;container-type:inline-size;user-select:none;-webkit-user-select:none;
+  color:#272623;border:1px solid #262321;border-bottom:4px solid #21201f;
+  padding:0 clamp(9px,3vw,15px) 1px;border-radius:15px;
+  background:var(--alloy);
+  box-shadow:inset 0 2px 0 #fffef3,inset 0 -2px 2px #262522aa,inset 1px 0 #fff8ed,inset -1.5px 0 1px #17171893,0 3px 1px #120f0d42,0 10px 18px -6px #160a034a
+}
+#deck .faceplate{height:clamp(31px,10.1cqw,44px);display:flex;align-items:center;gap:8px;padding:1px 2px 0;color:#282624;text-shadow:0 1px #fff7}
+#deck .faceplate b{font:1000 clamp(14px,5.1cqw,23px)/1 Arial,sans-serif;letter-spacing:-.04em;transform:scaleX(1.08);transform-origin:left;margin-right:2.35cqw;-webkit-text-stroke:.045em}
+#deck .faceplate span{font:750 clamp(10px,3.35cqw,14px)/1 Manrope,sans-serif;white-space:nowrap}
+#deck .faceplate em{font:800 clamp(9px,3cqw,13px)/1 Manrope,sans-serif;letter-spacing:.1em}
+#deck .faceplate i{flex:auto;height:3.2cqw;max-height:14px;background:repeating-linear-gradient(90deg,#272625 0 2px,#fff9 2px 3px,transparent 3px 5px);margin:0 3px 0 10px}
+#deck .lid{border:1.5px solid #141414;background:linear-gradient(145deg,#191819,#343336 40%,#101011);border-radius:10px;box-shadow:0 1px #fff9,inset 0 0 0 2px #444441,inset 0 0 0 4px #171717,inset 0 5px 8px 3px #000;padding:3.6% 5.2%;overflow:hidden;position:relative}
+#deck .lid:after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(130deg,#fff1,#fff0 34%,#fff1 34.3%,transparent 66%);pointer-events:none;box-shadow:inset 0 1px 2px #ffffff47}
+#deck .cartridge{position:relative;aspect-ratio:600 / 354;box-shadow:0 3px 4px 1px #000f;border-radius:9px;background:#161719}
+#cassetteArt,#cassetteArt>svg{width:100%;height:100%;display:block}
+#deck .tapeLabel{position:absolute;top:8.3%;left:8.7%;width:82.6%;height:16%;display:flex;align-items:center;gap:2.4cqw;color:#161515;cursor:pointer}
+#deck #sideLetter{display:grid;place-items:center;width:6.2cqw;height:6.2cqw;line-height:1;color:#fff0d3;background:#28231d;border-radius:2px;font:900 4.9cqw/1 Arial,sans-serif;flex:none}
+#deck #trackPrint{font:600 5.35cqw/1.3 'Bradley Hand','Segoe Print','Comic Sans MS',cursive;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:rotate(-1.35deg) skewX(-7deg);color:#133268;min-width:0;flex:1;padding-right:3px}
+#deck .tapeLabel i{display:block;width:2.2cqw;height:2.2cqw;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-30%,-15%);flex:none}
+body #archive #sound #deck #chooseTrack{opacity:0;position:absolute;width:110%;height:max(42px,100%);min-height:0;left:-5%;top:50%;transform:translateY(-50%);padding:0;margin:0;cursor:pointer;color-scheme:light}
+#deck .tapeLabel:has(:focus-visible){outline:2px solid #b54118;outline-offset:1px}
+#deck .display83{margin:2.5cqw 0 0;border-radius:4px;display:flex;align-items:center;gap:6px;justify-content:space-between;background:linear-gradient(179deg,#161410,#32271e 46%,#1a1918 48%,#211d19);box-shadow:inset 0 2px 4px #000,0 1px 0 #fff;border:2px solid #22201f;color:var(--amber);height:clamp(34px,11cqw,43px);padding:0 3cqw;font:700 clamp(11px,3.5cqw,16px)/1 Consolas,monospace;letter-spacing:.03em}
+#deck .ledline{display:flex;align-items:center;gap:6px;width:34%;white-space:nowrap}
+#deck .ledline i{display:block;width:7px;height:7px;border-radius:50%;flex:none;background:#91452a;box-shadow:0 0 0 1px #000,inset 0 1px 1px #ffb3905e}
+#deck:is([data-mode=play],[data-mode=rew],[data-mode=fwd],[data-mode=wait]) .ledline i{background:#ff5732;box-shadow:0 0 6px #fe3600,0 0 13px #fe3600,inset 1px 1px 2px #ffd591}
+#deck #deckState{font:750 clamp(9px,3.05cqw,13px)/1 Manrope,sans-serif;letter-spacing:.035em}
+body #archive #sound #deck #tape{color:#e4b885;font:inherit;letter-spacing:.03em}
+#deck #deckTime{width:30%;font:600 clamp(18px,6.6cqw,26px)/1 Consolas,'Courier New',monospace;letter-spacing:.04em;text-align:right;color:#ffc375;text-shadow:0 0 7px #ff7100aa;font-variant-numeric:tabular-nums}
+#deck .ruler{position:relative;height:clamp(34px,10.7cqw,44px);display:flex;align-items:center}
+#deck .ruler:before{content:'';position:absolute;inset:6px 3px auto;height:6px;background:repeating-linear-gradient(90deg,#151515aa 0 1px,transparent 1px 10%) top /100% 100% no-repeat,repeating-linear-gradient(90deg,#28272277 0 1px,transparent 1px 2%) top/100% 50% no-repeat;pointer-events:none}
+body #archive #sound #deck input[type=range],body #shelf #musicBar input[type=range]{
+  display:block;appearance:none;-webkit-appearance:none;height:40px;min-width:0;width:100%;max-width:100%;padding:0;margin:0;border:none;box-shadow:none;position:relative;cursor:pointer;touch-action:pan-y;
+  --bar:linear-gradient(90deg,#cd381a 0 var(--amount,0%),#37342f var(--amount,0%) 100%);background:var(--bar) center /100% 5px no-repeat
+}
+body #archive #sound #deck #deckSeek{--amount:var(--pos);width:100%;height:100%;margin:0 2px;background-size:100% 4px}
+:is(#deck,#musicBar) input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:22px;border:1px solid #141414;background:linear-gradient(90deg,#52504d,#1d1c1c 25% 43%,#fff2d6 45% 54%,#232222 56% 75%,#474442);border-radius:3px;box-shadow:0 2px 3px #0006,inset 0 1px 1px #fff6}
+:is(#deck,#musicBar) input[type=range]::-moz-range-thumb{width:15px;height:20px;border:1px solid #141414;background:linear-gradient(90deg,#52504d,#1d1c1c 25% 43%,#fff2d6 45% 54%,#232222 56% 75%,#474442);border-radius:3px}
+#deck #deckSeek::-webkit-slider-thumb{height:23px;width:9px;background:#f24723;border:1px solid #791f0d}
+#deck #deckSeek::-moz-range-thumb{height:23px;width:9px;background:#f24723;border:1px solid #791f0d}
+body #archive #sound #deck label.level83{display:flex;gap:10px;align-items:center;margin:2px 3px 3px;height:clamp(38px,11.5cqw,48px);font:780 clamp(11px,3.5cqw,14px)/1 Manrope,sans-serif;color:#24231f;letter-spacing:.02em}
+#deck .level83 output{min-width:2.65em;text-align:right;font-variant-numeric:tabular-nums}
+#deck .keys83,#musicBar .mini-keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#101010;gap:3px;border:3px solid #161616;box-shadow:inset 0 5px 6px #000,0 1px #fff9;border-radius:6px;overflow:visible}
+body #archive #sound #deck .keys83 button,body #shelf #musicBar .mini-keys button{
+  position:relative;display:grid;place-items:center;min-width:0;min-height:45px;height:clamp(46px,15.7cqw,69px);padding:0 0 4px;
+  border:0;border-radius:3px;background:linear-gradient(174deg,#585859 0%,#363637 36%,#262627 94%);color:#fff4df;
+  box-shadow:inset 0 2px 0 #ffffff4f,inset 0 -6px 0 #111112,inset 0 -7px 0 #8d8c8b35,0 2px 2px #0008;
+  transform-origin:center bottom;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;
+  transition:transform 90ms,box-shadow 90ms,filter 110ms;outline-offset:3px
+}
+body #archive #sound #deck #play,body #shelf #musicBar .mini-keys #quick{
+  color:#211c19;background:linear-gradient(174deg,#ff8a4a,#ff5927 48%,#e64b1c);box-shadow:inset 0 2px 0 #ffc29f,inset 0 -6px 0 #9d3118,inset 0 -7px 0 #c13c12
+}
+body #archive #sound #deck .keys83 :is(button.latched,button.pressed,button:active),body #shelf #musicBar .mini-keys :is(button.playing,button:active){
+  transform:translateY(2px) scaleY(.92);box-shadow:inset 0 2px 4px #0008,inset 0 -1px 1px #0008;filter:brightness(.87);scale:1
+}
+#deck .keys83 svg{width:clamp(19px,7cqw,28px);height:auto;display:block;pointer-events:none}
+body #archive #sound #studio83 #windHint,body #archive #sound #studio83 #importStatus,body #archive #sound #studio83 #deckMessage{font-size:clamp(12px,3.46vw,15px);line-height:1.45;text-align:center;margin:12px auto 10px;color:var(--ed-sub);text-wrap:balance}
+body #archive #sound #studio83 #deckMessage{color:var(--ed-rule);font-weight:750}
+body #archive #sound #studio83 #importStatus:empty{display:none}
+#studio83 .tapeFiles{display:grid;gap:9px;grid-template-columns:1fr 1fr}
+body #archive #sound #deck~.tapeFiles :is(label,button){display:flex;align-items:center;justify-content:center;margin:0;min-height:46px;padding:5px 8px;position:relative;font:740 clamp(13px,3.7vw,16px)/1.25 Manrope,sans-serif;border:1px solid var(--ed-edge);color:var(--ed-text);border-radius:var(--ed-round);background:var(--ed-wash);cursor:pointer;overflow:hidden}
+body #archive #sound #deck~.tapeFiles #backToBuild{background:var(--ed-button);color:var(--ed-on);border:0;mask:var(--ed-mask);-webkit-mask:var(--ed-mask)}
+body #archive #sound #studio83 #musicFiles{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;max-width:100%;cursor:pointer}
+#studio83 .tapeFiles label:has(input:focus-visible){outline:2px solid var(--ed-rule);outline-offset:2px}
+
+
+/* A smaller cassette in the index opens the transport and the tape library. */
+body #shelf #musicBar{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;padding:8px 8px 3px;margin:0 0 13px;align-items:center;
+  background:linear-gradient(126deg,#403f3c,#222222 55%,#141414);border:1px solid #13120f;border-radius:10px;box-shadow:inset 0 1px #fff4,0 2px 3px #120f0d38;color:#ffefd3
+}
+body #shelf #musicBar #myTracks{
+ display:flex;gap:10px;padding:0 0 0 2px;width:100%;max-width:none;min-width:0;min-height:45px;align-items:center;border:none;background:none;text-align:left;color:#fff1dd
+}
+body #shelf #musicBar #myTracks .mini-titles{display:block;min-width:0;flex:1}
+body #shelf #musicBar .mini-titles span{display:block;white-space:nowrap;font:730 clamp(10px,2.8vw,12px)/1.45 Manrope,sans-serif;letter-spacing:.055em;text-transform:uppercase;color:#ffba71}
+#shelf #musicBar #myTracks #trackTitle{display:block;font:720 clamp(13px,3.7vw,16px)/1.55 Manrope,sans-serif;color:#fff1dd;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#shelf #musicBar #myTracks span.mini-tape{
+ position:relative;display:flex;align-items:center;justify-content:space-evenly;gap:6px;flex:none;width:clamp(39px,12vw,56px);aspect-ratio:1.55;
+ background:linear-gradient(#f2e0b9 0 30%,#a22e20 30% 43%,#ee6324 43% 55%,#ffb532 55% 69%,#ede0c4 69% 84%,#272728 84%);border-radius:3px;border:2px solid #19191a;box-shadow:0 1px 2px #080808,0 0 0 1px #fff4
+}
+#musicBar span.mini-tape:before{content:'';position:absolute;inset:27% 13% 27%;border-radius:15px;background:#201e1a}
+#musicBar .mini-tape i{display:block;position:relative;width:20%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#fff7df 0 22deg,#171611 22deg 60deg);border:1px solid #fff7df}
+#musicBar .mini-tape i:after{content:'';position:absolute;inset:27%;border-radius:50%;background:#161616}
+body #shelf #musicBar .mini-keys{grid-template-columns:repeat(3,clamp(34px,9.5vw,43px));border:2px solid #121214;gap:2px}
+body #shelf #musicBar .mini-keys button{height:43px;min-height:43px;min-width:0;padding:0 0 3px}
+body #shelf #musicBar .mini-keys svg{width:18px;height:18px}
+body #shelf #musicBar .mini-keys #quick svg{color:#211710}
+#deck .display83 #deckTime{font-size:0}
+#deck .display83 #deckTime svg{display:block;margin-left:auto;width:87%;height:clamp(17px,6cqw,24px);filter:drop-shadow(0 0 3px #ff7100b3)}
+body #shelf #musicBar #songRow{grid-column:1/-1;display:flex;gap:10px;align-items:center;min-width:0;padding:0 2px}
+body #shelf #musicBar #songRow svg{width:18px;height:18px;flex:none}
+body #shelf #musicBar #songRow a{font-size:12px;min-height:36px;display:flex;align-items:center;color:#f1d2b1;font-weight:690}
+body #shelf #musicBar #songRow #volumeNow{--bar:linear-gradient(90deg,#ee6f35 0 var(--amount,0%),#74716c var(--amount,0%) 100%);height:36px;max-width:none;flex:1}
+body #shelf #musicBar #volumeNow::-webkit-slider-thumb{border-color:#141414;background:linear-gradient(90deg,#bab5ab,#e6ded5 40%,#36312c 41% 59%,#dddbd7 60%,#aaa6a0);height:18px;width:12px}
+body #shelf #musicBar #miniStatus{display:block;grid-column:1/-1;font-size:13px;color:#ffd5b9;padding:4px 2px}
+@media(max-width:356px){
+ body #shelf #musicBar #myTracks{gap:6px}
+ body #shelf #musicBar .mini-keys{grid-template-columns:repeat(3,34px)}
+ #shelf #musicBar #myTracks #trackTitle{font-size:12px}
+ body #shelf #musicBar .mini-titles span{letter-spacing:.015em}
+ body #archive #sound #deck label.level83{margin-block:0}
+}
+@media(max-height:680px){
+ body #archive:has(#sound:not([hidden])) .top{padding:5px 0 7px}
+ body #archive:has(#sound:not([hidden])) nav{margin-top:4px}
+ body #archive #sound #studio83 #windHint{margin:8px 0 7px}
+ #deck .lid{padding-block:2.8%}
+}
+@media(orientation:landscape) and (max-height:540px){
+ body #archive:has(#sound:not([hidden])){width:min(760px,100%);max-height:100dvh;padding:0 14px 12px}
+ body #archive:has(#sound:not([hidden])) .top{display:flex;gap:14px;align-items:center;justify-content:space-between;position:relative}
+ body #archive:has(#sound:not([hidden])) .top h2{font-size:22px}
+ body #archive:has(#sound:not([hidden])) nav{flex:1;margin:0}
+ body #archive #sound #studio83{display:grid;grid-template-columns:minmax(280px,54%) 1fr;align-items:center;column-gap:20px}
+ body #archive #sound #deck{grid-column:1;grid-row:1/6;width:100%;max-width:min(358px,97dvh);justify-self:center}
+ #deck .faceplate{height:28px}
+ #deck .lid{padding:2.4% 12%}
+ #deck .display83{margin-top:5px}
+ #deck #trackPrint{font-size:4.25cqw}
+ #deck #sideLetter{font-size:3.9cqw;width:5.6cqw;height:5.6cqw}
+ #studio83 .tapeFiles{grid-template-columns:1fr}
+ body #archive #sound #studio83 #windHint{font-size:14px}
+}
+body.still-edition :is(#musicBar,#deck) button{transition:none!important}

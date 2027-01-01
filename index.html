@@ -61,6 +61,8 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
 <link rel="stylesheet" href="assets/tickets.css">
 <link rel="stylesheet" href="assets/worlds.css">
 <link rel="stylesheet" href="assets/quiz.css">
+<link rel="stylesheet" href="assets/cassette.css">
+<link rel="stylesheet" href="assets/hawkins-menu.css">
 <main id="desk">
 <span class="tendrils" aria-hidden="true"></span>
 <header><span class="artSky" aria-hidden="true"><span class="sunrise"></span><span class="midnight"><i></i></span><span class="shadowWood"><i></i></span></span><span class="ash" aria-hidden="true" id="stars"></span><div><h1 aria-label="Дом Байерсов"><span>Дом</span><strong>Байерсов</strong></h1><button id="playIntro" hidden>Серия 1 <span aria-hidden="true">›</span></button></div><button id="more" aria-label="Меню Хоукинса" aria-haspopup="dialog"><svg viewBox="0 0 32 32" fill="currentColor"><circle cx="8" cy="16" r="2"/><circle cx="16" cy="16" r="2"/><circle cx="24" cy="16" r="2"/></svg></button></header>
@@ -76,21 +78,29 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
 <footer><button id="prev" aria-label="Предыдущий шаг"></button><button id="done" class="primary">Готово</button><button id="next" aria-label="Следующий шаг"></button></footer>
 </main>
 <dialog id="shelf" aria-labelledby="shelfTitle">
- <div class="sheetHead"><h2 id="shelfTitle">Дом Байерсов</h2><button data-dismiss aria-label="Закрыть меню">×</button></div>
+ <div class="sheetHead"><div class="shelfType"><span>Хоукинс · 1983</span><h2 id="shelfTitle">Дом<br> Байерсов</h2></div><button data-dismiss aria-label="Закрыть меню">×</button></div>
  <div id="editionModes" role="group" aria-label="Время суток">
  <button data-mode="auto">Авто</button><button data-mode="day">Утро</button><button data-mode="dusk">Сумерки</button><button data-mode="night">Ночь</button>
  </div>
- <div id="editionBar"><span id="clockLabel"></span><button id="styleOpen">Шрифт и кнопки</button></div>
+<div id="musicBar">
+ <button id="myTracks" aria-haspopup="dialog" title="Открыть магнитофон">
+ <span class="mini-tape" aria-hidden="true"><i></i><i></i></span><span class="mini-titles"><span>Магнитофон ›</span><b id="trackTitle"></b></span></button>
+ <div class="mini-keys"><button id="backSong" aria-label="Предыдущий трек"></button><button id="quick" aria-label="Воспроизвести"></button><button id="nextSong" aria-label="Следующий трек"></button></div>
+ <div id="songRow"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8h4l5-4v14l-5-4H3zM16 8a5 5 0 0 1 0 6M18 5a9 9 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><input id="volumeNow" type="range" aria-label="Громкость музыки" min="0" max="100" value="35"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l5-5v16l-5-5H2zM15 8q4 4 0 8M18 5q7 7 0 14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg></div>
+ <span id="miniStatus" role="status" hidden></span>
+</div>
  <button id="adventures"><span class="arc-cover" aria-hidden="true"><span style="--ix:0;--iy:3"></span></span><span class="arcadeCaption"><small>Игровой зал</small><b>Мини-игры</b></span></button>
  <div id="activities">
-  <button id="showWorlds">Два мира</button>
-  <button id="showPoster">Мой Хоукинс</button>
+  <button id="showWorlds"><span>Два<br> мира</span></button>
+  <button id="showPoster"><span>Мой<br> Хоукинс</span></button>
  </div>
-<div id="extras"><button id="ticketBook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM15 5v2m0 4v2m0 4v2"/></svg>Билеты</button>
+<div id="extras"><button id="ticketBook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM15 5v2m0 4v2m0 4v2"/><path fill="currentColor" stroke="none" d="M9 8l1.2 2.6 2.9.3-2.2 2 .6 2.8L9 14.3l-2.5 1.4.6-2.8-2.2-2 2.9-.3z"/></svg>Билеты</button>
 <button id="gazetteOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h15a2 2 0 0 0 2-2V8h-4M3 4h14v13a3 3 0 0 0 2 3M3 4v14a2 2 0 0 0 2 2M6 8h8M6 12h3v4H6zm6 0h2m-2 4h2"/></svg>Моя газета</button></div>
 <div class="jlaunch"><button id="photoDiary">Фотодневник</button><button id="lookBack">Перемотка</button></div>
+<div class="inkDivider" aria-hidden="true"></div>
 <div id="chapter"><small id="bag"></small><h2 id="title"></h2><button id="currentEpisode" aria-label="Открыть сюжет серии">Сюжет</button></div>
-<div id="navPair"><button id="map">☰ Все этапы</button><button id="challenge">Викторина</button><button id="clips"><i>▶</i><span>Сцены<small>3 отрывка из сериала</small></span></button></div><div id="musicBar"><button id="quick"></button><button id="backSong" aria-label="Предыдущий трек">⏮</button><button id="nextSong" aria-label="Следующий трек">⏭</button><input id="volumeNow" type="range" aria-label="Громкость музыки" min="0" max="100" value="35"><div id="songRow"><button id="myTracks">♫ <b id="trackTitle"></b> ▾</button><a target="_blank" rel="noopener noreferrer" href="https://music.yandex.ru/playlists/ed.9001847a-5a42-a651-a792-ae2f072cfd44" title="Открыть плейлист «Очень странные дела»">Яндекс Музыка ↗</a></div></div><div id="radio"><button id="library">Перевод и настройки звука</button></div><div id="stats"><div class="row spread"><span class="micro" id="count"></span><b id="pct"></b></div><div id="bar"><div id="fill"></div></div></div>
+ <div id="editionBar"><span id="clockLabel"></span><button id="styleOpen">Шрифт и кнопки</button></div>
+<div id="navPair"><button id="map">☰ Все этапы</button><button id="challenge">Викторина</button><button id="clips"><i>▶</i><span>Сцены<small>3 отрывка из сериала</small></span></button></div><div id="radio"><button id="library">Перевод и настройки звука</button></div><div id="stats"><div class="row spread"><span class="micro" id="count"></span><b id="pct"></b></div><div id="bar"><div id="fill"></div></div></div>
 <div class="row"><button id="offline">На телефон</button><button id="resume">К сборке</button></div><button id="carryOpen" aria-haspopup="dialog">Перенос прогресса <span aria-hidden="true">›</span></button><div id="source"><a href="https://www.lego.com/en-us/service/building-instructions/75810" target="_blank">Схемы © LEGO Group ↗</a><br><a href="https://assets.prod.dbix.i.lego.com/pdf/75810/6284511.pdf#page=2" target="_blank">Книга 1 · предупреждения</a> · <a href="https://assets.prod.dbix.i.lego.com/pdf/75810/6284518.pdf#page=165" target="_blank">Детали</a><p id="status"></p></div>
 </dialog>
 <dialog id="carry" aria-labelledby="carryHeading">
@@ -128,12 +138,50 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
 <dialog id="menu"><div class="row spread"><h2>Маршрут сборки</h2><button onclick="menu.close()">Закрыть</button></div><p>Выбери этап, чтобы продолжить с первой незаконченной страницы. «Готово» сохраняет шаг, стрелки листают схемы.</p><small>Гирлянда открывает по букве за этап</small><div id="message"></div><div id="list"></div></dialog>
 <div id="toast" hidden></div>
 
-<dialog id="archive"><div class="top"><div class="row spread"><h2>Радио Хоукинса</h2><button onclick="$('archive').close()">Закрыть</button></div>
+<dialog id="archive" aria-labelledby="broadcastTitle"><div class="top"><div class="row spread"><h2 id="broadcastTitle">Радио Хоукинса</h2><button onclick="$('archive').close()">Закрыть</button></div>
 <nav><button data-tab="sound">Звук</button><button data-tab="read">Перевод</button><button data-tab="films">Сцены</button></nav></div>
-<div id="sound"><article><small id="tape"></small><select style="width:100%;margin:10px 0" id="chooseTrack" aria-label="Плейлист"></select>
-<p>Две оригинальные композиции для сборки. В Изнанке они звучат медленнее и ниже.</p><button id="play"></button>
-<label>Громкость <input aria-label="Громкость музыки" id="vol" type="range" value="35" min="0" max="100"></label></article>
-<article><h3>Музыка из сериала</h3><a target="_blank" rel="noopener noreferrer" href="https://music.yandex.ru/playlists/ed.9001847a-5a42-a651-a792-ae2f072cfd44">«Очень странные дела» ↗</a><a target="_blank" rel="noopener noreferrer" href="https://music.yandex.ru/playlists/67467fb1-cb1e-aa1c-b4f9-4ece6d58a04f">Все песни из «Очень странных дел» ↗</a><p>Управляй воспроизведением в Яндекс Музыке. Для встроенного плеера можно выбрать свои аудиофайлы. Они сохраняются только на этом устройстве.</p><input id="musicFiles" style="max-width:100%" type="file" accept="audio/*" multiple><p id="importStatus"></p></article><article><h3>Эффекты</h3><p>Щелчок при отметке страницы и треск рации в конце этапа.</p><button id="effects"></button><label>Громкость <input aria-label="Громкость эффектов" id="fxvol" type="range" min="0" max="100" value="55"></label></article></div>
+<div id="sound">
+<article id="studio83">
+ <div id="deck" role="group" aria-label="Кассетный магнитофон Хоукинса">
+  <div class="faceplate" aria-hidden="true"><b>HAWKINS</b><span>HS–83</span><i></i><em>STEREO</em></div>
+  <div class="lid">
+   <div class="cartridge" id="cartridge">
+    <div id="cassetteArt" aria-hidden="true"></div>
+    <div class="tapeLabel"><span id="sideLetter" aria-hidden="true">A</span><span id="trackPrint"></span><i></i><select id="chooseTrack" aria-label="Выбрать трек"></select></div>
+   </div>
+  </div>
+  <div class="display83">
+    <div class="ledline"><i></i><span id="deckState">СТОП</span></div>
+    <span id="tape"></span><span id="deckTime" aria-hidden="true">00:00</span>
+  </div>
+  <div class="ruler"><input id="deckSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="Позиция в записи"></div>
+  <div class="keys83">
+    <button id="deckPrev" aria-label="Предыдущий трек"></button>
+    <button id="deckRew" aria-label="Назад на 10 секунд" aria-describedby="windHint"></button>
+    <button id="play" aria-label="Воспроизвести"></button>
+    <button id="deckStop" aria-label="Стоп, к началу записи"></button>
+    <button id="deckFwd" aria-label="Вперёд на 10 секунд" aria-describedby="windHint"></button>
+    <button id="deckNext" aria-label="Следующий трек"></button>
+  </div>
+  <label class="level83"><span>Громкость</span><input aria-label="Громкость музыки" id="vol" type="range" value="35" min="0" max="100"><output id="level83" for="vol">35</output></label>
+ </div>
+ <p id="deckMessage" role="status" hidden></p>
+ <p id="windHint">◀◀ и ▶▶  ·  Шаг 10 с  ·  Удерживай для перемотки</p>
+ <div class="tapeFiles"><label for="musicFiles">＋ Свои треки<input id="musicFiles" type="file" accept="audio/*,.mp3,.m4a,.wav" multiple></label><button id="backToBuild">К сборке</button></div>
+ <p id="importStatus" role="status"></p>
+</article>
+<article id="recordShelf"><div class="inkDivider" aria-hidden="true"></div><h3>Музыка из сериала</h3>
+ <a class="recordCover" target="_blank" rel="noopener noreferrer" href="https://music.yandex.ru/playlists/ed.9001847a-5a42-a651-a792-ae2f072cfd44" aria-label="Очень странные дела в Яндекс Музыке, откроется отдельно">
+  <span class="sleeve" aria-hidden="true"></span><span class="recordText"><small>Яндекс Музыка</small><b>Очень странные дела</b></span>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M6 4h14v14" stroke="currentColor" fill="none" stroke-width="2.4"/></svg>
+ </a>
+ <a class="recordCover" target="_blank" rel="noopener noreferrer" href="https://music.yandex.ru/playlists/67467fb1-cb1e-aa1c-b4f9-4ece6d58a04f" aria-label="Все песни из «Очень странных дел» в Яндекс Музыке, откроется отдельно">
+  <span class="sleeve" aria-hidden="true"></span><span class="recordText"><small>Яндекс Музыка</small><b>Все песни</b></span>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M6 4h14v14" stroke="currentColor" fill="none" stroke-width="2.4"/></svg>
+ </a>
+ <p>Плейлисты откроются в Яндекс Музыке. Без сети в магнитофоне можно слушать две встроенные записи и свои треки.</p>
+</article>
+<article><h3>Эффекты</h3><p>Щелчки клавиш магнитофона и звуки сборки.</p><button id="effects"></button><label>Громкость <input aria-label="Громкость эффектов" id="fxvol" type="range" min="0" max="100" value="55"></label></article></div>
 <div id="read"><article><small>Книга 1 · стр. 10–13</small><h3>Добро пожаловать в Хоукинс</h3>
 <p>Действие «Очень странных дел» разворачивается в начале 1980-х в вымышленном провинциальном городке Хоукинс, штат Индиана. Официально расположенная неподалёку национальная лаборатория ведёт исследования для Министерства энергетики США. Втайне же там изучают паранормальные и сверхъестественные явления и даже ставят опыты на людях.</p>
 <p>Учёные случайно открывают проход в другое измерение, которое называют Изнанкой. Его влияние оборачивается бедой для жителей Хоукинса, пока ещё ни о чём не подозревающих.</p>
@@ -272,11 +320,14 @@ $('next').setAttribute('aria-label','Следующая страница')
 $('compare').innerHTML=glyph('M4 5h16v14H4zM12 2v20')+'Сравнить'
 $('compare').setAttribute('aria-label','Удерживай для сравнения с предыдущей страницей')
 function mix(){
- tune.volume=$('vol').value/100; $('volumeNow').value=$('vol').value;$('volumeNow').style.setProperty('--amount',$('vol').value+'%')
+ const level=+$('vol').value
+ try{tune.volume=level/100}catch{}
+ tune.muted=level===0; $('volumeNow').value=$('vol').value;$('volumeNow').style.setProperty('--amount',$('vol').value+'%')
  $('effects').textContent=fx?'✓ Эффекты включены':'Включить эффекты'
- $('quick').innerHTML=tune.paused?glyph('M6 4l13 8-13 8z',true)+'Музыка':glyph('M6 5h4v14H6zM14 5h4v14h-4z',true)+'Пауза'
+ $('quick').innerHTML=tune.paused?glyph('M6 4l13 8-13 8z',true):glyph('M6 5h4v14H6zM14 5h4v14h-4z',true)
  $('quick').classList.toggle('playing',!tune.paused)
- $('play').textContent=tune.paused?'▶ Включить музыку':'Ⅱ Пауза'
+ $('play').setAttribute('aria-label',tune.paused?'Воспроизвести':'Пауза')
+ $('quick').setAttribute('aria-label',tune.paused?'Воспроизвести':'Пауза')
  try{localStorage.setItem('hawkinsAudio',JSON.stringify({fx,vol:$('vol').value,fxvol:$('fxvol').value}))}catch{}
 }
 // Tiny, non-musical UI clicks. Audio failure never affects controls or scoring.
@@ -314,7 +365,18 @@ function cue(a){softCue(a===endFx?6:5)}
 $('volumeNow').oninput=e=>{$('vol').value=e.target.value;mix()}
 $('vol').oninput=$('fxvol').oninput=mix
 $('effects').onclick=()=>{fx=!fx;mix();cue(clickFx)}
-$('quick').onclick=$('play').onclick=()=>{if(tune.paused&&+$('vol').value===0){$('vol').value=45;mix()}if(tune.paused)tune.play().catch(()=>say('Браузер не смог воспроизвести трек'));else tune.pause()}
+let playRequest=0
+function startTape(){
+ const request=++playRequest
+ tune.play().catch(error=>{
+   if(request===playRequest&&error.name!=='AbortError')tune.dispatchEvent(new Event('deckfailure'))
+ })
+}
+$('quick').onclick=$('play').onclick=()=>{
+ if(!tune.paused){tune.pause();return}
+ if(+$('vol').value===0){$('vol').value=45;mix()}
+ startTape()
+}
 tune.onplay=tune.onpause=mix;mix()
 function radioPage(b,p,c){
  tune.playbackRate=b===2&&(!tune.src.startsWith("blob:"))?.82:1
@@ -332,6 +394,7 @@ function selectTab(id){
   $(el.dataset.tab).hidden=!on;el.classList.toggle('playing',on)
  }
  $('archive').scrollTop=0
+ $('archive').querySelector('h2').textContent=id==='sound'?'Магнитофон':id==='read'?'Перевод':'Сцены'
 }
 for(const el of document.querySelectorAll('#archive nav button'))el.onclick=()=>selectTab(el.dataset.tab)
 $('library').onclick=()=>{$('archive').showModal();selectTab('read')}
@@ -468,17 +531,21 @@ let track=0
 tune.loop=false
 function trackLabel(){
  $('trackTitle').textContent=tracks[track][0]
- $('tape').textContent='Кассета '+(track+1)+' / '+tracks.length
  $('chooseTrack').replaceChildren(...tracks.map(([name],i)=>new Option(name,i)))
  $('chooseTrack').value=track
+ $('trackPrint').textContent=tracks[track][0].replace(/\.[a-z0-9]{2,5}$/i,'')
+ $('sideLetter').textContent=track%2?'B':'A'
+ $('chooseTrack').title=tracks[track][0]
+ $('tape').textContent=String(track+1).padStart(2,'0')+' / '+String(tracks.length).padStart(2,'0')
+ $('trackTitle').title=tracks[track][0]
 }
 function switchTrack(i){
  track=(i+tracks.length)%tracks.length
  tune.src=tracks[track][1]
  tune.playbackRate=track<2&&pages[pos][0]===2?.82:1
- if(+$('vol').value===0){$('vol').value=45;mix()}
  trackLabel()
- tune.play().catch(()=>say('Не удалось включить запись. Выбери другой трек.'))
+ tune.dispatchEvent(new Event('tapechange'))
+ startTape()
 }
 $('backSong').onclick=()=>switchTrack(track-1)
 $('nextSong').onclick=()=>switchTrack(track+1)
@@ -486,34 +553,78 @@ $('chooseTrack').onchange=e=>switchTrack(+e.target.value)
 tune.onended=()=>switchTrack(track+1)
 $('myTracks').onclick=()=>{$('archive').showModal();selectTab('sound')}
 function localMusic(mode,files){
- return new Promise((resolve,reject)=>{
- const request=indexedDB.open('hawkins-local-audio',1)
- request.onupgradeneeded=()=>request.result.createObjectStore('songs')
- request.onerror=()=>reject(request.error)
- request.onsuccess=()=>{
- const db=request.result,tx=db.transaction('songs',mode),songs=tx.objectStore('songs')
- if(files)for(const f of files)songs.put(f,f.name)
- const all=songs.getAll()
- tx.oncomplete=()=>{db.close();resolve(all.result)}
- tx.onabort=()=>reject(tx.error)
+ function transaction(rows){
+   return new Promise((resolve,reject)=>{
+     const request=indexedDB.open('hawkins-local-audio',1)
+     let blocked=false
+     request.onupgradeneeded=()=>request.result.createObjectStore('songs')
+     request.onblocked=()=>{blocked=true;reject(new Error('Storage blocked'))}
+     request.onerror=()=>reject(request.error)
+     request.onsuccess=()=>{
+       const db=request.result
+       if(blocked){db.close();return}
+       let tx,all
+       try{
+         tx=db.transaction('songs',mode)
+         tx.onabort=()=>reject(tx.error||new Error('Storage aborted'))
+         tx.oncomplete=()=>resolve(all?.result)
+         const songs=tx.objectStore('songs')
+         if(mode==='readonly')all=songs.getAll()
+         else for(const row of rows)songs.put(row,row.name)
+       }catch(error){
+         try{tx?.abort()}catch{}
+         reject(error)
+       }finally{db.close()}
+     }
+   })
  }
+ if(mode==='readonly')return transaction().then(rows=>rows.map(row=>{
+   if(row instanceof File)return row
+   if(row?.bytes instanceof ArrayBuffer&&typeof row.name==='string')return new File([row.bytes],row.name,{type:row.type||''})
+   return null
+ }).filter(Boolean))
+ return transaction(files).catch(async error=>{
+   // WebKit may accept put(File) but abort at commit. Prepare bytes outside the new transaction.
+   if(!['UnknownError','DataCloneError','NotSupportedError','AbortError'].includes(error.name))throw error
+   const rows=[]
+   for(const f of files)rows.push({name:f.name,type:f.type,bytes:await f.arrayBuffer()})
+   return transaction(rows)
  })
 }
-function appendTracks(files){
+function appendTracks(files,replace=false){
  for(const f of files){
- if(!tracks.some(t=>t[0]===f.name))tracks.push([f.name,URL.createObjectURL(f)])
+ const index=tracks.findIndex((t,i)=>i>=2&&t[0]===f.name)
+ if(index<0)tracks.push([f.name,URL.createObjectURL(f)])
+ else if(replace){
+   URL.revokeObjectURL(tracks[index][1])
+   tracks[index][1]=URL.createObjectURL(f)
+ }
  }
  trackLabel()
 }
 trackLabel()
-localMusic('readonly').then(appendTracks).catch(()=>{})
+let musicWrite=Promise.resolve(),musicRevision=0
+localMusic('readonly').then(appendTracks).catch(()=>{
+ if(!musicRevision)$('importStatus').textContent='Хранилище недоступно. Свои треки можно слушать до перезагрузки страницы.'
+})
 $('musicFiles').onchange=async e=>{
  const files=Array.from(e.target.files)
  if(!files.length)return
- appendTracks(files)
- switchTrack(tracks.findIndex(t=>t[0]===files[0].name))
- try{await localMusic('readwrite',files);$('importStatus').textContent='Треки сохранены на этом устройстве.'}
- catch{$('importStatus').textContent='Треки доступны до закрытия приложения. Недостаточно места или браузер запретил запись.'}
+ e.target.value=''
+ const revision=++musicRevision,status=$('importStatus')
+ status.textContent=''
+ appendTracks(files,true)
+ switchTrack(tracks.findIndex((t,i)=>i>=2&&t[0]===files[0].name))
+ // Keep replacements in selection order, even if the first save needs a retry.
+ const save=musicWrite.then(()=>localMusic('readwrite',files))
+ musicWrite=save.catch(()=>{})
+ try{
+   await save
+   if(revision===musicRevision)status.textContent='Треки сохранены на этом устройстве.'
+ }catch(error){
+   const reason=error.name==='QuotaExceededError'?'Недостаточно места.':'Не удалось сохранить треки на устройстве.'
+   if(revision===musicRevision)status.textContent=reason+' Новые треки доступны до перезагрузки страницы.'
+ }
 }
 </script>
 
@@ -551,4 +662,5 @@ $('musicFiles').onchange=async e=>{
 <script src="assets/journey.js"></script>
 <script src="assets/studio.js"></script>
 <script src="assets/edition.js"></script>
+<script src="assets/cassette.js"></script>
 </html>
