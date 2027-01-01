@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#15121c"><title>Дом Байерсов • LEGO 75810</title><style>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#15121c"><link rel="preload" as="font" href="assets/title.ttf" type="font/ttf" crossorigin><title>Дом Байерсов • LEGO 75810</title><style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 22% 0,#31141f,transparent 43%),#0c0e15;color:#fcf6e8;font:16px 'Segoe UI',Arial,sans-serif;--hot:#ff6157;--line:#343542;--panel:#191b26}body.blue{background:radial-gradient(ellipse at 24% 0,#103751,transparent 50%),#090e1a;--hot:#69dafa;--line:#284457;--panel:#112637}
 button,input,select{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:10px 14px;cursor:pointer}button{font-weight:600}button:hover:enabled,select:hover{border-color:var(--hot)}button:active{transform:scale(.98)}button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid var(--hot)}.row,header,footer{display:flex;align-items:center;gap:10px}.spread,header{justify-content:space-between}
 main{margin:auto;max-width:1800px;padding:0 3vw 16px}header{height:84px;border-bottom:1px solid var(--line)}.micro,small{font: bold 12px/1.5 Consolas,monospace;letter-spacing:1.4px;text-transform:uppercase;color:#bdbecb}small{color:var(--hot)}h1{margin:0;font: bold 34px/1 Georgia;color:var(--hot);letter-spacing:-1.6px;text-shadow:0 0 18px #fc424136}h2{margin:6px 0 12px;font-size:23px;line-height:1.15}#bar{height:5px;background:#383846;border-radius:5px;margin:10px 0}#fill{height:100%;background:var(--hot);border-radius:5px;transition:width .35s}#pct{font:bold 21px Consolas;color:var(--hot)}.layout{display:grid;grid-template-columns:clamp(250px,23vw,350px) minmax(0,1fr);gap:2.5vw;margin-top:18px}
@@ -45,7 +45,7 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
 </style><link rel="stylesheet" href="cinema.css">
 
 <main>
-<header><span class="ash" aria-hidden="true" id="stars"></span><div><h1>Дом Байерсов</h1><div class="micro">LEGO 75810 · 2 287 деталей</div></div>
+<header><span class="ash" aria-hidden="true" id="stars"></span><div><h1 aria-label="Дом Байерсов"><span>Дом</span><strong>Байерсов</strong></h1><div class="micro">LEGO 75810 · 2 287 деталей</div></div>
 <div style="width:30%"><div class="row spread"><span class="micro" id="count"></span><b id="pct"></b></div><div id="bar"><div id="fill"></div></div></div>
 <div class="row"><button id="offline">На телефон</button><button id="resume">К сборке</button></div></header>
 <div class="layout"><aside>
@@ -56,7 +56,7 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
 <div id="source"><a href="https://www.lego.com/en-us/service/building-instructions/75810" target="_blank">Схемы © LEGO Group ↗</a><br><a href="https://assets.prod.dbix.i.lego.com/pdf/75810/6284511.pdf#page=2" target="_blank">Книга 1 · предупреждения</a> · <a href="https://assets.prod.dbix.i.lego.com/pdf/75810/6284518.pdf#page=165" target="_blank">Детали</a><p id="status"></p></div>
 </aside>
 <section><div id="musicBar"><button id="quick"></button><button id="backSong" aria-label="Предыдущий трек">⏮</button><button id="nextSong" aria-label="Следующий трек">⏭</button><input id="volumeNow" type="range" aria-label="Громкость музыки" min="0" max="100" value="35"><div id="songRow"><button id="myTracks">♫ <b id="trackTitle"></b> ▾</button><a target="_blank" rel="noopener noreferrer" href="https://music.yandex.ru/playlists/ed.9001847a-5a42-a651-a792-ae2f072cfd44" title="Открыть плейлист «Очень странные дела»">Яндекс Музыка ↗</a></div></div>
-<div class="row spread"><div class="row"><select id="book" aria-label="Книга"><option value="1">Книга 1</option><option value="2">Книга 2</option></select><span class="optional">Стр.</span><input type="number" id="page" min="1" aria-label="Страница"><span id="total"></span></div>
+<div class="row spread"><div class="row"><select id="book" aria-label="Книга"><option value="1">Книга 1</option><option value="2">Книга 2</option></select><span class="optional">Стр.</span><input type="number" id="page" inputmode="numeric" min="1" aria-label="Страница"><span id="total"></span></div>
 <div class="row" id="tools"><button id="minus" title="Уменьшить">−</button><button id="scale" title="Вписать в окно">100%</button><button id="plus" title="Увеличить">+</button><button id="focusBtn" title="Скрыть или показать боковую панель">⛶</button></div></div>
 <div id="stage"><img id="pic" draggable="false" alt="Схема LEGO"></div>
 <input type="range" id="slider" min="0" aria-label="Листать схемы">
@@ -128,7 +128,7 @@ function zoom(n,e){
  const r=stage.getBoundingClientRect(),a=e?e.clientX-r.left-r.width/2:0,b=e?e.clientY-r.top-r.height/2:0
  n=clamp(n,1,4);x=a-(a-x)*n/z;y=b-(b-y)*n/z;z=n;fit()
 }
-new ResizeObserver(fit).observe(stage);pic.onload=()=>{stage.classList.remove('loading');fit();if(pages[pos+1]&&!navigator.connection?.saveData){const preload=new Image();preload.src=pages[pos+1][3]}}
+new ResizeObserver(fit).observe(stage);window.addEventListener('resize',fit);pic.onload=()=>{stage.classList.remove('loading');fit();if(pages[pos+1]&&!navigator.connection?.saveData){const preload=new Image();preload.src=pages[pos+1][3]}}
 pic.onerror=()=>{stage.classList.remove('loading');say('Схема не загрузилась. Проверь интернет и нажми на рисунок для повтора.')}
 stage.addEventListener('click',()=>{if(!pic.naturalWidth){stage.classList.add('loading');pic.src=pages[pos][3]}})
 $('minus').onclick=()=>zoom(z-.5);$('plus').onclick=()=>zoom(z+.5);$('scale').onclick=()=>zoom(1)
@@ -155,7 +155,7 @@ stage.onpointerup=e=>{
  if(Math.hypot(dx,dy)<6)zoom(z===1?2.25:1,e)
  else if(z===1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go(pos-Math.sign(dx))
 }
-$('focusBtn').onclick=()=>document.body.classList.toggle('focus')
+$('focusBtn').onclick=()=>{document.body.classList.toggle('focus');window.scrollTo(0,0);fit()}
 function first(ids){return ids.find(j=>!checked.has(j))??ids[0]}
 let comparing=false
 const compare=$('compare')
