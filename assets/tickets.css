@@ -71,6 +71,13 @@ body #quiz[data-view] #chapterOffer{
   position:relative;isolation:isolate;overflow:hidden;container-type:size;
   background:linear-gradient(165deg,#112129,#25435b 58%,#090e18)
 }
+/* A printed serial stays behind the artwork while a sheet is in transit. */
+#journey .ep-art[data-print-no]:before{
+  position:absolute;inset:0;content:attr(data-print-no);display:grid;place-items:center;
+  font:var(--ed-weight) 47cqmin/1 var(--ep-title);letter-spacing:-.08em;
+  color:#ef654d;background:radial-gradient(ellipse at 60% 27%,#40151b,#0a1118 83%)
+}
+#journey .ep-art[data-print-no] .ep-square{z-index:0}
 #journey .ep-square{
   position:absolute;width:max(100cqw,100cqh);aspect-ratio:1;
   left:50%;top:50%;transform:translate(-50%,-50%);background-repeat:no-repeat;
@@ -208,7 +215,8 @@ body[data-tone=dusk] #journey .ep-cover[data-episode="3"]{
   --ep-image:url(edition-episode-dusk.webp);--ep-window:linear-gradient(transparent 6.4%,#000 8% 54%,transparent 60%);
 }
 body[data-tone] #journey .ep-cover[data-episode="3"]>.ep-original{
-  inset:0 0 var(--ep-trim);height:auto;background:var(--ep-image) no-repeat center/300% 100%;
+  inset:0 0 var(--ep-trim);height:auto;background:var(--ep-image) no-repeat center/300% 100%,
+    url(episodes-1.webp) no-repeat 99.65% 1.2% / 303% 204%,#0b151e;
   -webkit-mask-image:var(--ep-window);mask-image:var(--ep-window)
 }
 #journey .ep-cover[data-episode="3"] .ep-copy{
@@ -275,7 +283,7 @@ body[data-tone=dusk] #journey .ep-cover[data-episode="3"] .ep-title{font-size:mi
   body:is([data-tone=dusk],[data-tone=night]) #journey .ep-earned{--ep-trim:47px}
   body:is([data-tone=dusk],[data-tone=night]) #journey .ep-cover[data-episode="3"]>.ep-original{
     inset:var(--ep-cap) 0 calc(var(--ep-trim) + var(--ep-floor));
-    height:auto;background-size:301.9% 100%;
+    height:auto;background-size:301.9% 100%,303% 204%;
     -webkit-mask:var(--ep-window) center/100% 100% no-repeat;mask:var(--ep-window) center/100% 100% no-repeat;
   }
   body[data-tone=dusk] #journey .ep-cover[data-episode="3"]>.ep-original{
@@ -412,8 +420,8 @@ body[data-tone=dusk] #journey .ep-cover[data-episode="3"] .ep-title{font-size:mi
   #journey[data-page=chapter] .jtop b{font-size:12px}
   #journey[data-page=chapter] .ep-cover{background:var(--ep-sheet)!important}
   #journey[data-page=chapter] .ep-cover>.ep-art{inset:0 51% 0 0!important;height:auto!important;mask:none!important;-webkit-mask:none!important}
-  body[data-tone] #journey .ep-cover[data-episode="3"]>.ep-original{background-size:300% 200%;background-position:center 76.5%}
-  body[data-tone=dusk] #journey .ep-cover[data-episode="3"]>.ep-original{background-position:center 15.6%}
+  body[data-tone] #journey .ep-cover[data-episode="3"]>.ep-original{background-size:300% 200%,303% 204%;background-position:center 76.5%,99.65% 1.2%}
+  body[data-tone=dusk] #journey .ep-cover[data-episode="3"]>.ep-original{background-position:center 15.6%,99.65% 1.2%}
   #journey[data-page=chapter] .ep-copy{inset:48px max(3%,env(safe-area-inset-right)) 81px 51%!important;text-align:center;display:flex;align-items:center;justify-content:center;flex-direction:column}
   #journey[data-page=chapter] .ep-earned .ep-copy{bottom:111px!important}
   #journey[data-page=chapter] .ep-title{font-size:min(5.4cqw,9.8cqh)!important;transform:none}

@@ -10,6 +10,7 @@
   const cutting=.015
   function paint(i){
     const box=el('div','ep-art')
+    box.dataset.printNo=number(i)
     const square=el('div','ep-square')
     const [x,y]=cell(i)
     const edge=1-2*cutting
@@ -106,7 +107,19 @@
     title.tabIndex=-1
     title.focus({preventScroll:true})
   }
+  // Warm the one full-page print for the active edition when the album opens.
+  // The regular contact sheet also contains its own illustration of this scene.
+  let print
+  function warmPrint(){
+    const tone=document.body.dataset.tone
+    if(!tone||print?.dataset.tone===tone)return
+    print=new Image()
+    print.dataset.tone=tone
+    print.onerror=()=>{print=null}
+    print.src='assets/edition-episode-'+tone+'.webp'
+  }
   function gallery(main,episodes,active,open){
+    warmPrint()
     const shelf=el('div','ep-gallery')
     episodes.forEach(([name],i)=>{
       const item=action('','ep-poster',()=>open(i))
@@ -268,5 +281,5 @@
       if(url)URL.revokeObjectURL(url)
     }
   }
-  window.storyCards={cover,book,ticket,gallery}
+  window.storyCards={cover,book,ticket,gallery,warmPrint}
 })()

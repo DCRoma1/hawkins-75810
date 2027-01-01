@@ -103,4 +103,5 @@
  stepUpdate()
  body.classList.add('edition-ready')
  apply()
+ if(location.hash==='#episode-3')window.storyCards.warmPrint()
 })()
