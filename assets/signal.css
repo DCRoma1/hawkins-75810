@@ -1,6 +1,5 @@
 /* The dialog owns the navigation bar and the final action. */
 .sg-play {
-  --sg-tone:#ff7357;
   --sg-room:calc(100dvh - 282px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
   width:min(100%,480px);
   margin:auto;
@@ -61,7 +60,21 @@
   opacity:1;
 }
 .sg-play .sg-frame canvas { pointer-events:none }
-.sg-play[data-game="radio"] .sg-frame button { cursor:ew-resize }
+.sg-play[data-game="radio"] .sg-frame button { cursor:move }
+.sg-play .sg-length {
+  position:absolute;
+  width:1px;height:1px;overflow:hidden;
+  clip-path:inset(50%);pointer-events:none;
+}
+.sg-play .sg-frame:has(.sg-length:focus-visible) {outline:3px solid #5cb9b5}
+.sg-play[data-game="radio"][data-state="ready"] .sg-frame .sg-display {
+  top:auto;bottom:7%;gap:0;
+  padding:.45em .8em;border:1px solid #90ffe650;border-radius:6px;
+  font:600 clamp(12px,5.25cqw,22px)/1 ui-monospace,monospace;
+  letter-spacing:.02em;color:#b2ffef;
+  text-shadow:0 0 12px #50ecd677;
+  background:#021913bb;white-space:pre;
+}
 .sg-play[data-state="won"] .sg-frame button { cursor:default;touch-action:pan-y }
 .sg-play .sg-frame:has(button:focus-visible), .sg-play[data-game="differences"]:has(input:focus-visible) .sg-frame {
   outline:2px solid #abe1ff;outline-offset:2px
@@ -94,14 +107,6 @@
   display:flex;
   gap:10px;
   align-items:center;
-}
-.sg-play[data-state="ready"][data-game="radio"] .sg-display::after {
-  content:"";
-  width:29px;
-  height:14px;
-  background:repeating-linear-gradient(90deg,var(--sg-tone) 0 3px,transparent 3px 5px)
-    left / calc(5px * var(--sg-power)) 100% no-repeat;
-  clip-path:polygon(0 77%,100% 0,100% 100%,0 100%);
 }
 .sg-play .sg-lamps {
   display:flex;
@@ -149,6 +154,15 @@
   .sg-play .sg-lamps {gap:4px;height:12px}
   .sg-play .sg-lamps i {width:6px;height:8px}
   .sg-play .sg-lamps i::before {width:4px}
+}
+.sg-play[data-game="portal"][data-state="ready"] .sg-display {
+  top:auto;bottom:4%;
+}
+.sg-play[data-game="portal"][data-state="ready"] .sg-display.sg-above {
+  top:4%;bottom:auto;
+}
+.sg-play[data-game="portal"][data-state="won"] .sg-display {
+  top:49%;bottom:auto;transform:translate(-50%,-50%);
 }
 .sg-play:not([data-state="ready"]) :is(.sg-edge,.sg-track),
 .sg-play[data-state="error"] .sg-display { display:none }
@@ -339,7 +353,10 @@
   cursor:pointer;
   touch-action:manipulation;
 }
-.sg-play .sg-help:active { filter:brightness(1.25) }
+#journey[data-page=game] .sg-play .sg-lower button.sg-help {
+  transition-property:transform,scale;
+}
+.sg-play .sg-help:active { filter:brightness(1.1) }
 .sg-play .sg-help:focus-visible { outline:2px solid #a3dbff;outline-offset:-3px }
 @media (hover:hover) {
   .sg-play .sg-lower button.sg-help:hover { background:#30333c }

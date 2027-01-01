@@ -1,7 +1,7 @@
 const CACHE='hawkins-75810-v2', root=new URL(self.registration.scope).pathname
 // The previous worker stays active if a release fails to download. Commit the
 // new page, styles and scripts together. Reuse the saved books and audio.
-const release='hawkins-83-09'
+const release='hawkins-83-10'
 self.oninstall=e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE)
  if(await cache.match('index.html')){

@@ -4,10 +4,10 @@
   const interrupted = new Set()
   const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n))
   const size = 820
-  const MHz = n => (n / 10).toFixed(1).replace('.', ',')
+  const decimal = n => (n / 10).toFixed(1).replace('.', ',')
   const guides = {
-    portal: ['Найди три цифры', 'Води порталом по комнате. Проверь лампу, гирлянду и стол.', 'Частота найдена', 'Три цифры сложились в частоту рации. Запомни 98,3 МГц.'],
-    radio: ['Поймай частоту', 'Веди стрелку по шкале. Чем ближе сигнал, тем тише помехи и яснее комната.', 'Есть контакт!', 'На частоте 98,3 МГц сквозь помехи проступила гостиная Джойс.'],
+    portal: ['Найди три цифры', 'Води порталом по комнате. Увидишь цифру — задержи её в центре круга.', 'Частота найдена', 'Три цифры сложились в частоту рации. Запомни 98,3 МГц.'],
+    radio: ['Поймай частоту', 'Веди пальцем по экрану. По горизонтали меняй частоту, по вертикали — длину волны. Совмести волну с пунктиром.', 'Есть контакт!', 'На частоте 98,3 МГц сквозь помехи проступила гостиная Джойс.'],
     frost: ['Верни свет', 'Протри стекло пальцем. Под инеем спрятано послание.', 'Свет вернулся', 'На стекле проступило послание «Я ДОМА».'],
     flashlight: ['Найди три улики', 'Води лучом по комнате. Задержи его там, где появится золотое кольцо.', 'Все улики найдены', 'Картина, синяя лампочка и газета снова видны в свете фонаря.'],
     differences: ['Найди 5 отличий', 'Двигай границу и касайся предметов, которые изменились в Изнанке.', 'Все пять отличий найдены', 'Лампа и гирлянда погасли. Лианы добрались до стены, дивана и пола.']
@@ -15,11 +15,6 @@
   // The room is a centered square cut from the two matching 9:10 photos.
   // First point is the hint location. Other points accept taps along long objects.
   const targets = {
-    portal: [
-      ['9', 'Наведи портал на лампу слева.', [.132,.557,.15]],
-      ['8', 'Проверь правый край верхней гирлянды.', [.735,.236,.15]],
-      ['3', 'Загляни на стол справа от газеты.', [.645,.779,.15]]
-    ],
     flashlight: [
       ['Картина', 'Посвети на картину над лампой.', [.068,.410,.074,.108]],
       ['Синяя лампочка', 'Посвети над буквой H в верхнем ряду.', [.750,.231,.075]],
@@ -33,6 +28,22 @@
       ['У края ковра появился корень.', 'Загляни на пол в правом нижнем углу.', [.925,.927,.073,.089], [.798,.975,.109,.04], [.952,.842,.046,.075]]
     ]
   }
+  // One hiding place per region. Keep all digits outside the initial lens.
+  const hideouts = [
+    [['настольную лампу',.127,.545],['постер слева',.09,.37],
+     ['левый подлокотник',.267,.664],['левый край крыши',.177,.103]],
+    [['верхнюю гирлянду справа',.747,.232],['правый край алфавита',.788,.427],
+     ['верхнюю гирлянду слева',.327,.238],['середину крыши',.507,.11]],
+    [['газету на столе',.407,.765],['правый подлокотник',.843,.668],
+     ['стол справа от газеты',.642,.78],['правый край ковра',.809,.872]]
+  ]
+  function hideDigits() {
+    return hideouts.map((region,i)=>{
+      const [place,a,b]=region[Math.floor(Math.random()*region.length)]
+      return ['983'[i],'Проверь '+place+'.',[a,b,.067]]
+    })
+  }
+
   function surface(n) {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = n
@@ -168,7 +179,7 @@
     const head = get('h2'), text = get('p'), readout = get('.sg-display')
     const canvas = get('canvas'), c = canvas.getContext('2d')
     const [intro, prompt, victory, message] = guides[id]
-    const spots = targets[id] || []
+    const spots = portal ? hideDigits() : targets[id] || []
     const found = new Map()
     const events = new AbortController()
     const listen = (node, name, fn) => node.addEventListener(name,fn,{signal:events.signal})
@@ -178,6 +189,12 @@
     let alive=true, won=false, ready=false, frame=0, fadeStart=0
     let warm, cold, drag=null, tuning=null, tip=-1, near=-1, holdStart=0, cursor=false
     let x=.47, y=.46, split=.5, frequency=957, progress=0, wiped=0
+    // Wavelength is measured in divisions of the receiver's display.
+    const carrier=983, targetLength=radio?26+Math.floor(Math.random()*20):0
+    let wavelength=18, lockStart=null, waveInput, livePhase=0, lastTime=0
+    const tuned=()=>Math.abs(frequency-carrier)<=1
+    const matched=()=>Math.abs(wavelength-targetLength)<=1
+    const quality=()=>1-clamp(Math.hypot((frequency-carrier)/46,(wavelength-targetLength)/34))
     let last='', missed=false
     let request=null, slow=0, ambient=0, opened=0
     let hint=false, staticSource=null, staticBuffer=null
@@ -228,11 +245,18 @@
           scale.append(mark)
         }
         slider.before(scale)
+        waveInput=document.createElement('input')
+        waveInput.type='range'
+        waveInput.min=16;waveInput.max=56;waveInput.value=wavelength
+        waveInput.className='sg-length'
+        waveInput.setAttribute('aria-label','Длина волны в делениях')
+        get('.sg-frame').append(waveInput)
+        listen(waveInput,'input',()=>tune(frequency,+waveInput.value))
       }
     }
     field.setAttribute('aria-label', {
-      portal:'Води порталом по комнате или перемещай его стрелками. Enter для подсказки.',
-      radio:'Настрой рацию движением по комнате или стрелками.',
+      portal:'Двигай портал пальцем или стрелками. Задержись на цифре. Enter для подсказки.',
+      radio:'Влево и вправо — частота. Вверх и вниз — длина волны. Настрой обе стрелками или веди по экрану. Enter для подсказки.',
       frost:'Сотри иней пальцем или стрелками. Enter протирает полосу.',
       flashlight:'Двигай фонарик пальцем или стрелками. Задержись на улике.',
       differences:'Двигай границу и касайся отличий. Стрелками наведи метку и нажми Enter.'
@@ -243,9 +267,13 @@
     }
     function status() {
       const digits=spots.map(([n],i)=>found.has(i)?n:'–')
-      if(portal) readout.dataset.count=found.size+' / 3'
+      if(portal){
+        readout.dataset.count=found.size+' / 3'
+        // Keep the code away from the lens. Two thresholds avoid flicker.
+        if(y<.38||y>.62)readout.classList.toggle('sg-above',y>.62)
+      }
       const display = portal ? digits[0]+digits[1]+','+digits[2]+' МГц'
-        : radio ? MHz(frequency)+' МГц'
+        : radio ? decimal(frequency)+' МГц'+(won?'':'   /   λ '+decimal(wavelength))
         : frost ? won?'Я ДОМА':progress+' %'
         : found.size+' / '+spots.length
       if(diff && ready){
@@ -257,14 +285,13 @@
       if (diff) {
         slider.setAttribute('aria-valuetext','Хоукинс '+Math.round(split*100)+' %, Изнанка '+Math.round(100-split*100)+' %')
       } else {
-        const tone = portal ? 1-clamp((x-.47)/.28) : radio ? 1-clamp(Math.abs(frequency-983)/30)
+        const tone = portal ? 1-clamp((x-.47)/.28) : radio ? quality()
           : frost ? progress/100 : found.size/3
         const color='rgb('+[Math.round(138+117*tone),Math.round(207-92*tone),Math.round(245-158*tone)].join(',')+')'
         root.closest('#journey')?.style.setProperty('--signal',color)
         if (radio) {
-          readout.style.setProperty('--sg-tone',color)
-          readout.style.setProperty('--sg-power',Math.round(1+tone*5))
-          slider.setAttribute('aria-valuetext',readout.textContent)
+          slider.setAttribute('aria-valuetext',decimal(frequency)+' МГц')
+          waveInput.setAttribute('aria-valuetext',decimal(wavelength)+' дел.')
         }
       }
       schedule()
@@ -273,8 +300,8 @@
       head.textContent=won ? victory : intro
       text.textContent=won ? message : tip>=0 ? spots[tip][1] : last || prompt
       help.hidden=won
-      help.textContent=radio ? hint?'Скрыть частоту':'Подсказка' : frost ? 'Протереть полосу'
-        : tip<0 ? 'Подсказка' : portal ? 'Навести портал' : flash ? 'Направить луч' : 'Отметить отличие'
+      help.textContent=radio ? hint?'Скрыть подсказку':'Подсказка' : frost ? 'Протереть полосу'
+        : tip<0 ? 'Подсказка' : portal ? 'Скрыть подсказку' : flash ? 'Направить луч' : 'Отметить отличие'
       status()
     }
     function complete() {
@@ -288,6 +315,7 @@
       if (frost && !motion.matches) fadeStart=performance.now()
       field.setAttribute('aria-disabled','true')
       slider.disabled=true
+      if(waveInput)waveInput.disabled=true
       get('.sg-track').hidden=true
       edge.hidden=true
       caption()
@@ -303,7 +331,10 @@
       missed=false
       if (diff) last=spots[index][0]+' Ещё '+(spots.length-found.size)+'.'
       if (flash) last=spots[index][0]+'! Продолжай искать золотое кольцо.'
-      if (portal) last='Есть цифра '+spots[index][0]+'! Проверь остальные огоньки.'
+      if (portal) {
+        help.setAttribute('aria-pressed','false')
+        last='Есть цифра '+spots[index][0]+'! '+(found.size===1?'Осталось найти ещё две.':'Осталась последняя.')
+      }
       if (found.size===spots.length) return complete()
       window.softCue?.(0)
       caption()
@@ -328,12 +359,27 @@
       c.fillStyle=g;c.fillRect(u-r,v-r,2*r,2*r)
     }
     function photoLayer(img) { c.drawImage(img,0,0,size,size) }
-    function drawPortal(t) {
-      const u=x*size,v=y*size,r=size*.21
+    function drawPortal(now,t) {
+      const u=x*size,v=y*size,r=size*.174
       c.save()
       c.beginPath();c.arc(u,v,r,0,Math.PI*2);c.clip()
       const zoom=1.055
       c.drawImage(cold,u*(1-zoom),v*(1-zoom),size*zoom,size*zoom)
+      // Uncollected digits are drawn only through the clipped lens. Passing
+      // over a digit reveals it but cannot collect it during a quick sweep.
+      spots.forEach(([n,,[a,b]],i)=>{
+        if(found.has(i))return
+        const d=Math.hypot(x-a,y-b)
+        if(d>=.148)return
+        c.save()
+        c.globalAlpha=clamp((.148-d)/.056)
+        const X=a*size,Y=b*size
+        glow(X,Y,60,'#34cbff99')
+        c.textAlign='center';c.textBaseline='middle';c.font='bold 70px Georgia,serif'
+        c.fillStyle='#fffad7';c.shadowColor='#4cd4ff';c.shadowBlur=17
+        c.lineWidth=7;c.strokeStyle='#092433';c.strokeText(n,X,Y);c.fillText(n,X,Y)
+        c.restore()
+      })
       const rim=c.createRadialGradient(u,v,r*.68,u,v,r)
       rim.addColorStop(0,'#0d375000');rim.addColorStop(.72,'#16405f84')
       rim.addColorStop(.92,'#7dcbf199');rim.addColorStop(1,'#f4fffff0')
@@ -364,29 +410,92 @@
         c.beginPath();c.moveTo(px,py);c.lineTo(px-3*Math.cos(a),py+2+3*Math.sin(a));c.stroke()
       }
       c.restore()
-      circle(u,v,6,'#e0faffba')
+      if(near<0){
+        circle(u,v,6,'#e0faffba')
+      }else if(!won){
+        const phase=clamp((now-holdStart)/540)
+        circle(u,v,r-5,'#ffd884',8,'',phase)
+        if(phase>=1){
+          const [a,b]=spots[near][2]
+          collect(near,a,b)
+        }
+        else schedule()
+      }
     }
-    function drawRadio(t) {
+    function drawRadio(now,t) {
       if(won)return
-      const amount=clamp(Math.abs(frequency-983)/34)
-      const drift=Math.floor(t*14)
+      const amount=1-quality()
+      const elapsed=lastTime?clamp((now-lastTime)/1000,0,.09):0
+      lastTime=now
+      const matching=lockStart!==null
+      const lock=lockStart===null?0:clamp((now-lockStart)/900)
+      if(lock>=1){
+        frequency=carrier;wavelength=targetLength
+        slider.value=frequency;waveInput.value=wavelength
+        return complete()
+      }
+      // Beat against the reference carrier. Detuning changes the rate of drift,
+      // vertical movement changes the horizontal spacing of the crests.
+      const detuning=tuned()?0:(frequency-carrier)/40
+      livePhase=(livePhase+elapsed*detuning*14)%(2*Math.PI)
+      const shift=detuning?Math.sign(detuning)*(.4+1.9*Math.abs(detuning))+
+        (motion.matches?0:Math.sin(livePhase)*Math.min(.95,3*Math.abs(detuning))):0
+      const drift=Math.floor(t*11)
       c.save()
       c.globalAlpha=amount;photoLayer(cold)
-      c.globalAlpha=amount*.46
+      c.globalAlpha=amount*.245
       c.drawImage(noise,(frequency+drift*37)%47,(frequency+drift*23)%53,186,186,0,0,size,size)
-      c.globalAlpha=amount*.36;c.fillStyle='#061824'
-      for(let i=0;i<size;i+=7)c.fillRect(0,i,size,3)
-      c.globalAlpha=amount*.14
-      c.fillStyle='#c0e4ff'
-      c.fillRect(0,(t*135)%900-50,size,35)
-      c.globalAlpha=1;c.beginPath()
-      for(let i=0;i<size;i+=2){
-        const jitter=Math.sin(i*3.86+drift)*Math.cos(i*21.57-drift*.5)
-        const v=size*.70+Math.sin(i/17+frequency*.2+t*3)*17+jitter*76*amount
-        if(i===0)c.moveTo(i,v);else c.lineTo(i,v)
+      c.globalAlpha=1
+      const glass=c.createLinearGradient(0,0,0,size)
+      glass.addColorStop(0,'#031315b3');glass.addColorStop(.2,'#00191f48')
+      glass.addColorStop(.35,'#001617c4');glass.addColorStop(.75,'#001617e0')
+      glass.addColorStop(1,'#05181bdc')
+      c.fillStyle=glass;c.fillRect(0,0,size,size)
+      const mid=429
+      c.fillStyle='#000b112f'
+      for(let i=0;i<size;i+=6)c.fillRect(0,i,size,2)
+      c.fillStyle='#72ffe11f'
+      for(let j=-5;j<=5;j++)c.fillRect(409+j*82,234,2,390)
+      for(let j=-2;j<=2;j++)c.fillRect(0,mid+j*82,size,2)
+      c.fillStyle='#a3ffe974'
+      for(let j=0;j<=50;j++)c.fillRect(j*16.4,mid-(j%5?3:7),2,j%5?6:14)
+      for(let j=-11;j<=11;j++)c.fillRect(406,mid+j*16.4,8,2)
+      function trace(length,phase,reference){
+        c.save()
+        const ink=reference?'#ffd28c':matching?'#c2ffd7':'#65fcf0'
+        c.beginPath()
+        for(let i=0;i<=size;i+=2){
+          const v=mid-134*Math.sin((i-410)*Math.PI*2/(8.2*length)+phase)
+          if(!i)c.moveTo(i,v);else c.lineTo(i,v)
+        }
+        c.lineCap='round';c.strokeStyle=ink
+        if(reference){
+          c.lineWidth=4;c.setLineDash([12,13]);c.stroke()
+        }else{
+          c.shadowColor=ink;c.shadowBlur=20;c.lineWidth=6;c.stroke()
+          c.shadowBlur=0;c.strokeStyle='#edfffd';c.lineWidth=2;c.stroke()
+        }
+        c.restore()
       }
-      c.lineWidth=2.5;c.strokeStyle=amount<.18?'#ffe0bf':'#b9f3ff';c.shadowColor='#389fee';c.shadowBlur=8;c.stroke()
+      trace(targetLength,0,true)
+      trace(matched()?targetLength:wavelength,shift,false)
+      // The short rail follows the vertical control even under the fingertip.
+      c.fillStyle='#e0fff65e';c.fillRect(795,164,2,472)
+      c.fillStyle=matched()?'#ffce8f':'#a7fff6'
+      c.fillRect(781,161+(56-wavelength)*11.8,28,6)
+      c.font='bold 33px monospace';c.textAlign='left'
+      c.shadowColor='#001319';c.shadowBlur=6
+      c.fillStyle='#ffe2ab';c.fillText(matching?'СВЯЗЬ':tuned()&&matched()?'ПАУЗА':'СИГНАЛ',35,80)
+      c.fillStyle='#edfffc';c.textAlign='right'
+      c.fillText(Math.round(100*(matching?lock:quality()))+'%',785,80)
+      c.shadowBlur=0
+      const level=matching?lock:quality()
+      for(let i=0;i<24;i++){
+        c.fillStyle=i/24<level?(matching?'#ffd690':'#81ffe4'):'#c9fff540'
+        c.fillRect(203+i*19,54,13,26)
+      }
       c.restore()
+      if(lockStart!==null)schedule()
     }
     // A shadow reaches into the room in the gaps between the flashlight sweeps.
     // It retreats when lit and is never drawn over a clue.
@@ -449,22 +558,20 @@
           circle(X,Y,32,tone,3,'#031522e8')
           c.fillStyle='#f4fcff';c.font='bold 41px system-ui';c.textAlign='center';c.textBaseline='middle'
           c.fillText(portal?symbol:'✓',X,Y)
-        }else if(i===tip){
+        }else if(!portal && i===tip){
           glow(a*size,b*size,87,'#fff2a2cb')
           circle(a*size,b*size,46,'#fff9cd',4);circle(a*size,b*size,57,'#fff9cd99')
-        }else if(portal){
-          glow(a*size,b*size,32,'#aaf9ffbb');circle(a*size,b*size,8,'#edfeff',3)
         }
       })
     }
     function draw(now) {
       frame=0
-      if(!alive)return
+      if(!alive||document.hidden)return
       clearTimeout(ambient)
       const t=motion.matches||won?0:Math.max(0,now-opened)/1000
       photoLayer(warm)
-      if(portal)drawPortal(t)
-      if(radio)drawRadio(t)
+      if(portal&&!won)drawPortal(now,t)
+      if(radio)drawRadio(now,t)
       if(frost){
         const opacity=won?fadeStart?clamp(1-(now-fadeStart)/500):0:1
         if(opacity>0){c.globalAlpha=opacity;photoLayer(ice);c.globalAlpha=1}
@@ -551,19 +658,26 @@
         staticSource=src
       }catch{}
     }
-    function tune(n,release=false) {
-      if(won)return
+    function tune(n,length=wavelength) {
+      if(!ready||won)return
       frequency=clamp(Math.round(n),943,1023)
-      const delta=Math.abs(frequency-983)
-      hiss(delta)
-      if(release&&delta<=2)frequency=983
+      wavelength=clamp(Math.round(length),16,56)
       slider.value=frequency
-      if(!hint&&(!release||delta>2)){
-        const feedback=delta<=2?'Сигнал чистый. Отпусти стрелку.':
-          delta<8?'Гостиная уже видна. Подстрой частоту ещё немного.':prompt
-        if(text.textContent!==feedback)text.textContent=feedback
-      }
-      if(release&&frequency===983)complete();else status()
+      waveInput.value=wavelength
+      const matching=tuned()&&matched()
+      if(matching)lockStart??=performance.now()
+      else lockStart=null
+      hiss(matching?0:(1-quality())*34)
+      tuneMessage()
+      status()
+    }
+    function tuneMessage(){
+      const feedback=lockStart!==null?'Волны совпали. Не меняй настройку…':
+        tuned()&&matched()?'Пауза. Коснись шкалы, чтобы продолжить.':
+        hint?'Частота 98,3 МГц. Длина волны '+decimal(targetLength)+' дел. Совмести линии на экране.':
+        tuned()?'Частота поймана. Меняй длину волны движением вверх или вниз.':
+        matched()?'Длина волны совпала. Осталось подстроить частоту по горизонтали.':prompt
+      if(text.textContent!==feedback)text.textContent=feedback
     }
     function divide(a) {
       split=clamp(a)
@@ -575,18 +689,9 @@
       if(!ready||won)return
       const u=x,v=y
       x=clamp(a);y=clamp(b)
-      if(radio)return tune(943+x*80)
+      if(radio)return tune(943+x*80,56-y*40)
       if(frost)return wipe(start?x:u,start?y:v,x,y)
-      if(portal){
-        // A quick swipe can cross a digit between two pointer events.
-        const parts=start?1:Math.max(1,Math.ceil(Math.hypot(x-u,y-v)/.055))
-        for(let j=1;j<=parts;j++){
-          const i=hit(u+(x-u)*j/parts,v+(y-v)*j/parts)
-          if(i>=0 && !found.has(i))collect(i,spots[i][2][0],spots[i][2][1])
-          if(won||!alive)return
-        }
-      }
-      if(flash){
+      if(portal||flash){
         const i=hit(x,y)
         const target=found.has(i)?-1:i
         if(target!==near){near=target;holdStart=performance.now()}
@@ -603,17 +708,31 @@
       if (tuning!==null && slider.hasPointerCapture(tuning)) slider.releasePointerCapture(tuning)
       drag=null
       tuning=null
+      if(lockStart!==null){
+        lockStart=null
+        if(alive&&!won){tuneMessage();schedule()}
+      }
       if (near>=0) {near=-1;schedule()}
     }
+    // A hidden tab must never finish a lock. After a system interruption the
+    // still-tuned receiver needs a fresh lock even without another pointermove.
+    function resume(){
+      if(!alive||document.hidden||won)return
+      if(radio&&ready&&tuned()&&matched()&&lockStart===null)tune(frequency)
+      else schedule()
+    }
+    listen(window,'focus',resume)
+    listen(window,'pageshow',resume)
+    listen(document,'resume',resume)
     listen(window,'blur',stopGesture)
     listen(window,'pagehide',stopGesture)
     listen(document,'freeze',stopGesture)
     listen(document,'visibilitychange',()=>{
       if(document.hidden){stopGesture();clearTimeout(ambient)}
-      else schedule()
+      else resume()
     })
     listen(motion,'change',schedule)
-    listen(matchMedia('(orientation: portrait)'),'change',stopGesture)
+    listen(matchMedia('(orientation: portrait)'),'change',()=>{stopGesture();resume()})
     // On a fast swipe Chromium can suppress the next menu tap as a fling stop.
     // Only the active playfield owns touch gestures. Buttons and sliders stay native.
     field.addEventListener('touchstart',e=>{
@@ -635,7 +754,7 @@
     })
     function release(e) {
       if(!drag||e.pointerId!==drag.id)return
-      if(e.type!=='pointerup')return stopGesture()
+      if(e.type!=='pointerup'){stopGesture();return}
       const {moved,x:startX,y:startY}=drag
       drag=null
       if(won)return
@@ -643,8 +762,7 @@
       if(diff){
         if(moved||Math.hypot(e.clientX-startX,e.clientY-startY)>6)divide(a)
         else{x=a;y=b;mark(a,b)}
-      }else if(radio)tune(943+a*80,true)
-      else if(x!==a || y!==b)move(a,b)
+      }else if(x!==a || y!==b)move(a,b)
     }
     for(const event of ['pointerup','pointercancel','lostpointercapture'])listen(field,event,release)
     listen(field,'keydown',e=>{
@@ -653,7 +771,7 @@
       if(!d)return
       e.preventDefault();e.stopPropagation()
       cursor=true;missed=false
-      if(radio)tune(frequency+d[0]-d[1],true)
+      if(radio)tune(frequency+d[0],wavelength-d[1])
       else move(x+d[0]*.05,y+d[1]*.05)
     })
     listen(field,'click',e=>{
@@ -664,7 +782,7 @@
     listen(slider,'input',()=>{
       if(!won)radio?tune(+slider.value):divide(+slider.value/100)
     })
-    listen(slider,'change',()=>{if(radio)tune(+slider.value,true)})
+    listen(slider,'change',()=>{if(radio)tune(+slider.value)})
     // iOS may only focus a range when the first tap lands away from its thumb.
     if(radio){
       const here=e=>{
@@ -685,7 +803,7 @@
       listen(slider,'pointerup',e=>{
         if(e.pointerId!==tuning)return
         tuning=null
-        tune(here(e),true)
+        tune(here(e))
       })
       listen(slider,'pointercancel',()=>{tuning=null})
       listen(slider,'lostpointercapture',()=>{tuning=null})
@@ -698,10 +816,15 @@
         hint=!hint
         root.classList.toggle('sg-hint',hint)
         help.setAttribute('aria-pressed',String(hint))
-        last=hint?'В «Портале» светились цифры 9, 8, 3. Настрой рацию на 98,3 МГц.':''
-        return caption()
+        help.textContent=hint?'Скрыть подсказку':'Подсказка'
+        return tuneMessage()
       }
       if(frost)return wipeStrip()
+      if(portal){
+        tip=tip<0?spots.findIndex((_,i)=>!found.has(i)):-1
+        help.setAttribute('aria-pressed',String(tip>=0))
+        return caption()
+      }
       if(tip===-1){
         tip=spots.findIndex((_,i)=>!found.has(i))
         if(diff)divide(spots[tip][2][0]>.45 ? .26 : .74)

@@ -1,6 +1,8 @@
 body{overscroll-behavior:none}
 #desk{
  --inset:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));--card:#ebf5ed;
+ /* The last lamp's glow can otherwise widen the WebKit viewport in bag 10. */
+ overflow-x:clip;
  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(87px,16dvh,174px) 40px 38px 50px minmax(168px,1fr) auto auto;
  grid-template-areas:"photo" "lights" "context" "number" "build" "whisper" "buttons";
  margin:0 auto;width:min(100%,640px);padding:env(safe-area-inset-top) var(--inset) max(14px,env(safe-area-inset-bottom));height:100dvh;min-height:510px
@@ -218,3 +220,78 @@ body #toast{top:calc(10px + env(safe-area-inset-top));bottom:auto;max-width:min(
 #carry #carryStatus{color:#ffd9b1;margin-bottom:2px}
 #carry #carryStatus:empty{display:none}
 #carry [hidden]{display:none!important}
+
+/* The fact belongs to the current panel. Give it its own touch target. */
+body #desk #stepHelp #factNow:not([hidden]){
+ display:flex;align-items:center;gap:9px;width:100%;min-height:44px;
+ margin-top:6px;padding:5px 10px;border:0;border-left:2px solid var(--ed-rule);
+ border-radius:0;background:var(--ed-wash);color:var(--ed-text);
+ text-align:left;font:550 clamp(14px,3.5vw,16px)/1.35 Manrope,sans-serif;letter-spacing:-.01em
+}
+#desk #factNow span{
+ flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:4;
+ -webkit-box-orient:vertical;overflow:hidden
+}
+#desk #factNow strong{color:var(--ed-rule);font-weight:800;margin-right:4px}
+#desk #factNow:after{
+ content:'';width:7px;height:7px;border:solid var(--ed-rule);border-width:1.6px 1.6px 0 0;
+ transform:rotate(45deg);margin-right:2px
+}
+@media(max-height:720px){
+ #desk #factNow span{-webkit-line-clamp:2}
+ body #desk #stepHelp #factNow:not([hidden]){margin-top:4px;padding:4px 8px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #desk #factNow span{-webkit-line-clamp:1}
+ body #desk #stepHelp #factNow:not([hidden]){min-height:32px}
+}
+body #shelf button#allFacts{
+ display:flex;align-items:center;gap:11px;width:100%;min-height:50px;
+ margin:7px 0;padding:6px 11px;background:var(--ed-wash);border:0;border-block:1px solid var(--ed-rule);
+ border-radius:0;color:var(--ed-text);font:var(--ed-weight) clamp(18px,5vw,23px)/1.15 var(--ed-display);
+ text-align:left
+}
+body #shelf #allFacts svg{width:25px;height:25px;color:var(--ed-rule)}
+body #shelf #allFacts svg:last-child{width:18px;height:18px}
+body #shelf #allFacts small{margin-left:auto;color:var(--ed-rule);font:750 16px Manrope,sans-serif}
+body dialog#seriesFacts{
+ --facts-paper:var(--ed-cover) var(--print-grain) 0 0/164px;
+ width:min(520px,calc(100vw - 12px));max-width:100%;padding:0;
+ max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+ color:var(--ed-text);background:var(--facts-paper);border:none;border-radius:16px;
+ overflow:auto;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:thin
+}
+#seriesFacts .factsTop{
+ background:linear-gradient(90deg,#0b0d13cf,transparent),#0b0d13 url(hawkins-house.webp) center/cover;
+ color:#ffebca;display:flex;align-items:center;justify-content:space-between;padding:24px 16px
+}
+#seriesFacts .factsTop h2{font:var(--ed-weight) clamp(23px,6.7vw,34px)/1.2 var(--ed-display);margin:6px 0 0;letter-spacing:-.03em}
+#seriesFacts small{font:800 12px/1.3 Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+#seriesFacts .factsTop small{color:#ffebca}
+#seriesFacts .factsNav{
+ position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;
+ padding:6px 14px;background:var(--facts-paper);border-bottom:3px double var(--ed-rule)
+}
+#seriesFacts button{
+ display:grid;place-items:center;background:none;border:0;min-width:44px;height:44px;padding:0;
+ color:var(--ed-rule);touch-action:manipulation
+}
+#seriesFacts button:disabled{opacity:.3}
+#seriesFacts button svg{width:24px;height:24px}
+#seriesFacts .factsTop button{color:inherit;background:#0b0d13b3;border-radius:50%;border:1px solid currentColor}
+#seriesFacts .factsNav label{position:relative;max-width:65%;display:block;min-width:0}
+#seriesFacts .factsNav label:after{
+ content:'';position:absolute;right:7px;top:17px;width:6px;height:6px;
+ border:solid var(--ed-rule);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none
+}
+#seriesFacts select{
+ appearance:none;-webkit-appearance:none;cursor:pointer;padding:6px 25px 6px 6px;
+ font:700 16px Manrope,sans-serif;color:var(--ed-text);background:none;border:none;min-height:44px;max-width:100%
+}
+#seriesFacts option{background:var(--ed-cover);color:var(--ed-text)}
+#seriesFacts .factsList{padding:0 clamp(16px,5vw,26px) 10px}
+#seriesFacts article{padding:17px 0 4px}
+#seriesFacts article+article{border-top:1px solid var(--ed-edge)}
+#seriesFacts article small{color:var(--ed-rule)}
+#seriesFacts article p{color:inherit;font:550 clamp(16px,4.4vw,18px)/1.4 Manrope,sans-serif;letter-spacing:-.013em;margin:7px 0 0}
+#seriesFacts article a{color:var(--ed-sub);display:inline-flex;align-items:center;min-height:44px;font:560 14px/1.3 Manrope,sans-serif}

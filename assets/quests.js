@@ -206,64 +206,119 @@
     }
 
     function compass() {
-      layout('Найди аномалию','Веди пальцем по кругу. Найди самый сильный сигнал и замри.',`
+      layout('Сигнал 1 из 3','Веди пальцем по кругу. На 100 % замри на секунду.',`
         <div class="hq-dial" role="slider" aria-label="Направление стрелки" aria-valuemin="0" aria-valuemax="359" tabindex="0">
           <i class="hq-ticks"></i><i class="hq-axis"></i>
+          <svg class="hq-chart" viewBox="0 0 200 200" aria-hidden="true">
+            <polyline points=""/>
+            <g></g>
+            <circle class="hq-ring" cx="100" cy="100" r="96" pathLength="100" transform="rotate(-90 100 100)"/>
+          </svg>
           <span>С</span><span>В</span><span>Ю</span><span>З</span>
           <div class="hq-hand"><i></i></div>
           <b class="hq-lock"></b>
         </div>
         <div class="hq-bearing">
-          <button type="button" class="hq-minus" aria-label="Повернуть на 10 градусов влево">−</button>
-          <div class="hq-read"><b></b><div><i></i></div></div>
-          <button type="button" class="hq-plus" aria-label="Повернуть на 10 градусов вправо">+</button>
+          <button type="button" class="hq-minus" aria-label="Повернуть на 5 градусов влево">−</button>
+          <div class="hq-read"><span></span><b></b><div><i></i></div></div>
+          <button type="button" class="hq-plus" aria-label="Повернуть на 5 градусов вправо">+</button>
         </div>
-        <button type="button" class="hq-sensor">Разрешить поворот телефона</button>`,
-        'Приблизь сигнал к 100 % и задержи стрелку на секунду. Можно нажимать − и + или стрелки клавиатуры. Для управления телефоном держи его плашмя и поворачивай как компас. Это игра, а не навигатор.')
-      const dial=find('dial'), ctl=find('sensor'), read=find('read')
-      const target=60+Math.floor(Math.random()*25)*10
+        <div class="hq-actions">
+          <button type="button" class="hq-sensor">Поворот телефона</button>
+          <button type="button" class="hq-help">Подсказка</button>
+        </div>`,
+        'Поймай три сигнала. Веди красную стрелку по кругу и следи за силой сигнала. Если она падает раньше 100 %, это может быть эхо. Точно настроить направление помогут − и + или стрелки клавиатуры. Можно разрешить доступ к датчику, положить телефон на ладонь и поворачивать его.')
+      const dial=find('dial'), ctl=find('sensor'), read=find('read'), help=find('help')
+      const title=root.querySelector('h2'), level=host.closest('#journey')
+      const points=[], chart=find('chart'), marks=chart.querySelector('g')
+      // Bearings form a triangle around the pivot. No target can start in lock.
+      const first=65+Math.floor(Math.random()*47)*5
+      const turn=pick([-1,1])*pick([100,110,120,130,140])
+      const track=[first,wrap(first+turn),wrap(first+turn/2+180)]
+      const echo=pick([-1,1])*pick([85,100,115])
+      const lines=[find('line').textContent,'В эфире эхо. Ищи новый сигнал на 100 %.','Нужна точность. Доведи сигнал до 100 % с помощью − и +.']
+      let stage=0, target=track[0], hint=false
       let angle=0, locking=false, hold, request=0, tracking=false, base, finger, timeout
+      function clue() {
+        if(!hint)return lines[stage]
+        const direction=['север','северо-восток','восток','юго-восток','юг','юго-запад','запад','северо-запад'][Math.round(target/45)%8]
+        return 'Курс на '+direction+'. Ищи между '+wrap(target-15)+'° и '+wrap(target+15)+'°.'
+      }
+      on(help,'click',()=>{
+        hint=!hint
+        help.textContent=hint?'Скрыть':'Подсказка'
+        help.setAttribute('aria-pressed',String(hint))
+        if(!locking)say(clue())
+      })
       function unlock() {
         cancel(hold)
         locking=false
         dial.classList.remove('hq-found')
       }
-      function paint(distance) {
-        const strength=Math.round(100*(1-distance/180))
+      function paint() {
+        const distance=Math.abs(delta(target,angle))
+        const tolerance=Math.max([11,6,3][stage],tracking?5:0)
+        const locked=distance<=tolerance
+        // Exactly one true peak. The weaker echoes never start the lock timer.
+        const ghost=(offset,peak)=>peak-2*Math.abs(delta(target+offset,angle))
+        const strength=locked?100:Math.round(Math.max(
+          98-94*(distance-tolerance)/(180-tolerance),
+          stage>0?ghost(echo,78):0,stage>1?ghost(-echo,84):0))
         const degrees=wrap(Math.round(angle))
         dial.style.setProperty('--angle',angle+'deg')
         dial.style.setProperty('--heat',strength/100)
-        const level=host.closest('#journey')
         level?.style.setProperty('--heat',strength/100)
         level?.style.setProperty('--signal','hsl('+(202-186*strength/100)+' 96% 73%)')
         dial.setAttribute('aria-valuenow',degrees)
-        dial.setAttribute('aria-valuetext',degrees+'°, сигнал '+strength+' %')
-        read.firstChild.textContent='Сигнал '+strength+' %'
+        dial.setAttribute('aria-valuetext',degrees+'°, сигнал '+strength+' %, этап '+(stage+1)+' из 3')
+        read.firstChild.textContent=degrees+'°'
+        read.querySelector('b').textContent=strength+' %'
         read.querySelector('i').style.width=strength+'%'
+        return locked
+      }
+      function record() {
+        if(document.hidden){interrupt();return}
+        const radians=target*Math.PI/180
+        const point=[100+81*Math.sin(radians),100-81*Math.cos(radians)]
+        const pin=document.createElementNS(chart.namespaceURI,'circle')
+        pin.setAttribute('cx',point[0]);pin.setAttribute('cy',point[1]);pin.setAttribute('r',3)
+        marks.append(pin)
+        points.push(point)
+        if(stage===2)points.push(points[0])
+        chart.querySelector('polyline').setAttribute('points',points.join(' '))
+        cue(3+stage)
+        if(stage===2){
+          stopSensor()
+          angle+=delta(target,angle)
+          paint()
+          dial.tabIndex=-1
+          dial.setAttribute('aria-disabled','true')
+          title.textContent='Аномалия найдена'
+          finish('Три сигнала сошлись. Последний азимут — '+target+'°.')
+          return
+        }
+        unlock()
+        target=track[++stage]
+        hint=false
+        help.textContent='Подсказка'
+        help.setAttribute('aria-pressed','false')
+        title.textContent='Сигнал '+(stage+1)+' из 3'
+        say(clue())
+        paint()
       }
       function update(v) {
         if(document.hidden)return
         angle+=delta(v,angle)
-        const distance=Math.abs(delta(target,angle))
-        paint(distance)
-        if(distance<=11&&!locking) {
+        const locked=paint()
+        if(locked&&!locking) {
           locking=true
           dial.classList.add('hq-found')
           cue(2)
-          say('Почти поймал! Задержись на секунду.')
-          hold=later(()=>{
-            if(document.hidden){interrupt();return}
-            stopSensor()
-            angle+=delta(target,angle)
-            paint(0)
-            dial.tabIndex=-1
-            dial.setAttribute('aria-disabled','true')
-            cue(3)
-            finish('Аномалия найдена на отметке '+target+'°.')
-          },900)
-        } else if(distance>11&&locking) {
+          say('Есть сигнал! Держи стрелку неподвижно.')
+          hold=later(record,900)
+        } else if(!locked&&locking) {
           unlock()
-          say('Сигнал ускользнул. Верни стрелку немного назад.')
+          say(clue())
         }
       }
       function stopSensor() {
@@ -272,7 +327,7 @@
         tracking=false
         base=undefined
         window.removeEventListener('deviceorientation',motion)
-        ctl.textContent='Разрешить поворот телефона'
+        ctl.textContent='Поворот телефона'
         ctl.disabled=false
       }
       function interrupt() {
@@ -290,19 +345,18 @@
         if(value===null)return
         if(base===undefined) {
           base=value-angle
-          say('Медленно поверни телефон. На сильном сигнале замри.')
+          say(hint?clue():'Медленно поверни телефон. На 100 % замри.')
         }
         update(value-base)
       }
       remove.push(stopSensor)
       on(ctl,'click',async()=>{
-        unlock()
-        if(tracking){stopSensor();say('Поворачивай стрелку пальцем.');return}
+        if(tracking){stopSensor();update(angle);if(!locking)say(clue());return}
         const attempt=++request
         const fallback=()=>{
           if(request!==attempt||!active())return
           stopSensor()
-          say('Датчик недоступен. Веди пальцем по кругу или нажимай − и +.')
+          if(!locking)say('Датчик недоступен. Веди пальцем по кругу или нажимай − и +.')
         }
         try {
           const Sensor=window.DeviceOrientationEvent
@@ -312,13 +366,14 @@
           if(request!==attempt||!active())return
           tracking=true
           ctl.disabled=false
-          ctl.textContent='Управлять пальцем'
+          ctl.textContent='Пальцем'
           window.addEventListener('deviceorientation',motion)
           timeout=later(()=>{if(base===undefined)fallback()},3000)
         } catch {fallback()}
       })
       function manual(v) {
         if(tracking||ctl.disabled)stopSensor()
+        if(!locking&&find('line').textContent!==clue())say(clue())
         update(v)
       }
       function aim(e) {
@@ -338,13 +393,14 @@
       on(dial,'lostpointercapture',e=>{if(e.pointerId===finger)interrupt()})
       on(dial,'pointercancel',e=>{if(e.pointerId===finger)interrupt()})
       on(dial,'keydown',e=>{
-        if(!e.key.startsWith('Arrow'))return
+        if(!e.key.startsWith('Arrow')&&!['Home','End'].includes(e.key))return
         e.preventDefault();e.stopPropagation()
-        manual(angle+(['ArrowUp','ArrowRight'].includes(e.key)?10:-10))
+        if(e.key==='Home'||e.key==='End')manual(e.key==='Home'?0:359)
+        else manual(angle+(['ArrowUp','ArrowRight'].includes(e.key)?5:-5))
       })
-      on(find('minus'),'click',()=>manual(angle-10))
-      on(find('plus'),'click',()=>manual(angle+10))
-      paint(Math.abs(delta(target,angle)))
+      on(find('minus'),'click',()=>manual(angle-5))
+      on(find('plus'),'click',()=>manual(angle+5))
+      paint()
     }
 
     function letters() {

@@ -88,6 +88,28 @@
 .hq-read b {font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
 .hq-read div {height:5px;overflow:hidden;border-radius:9px;background:#ffffff18;margin-top:6px}
 .hq-read i {display:block;height:100%;background:linear-gradient(90deg,#7cbdff,#ffd49f,#ff795e);transition:width .1s}
+.hq-compass .hq-chart {inset:0;width:100%;height:100%;overflow:visible;color:#ffcd80}
+.hq-chart g {fill:#fff1b6;stroke:#dd692f;stroke-width:1.5;filter:drop-shadow(0 0 3px #ff993a)}
+.hq-chart polyline {fill:none;stroke:currentColor;stroke-width:1;stroke-dasharray:3 3}
+.hq-won .hq-chart polyline {fill:#ffb24e21;stroke-dasharray:none}
+.hq-ring {fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:100;stroke-dashoffset:100}
+.hq-found .hq-ring {stroke-dashoffset:0;animation:hq-ring .9s linear}
+@keyframes hq-ring {from{stroke-dashoffset:100}}
+.hq-compass .hq-read {display:grid;grid-template-columns:1fr 1fr;font-size:16px;font-variant-numeric:tabular-nums}
+.hq-compass .hq-read span {color:#ffd4a2;text-align:left}
+.hq-compass .hq-read b {text-align:right;font-size:inherit}
+.hq-compass .hq-read div {grid-column:1/-1}
+.hq-compass .hq-bearing {border-radius:var(--ed-round,12px);background:#14202d;padding:6px}
+.hq-compass .hq-actions {grid-template-columns:1.25fr 1fr}
+.hq-compass .hq-help[aria-pressed=true] {font-weight:750}
+@media(max-height:730px) and (orientation:portrait) {
+  .hq.hq-compass {gap:8px}
+  .hq-compass .hq-dial {width:min(100%,320px,100dvh - 356px);min-width:185px}
+}
+@media(max-width:360px),(max-height:520px) {
+  .hq-compass .hq-read {font-size:14px}
+  .hq-compass .hq-actions button {font-size:13px}
+}
 
 /* The light and the alphabet use the same image coordinate system. */
 .hq-wall {aspect-ratio:1.6;overflow:hidden;border-radius:20px;background:#271711}

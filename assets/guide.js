@@ -664,6 +664,64 @@
    }
    fitStep()
  }
+ // Browsing the archive never advances the book or unlocks a quiz.
+ const facts=[...clues.values()].sort((a,b)=>a.index-b.index||a.slot-b.slot)
+ const archive=el('dialog')
+ archive.id='seriesFacts'
+ archive.setAttribute('aria-labelledby','factsTitle')
+ archive.innerHTML=`
+   <div class="factsTop">
+     <div><small>Хоукинс · 1983</small><h2 id="factsTitle">Факты о сериале</h2></div>
+     <button data-dismiss aria-label="Закрыть факты">×</button>
+   </div>
+   <div class="factsNav">
+     <button aria-label="Предыдущая серия">${glyph('m15 5-7 7 7 7')}</button>
+     <label><select aria-label="Серия сборки"></select></label>
+     <button aria-label="Следующая серия">${glyph('m9 5 7 7-7 7')}</button>
+   </div>
+   <div class="factsList" aria-live="polite"></div>`
+ document.body.append(archive)
+ const selector=archive.querySelector('select'),list=archive.querySelector('.factsList')
+ const [earlier,later]=archive.querySelectorAll('.factsNav button')
+ groups.forEach((_,i)=>selector.add(new Option('Серия '+(i+1)+' из '+groups.length,i)))
+ function showSeries(c,first){
+   selector.value=c
+   earlier.disabled=c===0
+   later.disabled=c===groups.length-1
+   const rows=facts.filter(q=>q.chapter===c)
+   if(first&&rows.includes(first))rows.unshift(...rows.splice(rows.indexOf(first),1))
+   list.replaceChildren()
+   for(const q of rows){
+     const item=el('article')
+     item.append(el('small','',q.id<40?'В сериале':'За кадром'),el('p','',q.fact),sourceLink(q))
+     list.append(item)
+   }
+   if(!archive.open)archive.showModal()
+   archive.scrollTop=0
+ }
+ earlier.onclick=()=>showSeries(+selector.value-1)
+ later.onclick=()=>showSeries(+selector.value+1)
+ selector.onchange=()=>showSeries(+selector.value)
+ const allFacts=action('','',()=>showSeries(pages[pos][2]))
+ allFacts.id='allFacts'
+ allFacts.setAttribute('aria-haspopup','dialog')
+ allFacts.innerHTML=glyph('M3 4h18v16H3zM7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4M7 12h10')+
+   '<span>Факты о сериале</span><small>'+facts.length+'</small>'+glyph('m9 5 7 7-7 7')
+ shelf.querySelector('.marquee83').after(allFacts)
+ const factNow=action('','',()=>showSeries(featured.chapter,featured))
+ factNow.id='factNow'
+ factNow.setAttribute('aria-haspopup','dialog')
+ $('nextSignal').before(factNow)
+ let featured
+ function showFact(q){
+   featured=q
+   factNow.hidden=!q
+   factNow.replaceChildren()
+   if(!q)return
+   const line=el('span')
+   line.append(el('strong','',q.id<40?'В сериале':'За кадром'),' ',q.fact)
+   factNow.append(line)
+ }
  window.renderStep=function(){
    const rows=current(),[b,n,c]=pages[pos]
    if(lastIndex!==pos){
@@ -695,6 +753,8 @@
    signalLabel()
    showClue(slot)
    const special=atStep(pos,slot)
+   // A first look at the current episode without changing its question schedule.
+   showFact(special||(pos===0&&slot===0?bank[41]:null))
    const note=window.journey?.render(pos,slot)
    if(note){
      $('clue').hidden=false
@@ -704,13 +764,13 @@
    const lines=el('div','copy')
    const brief=b===1&&n===38&&num===29?'Поставь тыкву за решёткой.':tip
    lines.append(el('span','',brief))
-   if(special||note)lines.append(el('small','inlineFact',special?.fact||note))
+   if(note&&!special&&!featured)lines.append(el('small','inlineFact',note))
    hint.replaceChildren(lines)
    if(special||note||!$('note').hidden){
      hint.classList.add('story')
      hint.append(el('b','','✦'))
    }else hint.classList.remove('story')
-   hint.setAttribute('aria-label',tip+(special||note?' '+(special?.fact||note):'')+' · Подсказки и факты')
+   hint.setAttribute('aria-label',tip+(note?' '+note:'')+' · Подсказки и факты')
    hint.title='Подсказки и факты'
    $('fullTip').textContent=tip
    document.querySelector('#fieldNotes .hint').hidden=tip===brief&&tip===$('tip').textContent
@@ -768,8 +828,13 @@
  function openDestination(){
    const hash=location.hash
    const cover=hash.match(/^#episode-([1-9]|10)$/)
-   if(cover||hash==='#covers'||hash==='#garland'||hash==='#quiz'){
-     if(hash==='#quiz')openQuiz()
+   if(hash.startsWith('#game-')){
+     if(window.journey.openGame(hash.slice(6)))history.replaceState(null,'',location.pathname+location.search)
+     return
+   }
+   if(cover||hash==='#covers'||hash==='#garland'||hash==='#quiz'||hash==='#facts'){
+     if(hash==='#facts')showSeries(pages[pos][2])
+     else if(hash==='#quiz')openQuiz()
      else if(cover)window.journey.preview(+cover[1]-1)
      else if(hash==='#covers')window.journey.covers()
      else window.journey.garland()

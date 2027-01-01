@@ -61,10 +61,10 @@
 }
  const entries=[
    ['portal','Портал','Найди три цифры','Проводник','aperture'],
-   ['radio','Рация','Настрой волну','Радист','radio'],
+   ['radio','Рация','Совмести две волны','Радист','radio'],
    ['frost','Иней','Верни свет','Оттепель','snow'],
    ['flashlight','Фонарик','Отыщи три улики','Следопыт','torch'],
-   ['compass','Компас','Найди аномалию','Навигатор','compass'],
+   ['compass','Компас','Поймай три сигнала','Навигатор','compass'],
    ['differences','Пять отличий','Сравни две гостиные','Зоркий глаз','split'],
    ['letters','Стена с буквами','Прочти послание','Дешифровщик','code'],
    ['brick','Световой кирпичик','Передай ритм','Связист','bulb'],
@@ -412,7 +412,13 @@
    pace.steps=[];pace.wait=6;savePace();signalLabel()
    play(match.n)
  }
- window.journey={covers,preview,garland,immediate,onStep,upcoming,render,play,chapter,tickets,hubGames,rewind,refresh:()=>{log=getStore(storage,{won:0,seen:0})}}
+ function openGame(id){
+   const n=entries.findIndex(([key])=>key===id)
+   if(n<0)return false
+   play(n,true)
+   return true
+ }
+ window.journey={openGame,covers,preview,garland,immediate,onStep,upcoming,render,play,chapter,tickets,hubGames,rewind,refresh:()=>{log=getStore(storage,{won:0,seen:0})}}
  render(pos,currentSlot())
  window.renderStep()
 })()
