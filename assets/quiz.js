@@ -26,8 +26,17 @@ const allDone=c=>groups[c].ids.every(i=>checked.has(i))
 const pending=pair=>pair.ids.some(i=>!answered(i))
 const hasStarted=pair=>pair.ids.some(answered)
 // Count forward gestures independently of the check marks on the printed pages.
-const pace=Object.assign({steps:[],seen:{},shown:[],opened:[],count:0,wait:3,recent:[],last:null},getStore('hawkinsFlow1',{}))
+const pace=Object.assign({steps:[],seen:{},shown:[],opened:[],count:0,wait:3,recent:[],last:null,practice:0},getStore('hawkinsFlow1',{}))
 const savePace=()=>remember('hawkinsFlow1',pace)
+// Repair legacy counters without touching the book, answers or achievements.
+const validPractice=Number.isInteger(pace.practice)&&pace.practice>=0&&pace.practice<2147483647
+const interval=[3,6].includes(pace.wait)?pace.wait:3
+if(!validPractice||pace.wait!==interval||!Array.isArray(pace.steps)||pace.steps.length>=interval){
+  if(!validPractice)pace.practice=0
+  pace.wait=interval
+  pace.steps=Array.isArray(pace.steps)?pace.steps.slice(0,interval-1):[]
+  savePace()
+}
 const anchors={"20": [27, 1], "21": [37, 2], "22": [46, 1], "23": [54, 0], "24": [72, 4], "27": [111, 0], "37": [112, 0], "40": [25, 1], "41": [38, 0]}
 for(let id=20;id<60;id++){
   const q=bank[id]
@@ -75,12 +84,22 @@ function signalLabel(){
   btn.title=automatic?'Начать раунд сейчас':'Включить автовопросы'
   btn.setAttribute('aria-label',btn.textContent.replace('  ›','')+(btn.textContent.includes('через')?'. Начать сейчас':''))
 }
-function countRound(p){
-  if(!pace.shown.includes(p.key))pace.shown.push(p.key)
+// The browser can dismiss or fail to display a dialog. A new countdown
+// starts only once the player interacts with the round or dismisses it.
+let pendingRound=null
+function acceptRound(){
+  if(!pendingRound)return
+  const p=pendingRound
+  pendingRound=null
+  if(p.key==='practice')pace.practice++
+  else if(!pace.shown.includes(p.key))pace.shown.push(p.key)
   pace.steps=[];pace.wait=6
-  pace.last=p.key
   savePace();signalLabel()
 }
+quiz.addEventListener('click',e=>{
+  if(e.target.closest('button'))acceptRound()
+},true)
+quiz.addEventListener('cancel',acceptRound)
 // Bonus transmissions are independent of the builder's page and step history.
 const transmissions=[
   ['УИЛЛ','Кто пропал по дороге домой?','Мальчик с велосипедом вышел на связь.'],
@@ -110,9 +129,7 @@ const nightWatch=[
   [[.82,.58],'Коснись руля, чтобы уехать от вышки.','Дорога свободна. Пора к остальным.']
 ]
 function miniRound(){
-  const round=pace.practice||0
-  pace.practice=round+1
-  savePace()
+  const round=pace.practice
   const n=Math.floor(round/2)
   const [seq,question,why]=transmissions[n%transmissions.length]
   const letters=[...new Set(seq+'ОКСМАНВР')].slice(0,5)
@@ -136,28 +153,37 @@ function nextRound(c){
   const review=queued.find(p=>p.kind==='early'||p.kind==='late')
   const p=(pace.wait!==3&&review)||candidate(c)||queued[0]
   if(p)startPair(p)
-  else{
-    pace.steps=[];pace.wait=6;signalLabel()
-    startPair(miniRound(),true)
-  }
+  else startPair(miniRound(),true)
 }
 function advanceQuiz(i,k,built=false){
-  const finish=built&&allDone(pages[i][2])
   if(document.querySelector('dialog[open]'))return
-  if(played()===bank.length){window.journey?.onStep(i,k,finish);return}
-  const key=i+'/'+k
-  if(pace.steps.includes(key)&&i!==pages.length-1){if(finish)window.journey?.onStep(i,k,true);return}
-  const c=pages[i][2]
-  if(!pace.opened.includes(c))pace.opened.push(c)
-  const q=atStep(i,k)
-  if(q&&pace.seen[q.id]===undefined)pace.seen[q.id]=pace.count
-  if(!automatic){savePace();if(finish)window.journey?.onStep(i,k,true);return}
-  pace.count++
-  pace.steps.push(key)
-  if(!finish&&window.journey?.onStep(i,k,false))return
-  if(pace.steps.length>=pace.wait||i===pages.length-1)nextRound(c)
-  else{savePace();signalLabel()}
-  if(finish)window.journey?.onStep(i,k,true)
+  const c=pages[i][2],finish=built&&allDone(c)
+  // Look up the event for the panel we left, exactly as its countdown did.
+  const game=automatic&&window.journey?.upcoming(1,i,k)
+  const more=played()<bank.length
+  if(more){
+    if(!pace.opened.includes(c))pace.opened.push(c)
+    const q=atStep(i,k)
+    if(q&&pace.seen[q.id]===undefined)pace.seen[q.id]=pace.count
+    if(automatic)pace.count++
+  }
+  if(game)window.journey.immediate(game)
+  else if(more&&automatic&&(pace.steps.length+1>=pace.wait||i===pages.length-1)){
+    // Keep the last tick until a question has actually opened.
+    nextRound(c)
+  }else if(more){
+    if(automatic)pace.steps.push(i+'/'+k)
+    savePace();signalLabel()
+  }
+  window.journey?.onStep(c,finish)
+}
+function openQuiz(){
+  const c=pages[pos][2]
+  const missed=pairs.find(p=>p.key===pace.last&&pending(p))||
+    pairs.find(p=>p.c===c&&pace.shown.includes(p.key)&&pending(p))
+  if(missed)startPair(missed)
+  else if(played()===bank.length)hub()
+  else nextRound(c)
 }
 function togglePrompts(value){
   automatic=value
@@ -240,7 +266,14 @@ function clearSheet(title,label){
   $('qscore').replaceChildren()
   quiz.removeAttribute('style')
   quiz.dataset.view=''
-  if(!quiz.open)quiz.showModal()
+  if(!quiz.open){
+    quiz.classList.remove('quiz-fallback')
+    try{quiz.showModal()}catch{ /* Use a fixed sheet if the browser rejects the modal. */ }
+    if(!quiz.open||!quiz.offsetHeight||getComputedStyle(quiz).visibility==='hidden'){
+      quiz.classList.add('quiz-fallback')
+      quiz.setAttribute('open','')
+    }
+  }
   $('question').focus({preventScroll:true})
   quiz.scrollTop=0
 }
@@ -303,15 +336,21 @@ function hub(){
 function startPair(pair,sample=false){
   // A completed round is replayable. Never present an old answer as a
   // selection for a replacement question, or overwrite an earned point.
+  pendingRound=null
   active=pair;trial=sample||!pending(pair)
-  if(!sample&&pending(pair))countRound(pair)
   step=!sample&&answered(pair.ids[0])&&!answered(pair.ids[1])?1:0
   ask()
+  if(!trial||pair.key==='practice'){
+    pendingRound=pair
+    if(!trial)pace.last=pair.key
+    savePace()
+  }
 }
 $('challenge').onclick=hub
 $('qclose').onclick=()=>quiz.close()
 quiz.onclose=()=>{
   if(quiz.open)return
+  pendingRound=null
   playToken++
   if(pace.last){pace.last=null;savePace()}
   signalLabel()
@@ -587,7 +626,7 @@ function sequenceScene(q,selected,submit){
 function ask(){
   const id=active.ids[step], q=active.extra?.[step]||bank[id]
   const prev=trial?undefined:results[id]
-  clearSheet(q.question,active.name+' · '+(step+1)+'/2')
+  clearSheet(q.question,(active.training?'':'Викторина · ')+active.name+' · '+(step+1)+'/2')
   const token=playToken
   quiz.dataset.view=q.kind
   let submitted=false
@@ -608,6 +647,7 @@ function ask(){
   navigation(prev!==undefined)
   const submit=value=>{
     if(submitted||token!==playToken||!quiz.open)return
+    acceptRound()
     submitted=true
     // Invalidate any pending animation first. Do not let sound, a stale preview or
     // an unavailable store prevent showing the solution or moving on.

@@ -52,6 +52,10 @@ body.edition-ready dialog#quiz[data-view]{
   background-image:var(--print-grain,none);background-size:164px;background-blend-mode:multiply
 }
 body dialog#quiz[data-view][open]{animation:none;display:flex;flex-direction:column}
+body dialog#quiz.quiz-fallback[open]{
+  display:flex;position:fixed;inset:0;margin:auto;z-index:2147483647;
+  box-shadow:0 0 0 100vmax #070910bc;visibility:visible;opacity:1
+}
 body #quiz[data-view]>*{flex:none;min-width:0}
 body #quiz[data-view] :is(button,select,input,summary){
   color:inherit;font-family:var(--q-font);cursor:pointer;letter-spacing:-.01em;
@@ -93,12 +97,21 @@ body #quiz[data-view] #qscore{
   position:relative;z-index:auto;font-size:clamp(12px,3.3vw,14px);line-height:1.35;
   text-align:center;color:var(--q-fade);margin:10px 0 0;pointer-events:none;text-wrap:pretty
 }
-body #quiz[data-view] #qnext{
-  position:sticky;bottom:-1px;z-index:4;width:100%;margin-top:var(--q-gap);padding:10px 12px;order:1;
-  min-height:46px;font-size:16px;letter-spacing:-.022em;line-height:1.22;
-  background:var(--q-bg);color:var(--q-ink);border-radius:0;
+/* Keep the old arrow coordinates inert when the quiz replaces the guide.
+   The score sits under the skip action, away from repeated taps on Done. */
+body #quiz[data-view] #qfoot{
+  display:flex;flex-direction:column;align-items:center;position:sticky;bottom:-1px;
+  z-index:4;background:var(--q-bg);margin-top:var(--q-gap);
   box-shadow:0 15px 0 12px var(--q-bg),0 -9px 10px -5px var(--q-bg)
 }
+body #quiz[data-view=hub] #qfoot{position:static;box-shadow:none;background:none}
+body #quiz[data-view] #qnext{
+  width:min(215px,calc(100% - 116px));padding:9px 5px;min-height:46px;
+  font-size:16px;letter-spacing:-.022em;line-height:1.22;
+  background:var(--q-bg);color:var(--q-ink);border-radius:0;box-shadow:none
+}
+body #quiz[data-view] #qnext:not(.primary)+#qscore{margin:0;min-height:40px;display:grid;align-content:center}
+body #quiz[data-view] #qnext.primary{order:1;width:100%;margin-top:var(--q-gap)}
 body #quiz #qscene .help,body #quiz #feedback .help{
   font-size:clamp(14px,3.7vw,16px);color:var(--q-fade);line-height:1.36;
   margin:12px auto 16px;text-align:center;text-wrap:balance
@@ -318,7 +331,8 @@ body #quiz .solved small{font:650 15px/1.35 var(--q-font);letter-spacing:0}
   body #quiz[data-view] #qhud{padding-block:max(5px,env(safe-area-inset-top)) 4px}
   body #quiz[data-view] #question{font-size:21px;line-height:1.12}
   body #quiz[data-view] #answers button,body #quiz[data-view] .orderRow button{padding-block:10px;min-height:44px}
-  body #quiz[data-view] #qnext{min-height:44px;margin-top:5px}
+  body #quiz[data-view] #qfoot{margin-top:5px}
+  body #quiz[data-view] #qnext{min-height:44px}
   body #quiz #qscene .help,body #quiz #feedback .help{font-size:13px;margin:7px auto 9px}
   body #quiz .worlds{max-width:min(100%,34dvh)}
   body #quiz .dots{margin:9px 0}
@@ -329,7 +343,7 @@ body #quiz .solved small{font:650 15px/1.35 var(--q-font);letter-spacing:0}
   body #quiz[data-view] #question::after{margin:8px auto}
   body #quiz .spot,body #quiz .worlds{max-width:min(55dvh,320px)}
   body #quiz[data-view] #qscene .lightsRow,body #quiz[data-view] #qscene .dial{max-width:430px;margin-inline:auto}
-  body #quiz[data-view] #qnext{position:static}
+  body #quiz[data-view] #qfoot{position:static}
   body #quiz[data-view=hub] .sample{min-height:110px}
   body #quiz[data-view] #qscore{font-size:12px}
   body dialog#quiz[data-view]:not([data-view=hub])[open]{
@@ -341,8 +355,7 @@ body #quiz .solved small{font:650 15px/1.35 var(--q-font);letter-spacing:0}
   body #quiz[data-view] #qscene{grid-area:3/1/-1/2;align-self:center}
   body #quiz[data-view] #answers{grid-area:3/2}
   body #quiz[data-view] #feedback{grid-area:4/2}
-  body #quiz[data-view] #qscore{grid-area:5/2}
-  body #quiz[data-view] #qnext{grid-area:6/2}
+  body #quiz[data-view] #qfoot{grid-area:5/2/7/3;align-self:end}
   body #quiz[data-view=choice] #answers{grid-area:3/1/-1/2}
   body #quiz[data-view] #answers button,body #quiz[data-view] .orderRow button{font-size:14px}
   body #quiz[data-view] #qscene .dial{margin:0;padding-block:4px}

@@ -768,8 +768,9 @@
  function openDestination(){
    const hash=location.hash
    const cover=hash.match(/^#episode-([1-9]|10)$/)
-   if(cover||hash==='#covers'||hash==='#garland'){
-     if(cover)window.journey.preview(+cover[1]-1)
+   if(cover||hash==='#covers'||hash==='#garland'||hash==='#quiz'){
+     if(hash==='#quiz')openQuiz()
+     else if(cover)window.journey.preview(+cover[1]-1)
      else if(hash==='#covers')window.journey.covers()
      else window.journey.garland()
      history.replaceState(null,'',location.pathname+location.search)

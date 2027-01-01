@@ -344,29 +344,26 @@
  // Preserve the first three-step introduction when opening a link in mid-build.
  const scheduled=n=>route.findIndex(([when],r)=>when===n&&!(log.seen&(1<<r))&&
    (pace.wait!==3||[157,171,314].includes(n)))
- function onStep(i,k,built){
-   const n=ids.get(i+'/'+k)
-   const r=scheduled(n)
-   const c=pages[i][2]
-   if(!built&&automatic&&pages[pos][2]>c&&groups[pages[pos][2]].ids[0]===pos){
-     // Entering a package with the arrow or a swipe does not mark it complete.
-     savePace()
-     signalLabel()
+ function onStep(c,built){
+   const destination=pages[pos][2]
+   const entered=!built&&automatic&&destination>c&&groups[destination].ids[0]===pos
+   if(entered||built){
      hideMessage()
-     chapter(pages[pos][2])
-     return true
-   }
-   if(built&&allDone(c)){
-     hideMessage()
-     const show=()=>{if(!layerDialog.open)chapter(c,true)}
-     // Keep the final two questions reachable, but never require an answer.
-     // Every exit from this quiz (including Escape) leads to the chapter.
-     if(quiz.open){
-       const final=checked.size===pages.length
+     const show=()=>{if(!layerDialog.open)chapter(entered?destination:c,built)}
+     // The announced activity always comes before the cover. A forward arrow
+     // enters the new pack without marking the previous pack complete.
+     if(layerDialog.open)layerDialog.addEventListener('close',show,{once:true})
+     else if(quiz.open){
+       // A reload can restore an unfinished question at a package boundary.
+       pace.cover={c,built,page:pos}
+       savePace()
+       const final=built&&checked.size===pages.length
        const proceed=()=>{
          if(!offer.isConnected)return
          quiz.removeEventListener('close',onClosed)
          offer.remove()
+         delete pace.cover
+         savePace()
          if(quiz.open)quiz.close()
          show()
        }
@@ -376,19 +373,19 @@
        $('qhud').after(offer)
        quiz.addEventListener('close',onClosed)
      }else show()
-     return true
    }
-   if(automatic&&!log.quiet&&r>=0&&!document.querySelector('dialog[open]')){
-     log.seen|=1<<r;saveLog()
-     pace.steps=[];pace.wait=6;savePace();signalLabel()
-     play(route[r][1])
-     return true
-   }
-   return false
  }
- function upcoming(left){
+ window.addEventListener('DOMContentLoaded',()=>{
+   if(!pace.cover)return
+   const {c,built,page}=pace.cover
+   delete pace.cover
+   savePace()
+   if(page===pos&&Number.isInteger(c)&&groups[c]&&(!built||allDone(c))&&
+      !document.querySelector('dialog[open]:not(#quiz)'))onStep(c,!!built)
+ },{once:true})
+ function upcoming(left,i=pos,k=currentSlot()){
    if(log.quiet)return null
-   const now=index()
+   const now=ids.get(i+'/'+k)||1
    for(let step=0;step<left;step++){
      const r=scheduled(now+step)
      if(r!==-1)return {left:step+1,n:route[r][1],r}

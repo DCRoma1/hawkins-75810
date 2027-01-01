@@ -26,7 +26,8 @@ window.createHandoff = function (catalogue) {
     requireValid(Array.isArray(values) && values.length===9)
     const [count,wait,steps,seen,shown,opened,recent,last,practice] = values
     requireValid(int(count) && int(practice) && (wait===3||wait===6))
-    requireValid(Array.isArray(steps) && steps.length<wait && unique(steps) && steps.every(s=>
+    // Each forward action counts, including a panel revisited after going back.
+    requireValid(Array.isArray(steps) && steps.length<wait && steps.every(s=>
       typeof s==='string' && /^\d{1,3}\/\d$/.test(s) && panel(...s.split('/').map(Number))))
     requireValid(Array.isArray(recent) && recent.length<=6 && recent.every(r=>
       Array.isArray(r) && r.length===2 && panel(...r)))
