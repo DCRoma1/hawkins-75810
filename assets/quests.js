@@ -21,12 +21,30 @@
       timers.add(t)
       return t
     }
-    function stop() {
+    function cancel(timer) {
+      clearTimeout(timer)
+      timers.delete(timer)
+    }
+    function stopTimers() {
       timers.forEach(clearTimeout)
       timers.clear()
+    }
+    function onHide(fn) {
+      on(document,'visibilitychange',()=>{if(document.hidden)fn()})
+      on(window,'pagehide',fn)
+    }
+    function stop() {
+      stopTimers()
       remove.splice(0).forEach(f=>f())
     }
-    function cue(n=0) { window.softCue?.(n) }
+    // A suspended or unavailable audio context must not interrupt the visual puzzle.
+    function prime() { try {window.primeEffects?.()} catch {} }
+    on(root,'pointerup',prime)
+    on(root,'keydown',prime)
+    function cue(n=0) {
+      if(document.hidden)return
+      try {window.softCue?.(n)?.catch?.(()=>{})} catch {}
+    }
     const find = s=>root.querySelector('.hq-'+s)
     const say = msg=>{find('line').textContent=msg}
     function finish(msg) {
@@ -39,7 +57,7 @@
       win()
     }
     function layout(title,line,body,help) {
-      root.innerHTML='<h2>'+title+'</h2><p class="hq-line" role="status"></p>'+body+
+      root.innerHTML='<h2>'+title+'</h2><p class="hq-line" role="status" aria-atomic="true"></p>'+body+
         '<details><summary>Как играть</summary><p>'+help+'</p></details>'
       say(line)
     }
@@ -58,10 +76,10 @@
         </div>
         <button type="button" class="hq-go hq-turn">Перевернуть Изнанку</button>
         <div class="hq-pins" hidden></div>`,
-        'Коснись нижнего дома, затем сдвинь его влево, пока стволы не совпадут. Переноси детали на такие же значки. Можно нажать на деталь, затем на место. Для сборки модели сверься с шагом 249.')
+        'Коснись нижнего дома, затем сдвинь его влево или коснись ещё раз. Переноси детали на такие же значки. Можно нажать на деталь, затем на место. Для сборки модели сверься с шагом 249.')
       const board=find('portal'), under=find('under'), turn=find('turn')
       const rack=find('pins'), docks=find('docks')
-      let stage=0, start, selected, drag, placed=0
+      let stage=0, start, selected, drag, placed=0, swiped=false
       const orient=()=>{
         if(stage!==0)return
         stage=1
@@ -85,11 +103,12 @@
       on(turn,'click',()=>stage===0?orient():align())
       on(under,'click',e=>{
         if(stage===0)orient()
-        else if(e.detail===0)align()
+        else if(!swiped||!e.detail)align()
       })
       on(under,'pointerdown',e=>{
-        if(stage!==1||!e.isPrimary)return
+        if(stage!==1||!e.isPrimary||e.button!==0)return
         under.setPointerCapture(e.pointerId)
+        swiped=false
         start=e.clientX
         under.classList.add('hq-moving')
       })
@@ -105,6 +124,7 @@
       }
       on(under,'pointerup',e=>{
         if(start===undefined||!e.isPrimary)return
+        swiped=Math.abs(start-e.clientX)>7
         if(start-e.clientX>under.clientWidth*.09)align()
         reset()
       })
@@ -116,7 +136,7 @@
         say('Коснись такого же разъёма на стыке двух домов.')
       }
       function dock(target) {
-        if(!selected){say('Сначала выбери разъём внизу.');return}
+        if(!selected){say('Сначала выбери разъём без пунктирной рамки.');return}
         if(target.disabled||selected.disabled)return
         if(target.dataset.type!==selected.dataset.type){
           say('Сверь форму. Для этого места нужен разъём '+(target.dataset.type==='1'?'с веткой.':'без ветки.'))
@@ -151,12 +171,19 @@
         drag.b.style.transform=''
         drag=null
       }
+      function interrupt() {
+        if(start!==undefined)swiped=true
+        reset()
+        stopDrag()
+      }
+      onHide(interrupt)
+      on(window,'blur',interrupt)
       ;[0,1,0,1].forEach((twig,i)=>{
         const b=make(rack,twig,i)
         b.setAttribute('aria-pressed','false')
         on(b,'click',e=>{if(!e.detail)choose(b)})
         on(b,'pointerdown',e=>{
-          if(drag||!e.isPrimary)return
+          if(drag||!e.isPrimary||e.button!==0)return
           b.setPointerCapture(e.pointerId)
           choose(b)
           drag={b,x:e.clientX,y:e.clientY}
@@ -195,10 +222,13 @@
         'Приблизь сигнал к 100 % и задержи стрелку на секунду. Можно нажимать − и + или стрелки клавиатуры. Для управления телефоном держи его плашмя и поворачивай как компас. Это игра, а не навигатор.')
       const dial=find('dial'), ctl=find('sensor'), read=find('read')
       const target=60+Math.floor(Math.random()*25)*10
-      let angle=0, locking=false, hold, request=0, tracking=false, base, finger
-      function update(v) {
-        angle+=delta(v,angle)
-        const distance=Math.abs(delta(target,angle))
+      let angle=0, locking=false, hold, request=0, tracking=false, base, finger, timeout
+      function unlock() {
+        cancel(hold)
+        locking=false
+        dial.classList.remove('hq-found')
+      }
+      function paint(distance) {
         const strength=Math.round(100*(1-distance/180))
         const degrees=wrap(Math.round(angle))
         dial.style.setProperty('--angle',angle+'deg')
@@ -207,36 +237,52 @@
         dial.setAttribute('aria-valuetext',degrees+'°, сигнал '+strength+' %')
         read.firstChild.textContent='Сигнал '+strength+' %'
         read.querySelector('i').style.width=strength+'%'
+      }
+      function update(v) {
+        if(document.hidden)return
+        angle+=delta(v,angle)
+        const distance=Math.abs(delta(target,angle))
+        paint(distance)
         if(distance<=11&&!locking) {
           locking=true
           dial.classList.add('hq-found')
           cue(2)
           say('Почти поймал! Задержись на секунду.')
           hold=later(()=>{
+            if(document.hidden){interrupt();return}
             stopSensor()
-            dial.style.setProperty('--angle',(angle+delta(target,angle))+'deg')
+            angle+=delta(target,angle)
+            paint(0)
             dial.tabIndex=-1
+            dial.setAttribute('aria-disabled','true')
             cue(3)
             finish('Аномалия найдена на отметке '+target+'°.')
           },900)
         } else if(distance>11&&locking) {
-          locking=false
-          clearTimeout(hold)
-          dial.classList.remove('hq-found')
+          unlock()
           say('Сигнал ускользнул. Верни стрелку немного назад.')
         }
       }
       function stopSensor() {
         request++
+        cancel(timeout)
         tracking=false
         base=undefined
         window.removeEventListener('deviceorientation',motion)
         ctl.textContent='Разрешить поворот телефона'
         ctl.disabled=false
       }
+      function interrupt() {
+        if(locking||tracking||ctl.disabled)say('Коснись компаса или включи поворот телефона, чтобы продолжить.')
+        finger=undefined
+        unlock()
+        stopSensor()
+      }
+      onHide(interrupt)
       function motion(e) {
-        if(!tracking||!active())return
-        const value=Number.isFinite(e.webkitCompassHeading)?e.webkitCompassHeading:
+        if(!tracking||!active()||document.hidden)return
+        const heading=e.webkitCompassHeading
+        const value=Number.isFinite(heading)&&heading>=0&&heading<=360&&!(e.webkitCompassAccuracy<0)?heading:
           Number.isFinite(e.alpha)?-e.alpha:null
         if(value===null)return
         if(base===undefined) {
@@ -247,6 +293,7 @@
       }
       remove.push(stopSensor)
       on(ctl,'click',async()=>{
+        unlock()
         if(tracking){stopSensor();say('Поворачивай стрелку пальцем.');return}
         const attempt=++request
         const fallback=()=>{
@@ -264,7 +311,7 @@
           ctl.disabled=false
           ctl.textContent='Управлять пальцем'
           window.addEventListener('deviceorientation',motion)
-          later(()=>{if(base===undefined)fallback()},3000)
+          timeout=later(()=>{if(base===undefined)fallback()},3000)
         } catch {fallback()}
       })
       function manual(v) {
@@ -278,14 +325,15 @@
         if(Math.hypot(x,y)>18)manual(Math.atan2(x,-y)*180/Math.PI)
       }
       on(dial,'pointerdown',e=>{
-        if(!e.isPrimary)return
+        if(!e.isPrimary||e.button!==0)return
         finger=e.pointerId
         dial.setPointerCapture(finger)
         aim(e)
       })
       on(dial,'pointermove',aim)
-      on(dial,'lostpointercapture',()=>{finger=undefined})
-      on(dial,'pointercancel',()=>{finger=undefined})
+      on(dial,'pointerup',e=>{if(e.pointerId===finger)finger=undefined})
+      on(dial,'lostpointercapture',e=>{if(e.pointerId===finger)interrupt()})
+      on(dial,'pointercancel',e=>{if(e.pointerId===finger)interrupt()})
       on(dial,'keydown',e=>{
         if(!e.key.startsWith('Arrow'))return
         e.preventDefault();e.stopPropagation()
@@ -293,7 +341,7 @@
       })
       on(find('minus'),'click',()=>manual(angle-10))
       on(find('plus'),'click',()=>manual(angle+10))
-      update(0)
+      paint(Math.abs(delta(target,angle)))
     }
 
     function letters() {
@@ -304,9 +352,9 @@
         [314,508],[407,508],[481,509],[556,510],[633,507],[706,506],[770,492],[839,492],[910,494],
         [317,586],[398,585],[470,587],[549,586],[623,586],[705,586],[774,583],[849,582],[922,582]]
       layout('Послание','Запомни огни на стене. Набери буквы в том же порядке.',`
-        <div class="hq-wall"><div class="hq-wallpic"><i class="hq-glow"></i></div></div>
-        <div class="hq-word"></div>
-        <div class="hq-keys"></div>
+        <div class="hq-wall" aria-hidden="true"><div class="hq-wallpic"><i class="hq-glow"></i></div></div>
+        <div class="hq-word" lang="en"></div>
+        <div class="hq-keys" role="group" aria-label="Буквы послания"></div>
         <div class="hq-actions"><button type="button" class="hq-play hq-go">Зажечь огни</button>
         <button type="button" class="hq-help">Подсказка</button></div>`,
         'Сначала зажги огни. После сигнала нажимай на буквы внизу. Если забудешь порядок, повтори сигнал или попроси подсказку для следующей буквы.')
@@ -349,11 +397,25 @@
       for(const c of pool){
         const b=document.createElement('button')
         b.type='button'
+        b.lang='en'
         b.textContent=c
         b.disabled=true
         on(b,'click',()=>answer(c,b))
         keys.append(b)
       }
+      function stopPlayback() {
+        playing=false
+        for(const b of keys.children)b.disabled=word.slice(0,filled).includes(b.textContent)
+        play.disabled=help.disabled=false
+        play.textContent='Повторить'
+      }
+      onHide(()=>{
+        if(!playing)return
+        stopTimers()
+        stopPlayback()
+        glow.classList.remove('hq-on')
+        say('Показ прервался. Нажми «Повторить» или продолжай с той же буквы.')
+      })
       function blink(i,only) {
         light(word[i])
         say((only?'Следующая буква':('Огонёк '+(i+1)+' из '+word.length))+' — '+word[i])
@@ -362,10 +424,7 @@
           if(!only)glow.classList.remove('hq-on')
           if(!only&&i+1<word.length)later(()=>blink(i+1,false),230)
           else{
-            playing=false
-            for(const b of keys.children)b.disabled=word.slice(0,filled).includes(b.textContent)
-            play.disabled=help.disabled=false
-            play.textContent='Повторить'
+            stopPlayback()
             if(!only)say('Коснись букв под картинкой в порядке вспышек.')
           }
         },only?350:870)
@@ -388,8 +447,8 @@
         '<ellipse cy="-6" rx="11" ry="4.3" fill="#637384" stroke="#d7e2ee" stroke-width=".8"/>'+
         '<ellipse cy="-6" rx="7" ry="2.6" fill="#182332" stroke="none"/></g>').join('')
       layout('Повтори ритм','Запомни четыре вспышки и повтори их короткими и длинными нажатиями.',`
-        <div class="hq-modes"><button type="button" aria-pressed="true">Один</button><button type="button" aria-pressed="false">Вдвоём</button></div>
-        <button type="button" class="hq-lamp" aria-label="Передать вспышку">
+        <div class="hq-modes" role="group" aria-label="Число игроков"><button type="button" aria-pressed="true">Один</button><button type="button" aria-pressed="false">Вдвоём</button></div>
+        <button type="button" class="hq-lamp" aria-label="Передать вспышку" aria-description="Для длинной вспышки удерживай полсекунды">
           <svg viewBox="0 0 200 120" fill="none" stroke-linejoin="round" aria-hidden="true">
             <g stroke="#d6e3f590" stroke-width="1">
               <path d="M29 42 89 64V108L29 86Z" fill="#697787"/>
@@ -411,10 +470,10 @@
           </svg>
           <span></span>
         </button>
-        <div class="hq-beats"></div>
+        <div class="hq-beats" role="group" aria-label="Ритм"></div>
         <div class="hq-actions hq-lengths"><button type="button">• Короткая</button><button type="button">— Длинная</button></div>
         <button type="button" class="hq-send hq-go">Показать ритм</button>`,
-        'Короткая вспышка — касание, длинная — удержание от полусекунды. Можно нажимать кнопки под кирпичиком. Вдвоём первый игрок смотрит ритм, затем показывает его настоящим кирпичиком. Второй повторяет на телефоне.')
+        'Короткая вспышка — касание, длинная — удержание от полусекунды. Можно нажимать кнопки «Короткая» и «Длинная». Вдвоём первый игрок смотрит ритм, затем показывает его настоящим кирпичиком. Второй повторяет на телефоне.')
       const modes=find('modes'),lamp=find('lamp'),send=find('send'),lengths=find('lengths')
       const [single,pair]=modes.children
       const text=lamp.querySelector('span')
@@ -426,11 +485,12 @@
       let phase,dual=false,entry='',press,meter
       function write(i,n){
         beats[i].className=n==='1'?'hq-long':'hq-short'
+        beats[i].setAttribute('role','img')
         beats[i].setAttribute('aria-label',n==='1'?'Длинная':'Короткая')
       }
       function reset(){
         entry=''
-        for(const b of beats){b.className='';b.removeAttribute('aria-label')}
+        for(const b of beats){b.className='';b.removeAttribute('role');b.removeAttribute('aria-label')}
       }
       function mode(v) {
         phase=v
@@ -445,6 +505,7 @@
         if(ready)say(dual?'Повтори вспышки, которые покажет напарник.':'Повтори ритм на кирпичике или кнопками внизу.')
       }
       function team(value) {
+        if(dual===value)return
         dual=value
         single.setAttribute('aria-pressed',String(!dual))
         pair.setAttribute('aria-pressed',String(dual))
@@ -470,6 +531,7 @@
         },n==='1'?950:250)
       }
       on(send,'click',()=>{
+        if(phase==='show'||press)return
         reset()
         if(phase==='pass'){mode('ready');return}
         mode('show');flash(0)
@@ -497,28 +559,52 @@
       function release() {
         if(!press)return
         press=null
-        clearTimeout(meter)
+        cancel(meter)
         lamp.classList.remove('hq-on')
         text.textContent='Нажимай здесь'
         send.disabled=single.disabled=pair.disabled=false
       }
-      on(lamp,'pointerdown',e=>{
-        if(phase!=='ready'||!e.isPrimary||press)return
-        lamp.setPointerCapture(e.pointerId)
-        press={id:e.pointerId,time:performance.now()}
+      onHide(()=>{
+        release()
+        if(phase!=='show')return
+        stopTimers()
+        lamp.classList.remove('hq-on')
+        reset()
+        mode('idle')
+        say('Показ прервался. Нажми «Показать ритм», чтобы посмотреть с начала.')
+      })
+      function begin(id) {
+        press={id,time:performance.now()}
         send.disabled=single.disabled=pair.disabled=true
         lamp.classList.add('hq-on')
         text.textContent='Короткая'
         meter=later(()=>text.textContent='Длинная',500)
-      })
-      on(lamp,'pointerup',e=>{
-        if(press?.id!==e.pointerId)return
+      }
+      function end(id) {
+        if(!press||press.id!==id)return
         const n=performance.now()-press.time>=500?'1':'0'
         release()
         tap(n)
+      }
+      on(lamp,'pointerdown',e=>{
+        if(phase!=='ready'||!e.isPrimary||press||e.button!==0)return
+        lamp.setPointerCapture(e.pointerId)
+        begin(e.pointerId)
       })
-      on(lamp,'lostpointercapture',release)
-      on(lamp,'pointercancel',release)
+      on(lamp,'pointerup',e=>end(e.pointerId))
+      on(lamp,'keydown',e=>{
+        if(e.key!==' '&&e.key!=='Enter')return
+        e.preventDefault()
+        if(!e.repeat&&!press&&phase==='ready')begin(e.key)
+      })
+      on(lamp,'keyup',e=>{
+        if(e.key!==' '&&e.key!=='Enter')return
+        e.preventDefault()
+        end(e.key)
+      })
+      on(lamp,'blur',()=>{if(typeof press?.id==='string')release()})
+      on(lamp,'lostpointercapture',e=>{if(press?.id===e.pointerId)release()})
+      on(lamp,'pointercancel',e=>{if(press?.id===e.pointerId)release()})
       on(window,'blur',release)
       on(lamp,'click',e=>{if(!e.detail)tap('0')})
       on(lamp,'contextmenu',e=>e.preventDefault())

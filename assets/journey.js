@@ -277,19 +277,32 @@
  }
  function ordering(host,id,win){
    const last=Math.max(3,index()-1),panels=[last-2,last-1,last]
-   const title=el('h2','','Восстанови фотоплёнку')
-   const help=el('p','jmuted','Коснись трёх кадров в порядке сборки, от раннего к позднему.')
+   const title=el('h2','jfilmTitle','Восстанови фотоплёнку')
+   const help=el('p','jmuted jfilmStatus','Выбери три кадра по порядку сборки. Начни с самого раннего.')
+   help.setAttribute('role','status')
    const grid=el('div','jfilm')
    let count=0
    const cards=panels.map((n,i)=>{
      const item=action('','jcard',()=>{
        if(i!==count){help.textContent='Этот кадр был позже. Найди более ранний.';return}
-       item.disabled=true;item.classList.add('jpicked');count++
+       item.disabled=true
+       item.classList.remove('jhint')
+       item.classList.add('jpicked')
+       item.dataset.place=String(++count)
+       item.setAttribute('aria-label',count+' из 3. '+caption)
        help.textContent=count<3?'Верно! Осталось кадров — '+(3-count)+'.':'Все три кадра на месте.'
        if(count===3){hint.hidden=true;win()}else softCue(i)
      })
-     item.setAttribute('aria-label',catalog[n-1].row[4]||'Кадр сборки')
-     item.append(still(n))
+     const caption=catalog[n-1].row[4]
+     item.setAttribute('aria-label',caption)
+     const tile=still(n),image=tile.querySelector('img')
+     // A slow or missing diagram should leave a playable text card.
+     const fallback=el('span','jdescription',caption)
+     tile.append(fallback)
+     const showImage=()=>{if(image.naturalWidth)fallback.remove()}
+     if(image.complete)showImage()
+     else image.addEventListener('load',showImage,{once:true})
+     item.append(tile)
      return item
    })
    const hint=btn('Подсказка',()=>{

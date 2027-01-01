@@ -1,6 +1,7 @@
 (() => {
   'use strict'
   const sessions = new WeakMap()
+  const interrupted = new Set()
   const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n))
   const size = 820
   const MHz = n => (n / 10).toFixed(1).replace('.', ',')
@@ -37,10 +38,27 @@
     canvas.width = canvas.height = n
     return canvas
   }
-  async function photo(name) {
+  async function photo(name, signal, retry) {
     const img = new Image()
-    img.src = 'assets/' + name + '.webp'
-    await img.decode()
+    const src='assets/' + name + '.webp'
+    // Reassigning the same img.src can rejoin a stalled request in Chromium.
+    // Fetch is abortable and keeps the original URL for offline cache lookups.
+    let url
+    try {
+      if(location.protocol==='file:')img.src=src
+      else {
+        // A service worker may still be finishing the old game's canceled fetch.
+        const response=await fetch(src,{signal,cache:retry||interrupted.has(name)?'reload':'default'})
+        if(!response.ok)throw new Error('Room image unavailable')
+        url=URL.createObjectURL(await response.blob())
+        img.src=url
+      }
+      await img.decode()
+    } finally {
+      if(url)URL.revokeObjectURL(url)
+    }
+    if(signal.aborted)return null
+    interrupted.delete(name)
     const image = surface(size)
     const side = Math.min(img.naturalWidth, img.naturalHeight)
     image.getContext('2d').drawImage(img, (img.naturalWidth-side)/2, (img.naturalHeight-side)/2, side, side, 0, 0, size, size)
@@ -99,14 +117,18 @@
     let warm, cold, drag=null, tuning=null, tip=-1, near=-1, holdStart=0, cursor=false
     let x=.47, y=.46, split=.5, frequency=957, progress=0, wiped=0
     let last='', missed=false
+    let request=null, slow=0
 
     function cleanup() {
       if (!alive) return
       alive=false
+      clearTimeout(slow)
+      if(!warm)interrupted.add('living')
+      if(!flash&&!cold)interrupted.add('other')
+      request?.abort()
       events.abort()
       if (frame) cancelAnimationFrame(frame)
-      if (drag && field.hasPointerCapture(drag.id)) field.releasePointerCapture(drag.id)
-      if (tuning!==null && slider.hasPointerCapture(tuning)) slider.releasePointerCapture(tuning)
+      stopGesture()
       root.remove()
       canvas.width=0
       for (const sheet of [warm,cold,noise,ice]) if (sheet) sheet.width=0
@@ -367,6 +389,23 @@
       const r=field.getBoundingClientRect()
       return [clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height)]
     }
+    function stopGesture() {
+      if (drag && field.hasPointerCapture(drag.id)) field.releasePointerCapture(drag.id)
+      if (tuning!==null && slider.hasPointerCapture(tuning)) slider.releasePointerCapture(tuning)
+      drag=null
+      tuning=null
+      if (near>=0) {near=-1;schedule()}
+    }
+    listen(window,'blur',stopGesture)
+    listen(window,'pagehide',stopGesture)
+    listen(document,'freeze',stopGesture)
+    listen(document,'visibilitychange',()=>{if(document.hidden)stopGesture()})
+    listen(matchMedia('(orientation: portrait)'),'change',stopGesture)
+    // On a fast swipe Chromium can suppress the next menu tap as a fling stop.
+    // Only the active playfield owns touch gestures. Buttons and sliders stay native.
+    field.addEventListener('touchstart',e=>{
+      if(ready && !won && e.cancelable)e.preventDefault()
+    },{passive:false,signal:events.signal})
     listen(field,'pointerdown',e=>{
       if(!e.isPrimary||e.button!==0||drag||!ready||won)return
       drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
@@ -383,14 +422,16 @@
     })
     function release(e) {
       if(!drag||e.pointerId!==drag.id)return
-      const {moved}=drag
+      if(e.type!=='pointerup')return stopGesture()
+      const {moved,x:startX,y:startY}=drag
       drag=null
-      if(won||e.type!=='pointerup')return
+      if(won)return
+      const [a,b]=pointer(e)
       if(diff){
-        const [a,b]=pointer(e)
-        if(moved)divide(a)
+        if(moved||Math.hypot(e.clientX-startX,e.clientY-startY)>6)divide(a)
         else{x=a;y=b;mark(a,b)}
-      }else if(radio)tune(frequency,true)
+      }else if(radio)tune(943+a*80,true)
+      else if(x!==a || y!==b)move(a,b)
     }
     for(const event of ['pointerup','pointercancel','lostpointercapture'])listen(field,event,release)
     listen(field,'keydown',e=>{
@@ -433,6 +474,7 @@
         tuning=null
         tune(here(e),true)
       })
+      listen(slider,'pointercancel',()=>{tuning=null})
       listen(slider,'lostpointercapture',()=>{tuning=null})
     }
     listen(help,'click',()=>{
@@ -451,22 +493,47 @@
       }
     })
     async function load() {
+      clearTimeout(slow)
+      const retry=request!==null
+      request?.abort()
+      request=new AbortController()
+      const {signal}=request
       field.disabled=help.disabled=true
       root.dataset.state='loading'
       caption()
+      help.hidden=true
+      field.setAttribute('aria-busy','true')
+      readout.setAttribute('role','status')
+      readout.textContent='Загружаю комнату…'
+      // A slow connection is not an error. Keep waiting unless the player retries.
+      slow=setTimeout(()=>{
+        if(signal.aborted || ready)return
+        text.textContent='Загрузка идёт медленно. Можно подождать или попробовать ещё раз.'
+        help.textContent='Повторить загрузку'
+        help.disabled=help.hidden=false
+      },6000)
       try {
-        const photos=await Promise.all([photo('living'),flash?null:photo('other')])
-        warm=photos[0];cold=photos[1]
+        await Promise.all([
+          warm || photo('living',signal,retry).then(img=>{if(!signal.aborted)warm=img}),
+          flash || cold || photo('other',signal,retry).then(img=>{if(!signal.aborted)cold=img})
+        ])
       } catch {
-        if(!alive)return
+        if(signal.aborted)return
+        request.abort()
         root.dataset.state='error'
         head.textContent='Комната не загрузилась'
         text.textContent='Проверь подключение или загрузку схем для офлайна.'
         help.textContent='Повторить'
-        help.disabled=false
+        help.disabled=help.hidden=false
         return
+      } finally {
+        if(alive && request.signal===signal){
+          clearTimeout(slow)
+          field.removeAttribute('aria-busy')
+          readout.removeAttribute('role')
+        }
       }
-      if(!alive)return
+      if(signal.aborted)return
       if(frost){
         glass.drawImage(cold,0,0)
         glass.fillStyle='#bedffe55';glass.fillRect(0,0,size,size)
@@ -476,8 +543,9 @@
       ready=true
       field.disabled=slider.disabled=help.disabled=false
       root.dataset.state='ready'
-      draw(performance.now())
+      caption()
     }
+    listen(window,'online',()=>{if(root.dataset.state==='error')load()})
     load()
     return cleanup
   }

@@ -45,11 +45,27 @@
 .jstill{background:var(--paper-bg,#eaf5ed);height:clamp(170px,40dvh,465px);border-radius:17px;display:flex;justify-content:center;align-items:center;overflow:hidden;container-type:size;padding:9px}
 .jstill .jimage{width:min(100%,calc(100cqh * var(--crop-ratio)));max-height:100%;border-radius:0;background:inherit}
 .jimage i{position:absolute;background:#eaf5ed}
-.jfilm{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:12px 0}
-#journey .jcard{padding:2px;background:none;border:2px solid transparent;border-radius:19px}
-.jcard .jstill{height:clamp(116px,20dvh,184px)}
+.jfilmStatus{min-height:4.26em;margin-bottom:0}
+.jfilm{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+#journey .jcard{position:relative;min-width:0;touch-action:manipulation;padding:2px;background:none;border:2px solid transparent;border-radius:19px}
+.jcard .jstill{position:relative;height:clamp(116px,20dvh,184px)}
 #journey .jcard:last-child{grid-column:1/-1}
-#journey .jcard.jpicked{border-color:#68e8bc;opacity:.45}
+#journey .jcard.jpicked{border-color:#68e8bc;opacity:1}
+.jcard.jpicked .jstill{opacity:.46}
+.jcard.jpicked:after{content:attr(data-place);position:absolute;top:8px;left:8px;display:grid;place-items:center;border-radius:50%;width:27px;height:27px;background:#82f3cc;color:#072c23;font-size:16px;font-weight:650}
+.jcard .jdescription{position:absolute;inset:0;display:grid;place-items:center;background:#eaf5ed;color:#14251d;padding:7px;font-size:clamp(13px,3.4vw,16px);line-height:1.18;font-weight:500;overflow-wrap:anywhere}
+@media(orientation:landscape) and (max-height:370px){
+ #journey .jfilmTitle{display:none}
+ #journey .jbody .jfilm{margin:0 0 4px}
+ #journey .jfilm .jcard .jstill{height:108px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #journey .jfilmStatus{font-size:14px;min-height:2.84em}
+ #journey .jfilm{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 8px;gap:5px}
+ #journey .jcard:last-child{grid-column:auto}
+ #journey .jcard .jstill{height:clamp(115px,32dvh,160px)}
+ #journey .jdescription{font-size:13px}
+}
 #journey .jcard.jhint{border-color:#ffb65b}
 #desk .ash{opacity:calc(.55 + .45 * var(--other-side,0))}
 #desk header:before{transition:filter .4s ease}

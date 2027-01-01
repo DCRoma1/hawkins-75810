@@ -14,6 +14,7 @@
 .sg-play [hidden] { display:none!important }
 .sg-play .sg-frame {
   isolation:isolate;
+  container-type:inline-size;
   position:relative;
   overflow:hidden;
   width:100%;
@@ -84,7 +85,43 @@
   white-space:nowrap;
   pointer-events:none;
 }
-.sg-play[data-state="error"] .sg-display,.sg-play[data-state="error"] .sg-track { display:none }
+/* Leave the table and newspaper visible on small landscape screens. */
+@container (max-width:270px) {
+  .sg-play .sg-display {
+    top:5px;
+    bottom:auto;
+    padding:3px 10px;
+    font-size:13px;
+  }
+}
+.sg-play:not([data-state="ready"]) :is(.sg-edge,.sg-track),
+.sg-play[data-state="error"] .sg-display { display:none }
+.sg-play[data-state="loading"] .sg-display {
+  top:50%;
+  bottom:auto;
+  transform:translate(-50%,-50%);
+  text-align:center;
+  font-size:15px;
+  letter-spacing:0;
+  padding:0;
+  border:0;
+  background:none;
+}
+.sg-play[data-state="loading"] .sg-display::before {
+  content:"";
+  display:block;
+  width:24px;
+  height:24px;
+  margin:0 auto 12px;
+  border:3px solid #ffffff36;
+  border-top-color:#fff;
+  border-radius:50%;
+  animation:sg-spin 1s linear infinite;
+}
+@keyframes sg-spin { to { transform:rotate(360deg) } }
+@media (prefers-reduced-motion:reduce) {
+  .sg-play[data-state="loading"] .sg-display::before { animation:none }
+}
 .sg-play[data-state="error"] .sg-frame::after {
   content:"!";
   display:grid;
