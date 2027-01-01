@@ -3,7 +3,7 @@
 window.createHandoff = function (catalogue) {
   'use strict'
   const keys = ['hawkins75810_v1', 'hawkinsSteps2', 'hawkinsQuiz1', 'hawkinsFlow1',
-    'hawkinsPrompts', 'hawkins-75810:two-worlds:light']
+    'hawkinsPrompts', 'hawkins-75810:two-worlds:light','hawkinsAdventure1']
   const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches
   const ios = /iPhone|iPod|iPad/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -40,7 +40,7 @@ window.createHandoff = function (catalogue) {
     return [f.count,f.wait,f.steps,f.seen,f.shown,f.opened,f.recent,f.last,f.practice]
   }
   function read() {
-    const [book,steps,answers,flow,prompts,light] = keys.map(k=>JSON.parse(localStorage.getItem(k)))
+    const [book,steps,answers,flow,prompts,light,games] = keys.map(k=>JSON.parse(localStorage.getItem(k)))
     const pos = book?.pos ?? 0
     const slot = steps?.page===pos ? steps.slot : 0
     const pages = new Set(book?.done||[])
@@ -50,7 +50,7 @@ window.createHandoff = function (catalogue) {
       requireValid(/^\d{1,3}$/.test(p) && Array.isArray(slots) && slots.every(k=>panel(+p,k)))
       for(const k of slots)marks[+p]|=1<<k
     }
-    return {pos,slot,marks,answers:answers||{},flow:{...emptyFlow(),...flow},prompts:prompts!==false,light:light===1}
+    return {pos,slot,marks,answers:answers||{},flow:{...emptyFlow(),...flow},prompts:prompts!==false,light:light===1,games:games||{won:0,seen:0}}
   }
   // One six-bit mask per printed page. Unanswered, revealed and wrong answers stay distinct.
   const alphabet = '.0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_'
@@ -61,10 +61,10 @@ window.createHandoff = function (catalogue) {
     return sum.toString(36)
   }
   function encode(state) {
-    const {pos,slot,marks,answers,flow,prompts,light}=state
+    const {pos,slot,marks,answers,flow,prompts,light,games}=state
     const progress=marks.map(m=>alphabet[m]).join('').replace(/\.+$/,'')
     const quiz=limits.map((_,i)=>!has(answers,i)?'.':answers[i]===-1?'-':String(answers[i])).join('').replace(/\.+$/,'')
-    const payload=JSON.stringify([pos,slot,progress,quiz,flowValues(flow),prompts,light])
+    const payload=JSON.stringify([pos,slot,progress,quiz,flowValues(flow),prompts,light,[games.won,games.seen,!!games.quiet]])
     const body=btoa(payload).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_')
     const code='HK1.'+body+'.'+checksum(body)
     requireValid(code.length<3700)
@@ -75,8 +75,10 @@ window.createHandoff = function (catalogue) {
     const [,body,check]=code.split('.')
     requireValid(check===checksum(body))
     const data=JSON.parse(atob(body.replace(/-/g,'+').replace(/_/g,'/')))
-    requireValid(Array.isArray(data) && data.length===7)
-    const [pos,slot,progress,quiz,values,prompts,light]=data
+    requireValid(Array.isArray(data) && (data.length===7||data.length===8))
+    const [pos,slot,progress,quiz,values,prompts,light,extra=[0,0,false]]=data
+    requireValid(Array.isArray(extra)&&extra.length===3&&int(extra[0],1023)&&int(extra[1],1048575)&&typeof extra[2]==='boolean')
+    const games={won:extra[0],seen:extra[1],quiet:extra[2]}
     requireValid(panel(pos,slot) && typeof prompts==='boolean' && typeof light==='boolean')
     requireValid(typeof progress==='string' && progress.length<=sizes.length)
     const marks=sizes.map((size,i)=>{
@@ -91,7 +93,7 @@ window.createHandoff = function (catalogue) {
       if(v==='-'){requireValid(limits[i]===1);answers[i]=-1}
       else{requireValid(int(+v,limits[i]-1));answers[i]=+v}
     })
-    return {pos,slot,marks,answers,flow:flowOf(values),prompts,light}
+    return {pos,slot,marks,answers,flow:flowOf(values),prompts,light,games}
   }
   function merge(local,incoming) {
     const a=local.flow,b=incoming.flow,count=Math.max(a.count,b.count)
@@ -104,16 +106,17 @@ window.createHandoff = function (catalogue) {
     const flow={...b,count,seen,shown:union(a.shown,b.shown),opened:union(a.opened,b.opened),
       practice:Math.max(a.practice,b.practice)}
     return {...incoming,marks:local.marks.map((m,i)=>m|incoming.marks[i]),
-      answers:{...incoming.answers,...local.answers},flow,light:local.light||incoming.light}
+      answers:{...incoming.answers,...local.answers},flow,light:local.light||incoming.light,
+      games:{won:incoming.games.won|local.games.won,seen:incoming.games.seen|local.games.seen,quiet:incoming.games.quiet}}
   }
   function write(state) {
-    const {pos,slot,marks,answers,flow,prompts,light}=state
+    const {pos,slot,marks,answers,flow,prompts,light,games}=state
     const done=[],partial={}
     marks.forEach((m,i)=>{
       if(m===(1<<sizes[i])-1)done.push(i)
       else if(m)partial[i]=Array.from({length:sizes[i]},(_,k)=>k).filter(k=>m&(1<<k))
     })
-    const values=[{pos,done},{page:pos,slot,partial},answers,flow,prompts,light?1:null]
+    const values=[{pos,done},{page:pos,slot,partial},answers,flow,prompts,light?1:null,games]
     const old=keys.map(k=>localStorage.getItem(k))
     let i=0
     try{

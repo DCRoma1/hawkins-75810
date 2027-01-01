@@ -6,7 +6,7 @@ self.onactivate=e=>e.waitUntil((async()=>{
  if(!await cache.match('index.html'))return
  try{
  // Cache the transfer module before activating the updated installation screen.
- const files=['assets/transfer.js','app.js','cinema.css','assets/stories.js','assets/quiz.js','assets/quiz.css','assets/guide.css','assets/guide.js','assets/steps.js','assets/worlds.css','assets/worlds.js','assets/living.webp','assets/other.webp','assets/poster.css','assets/poster.js','assets/poster-cover.webp','assets/night.png','assets/title.ttf','assets/title-OFL.txt','files.json','index.html']
+ const files=['assets/signal.css','assets/signal.js','assets/quests.css','assets/quests.js','assets/diary.css','assets/diary.js','assets/journey.css','assets/journey.js','assets/transfer.js','app.js','cinema.css','assets/stories.js','assets/quiz.js','assets/quiz.css','assets/guide.css','assets/guide.js','assets/steps.js','assets/worlds.css','assets/worlds.js','assets/living.webp','assets/other.webp','assets/poster.css','assets/poster.js','assets/poster-cover.webp','assets/night.png','assets/title.ttf','assets/title-OFL.txt','files.json','index.html']
  const updates=await Promise.all(files.map(f=>fetch(f,{cache:'reload'})))
  if(updates.every(r=>r.ok&&!r.redirected))for(let i=0;i<files.length;i++)await cache.put(files[i],updates[i])
  }catch{}

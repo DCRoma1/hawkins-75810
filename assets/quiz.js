@@ -66,10 +66,11 @@ function signalLabel(){
   const btn=$('nextSignal')
   if(!btn)return
   // Each of the last six printed pages is a single step.
-  const left=Math.min(pace.wait-pace.steps.length,pages.length-pos)
-  btn.textContent=!automatic?'Включить вопросы':played()===bank.length?'Викторина · 80/80':
+  const game=window.journey?.upcoming(pace.wait-pace.steps.length)
+  const left=game?.left??Math.min(pace.wait-pace.steps.length,pages.length-pos)
+  btn.textContent=!automatic?'Включить вопросы':!game&&played()===bank.length?'Викторина · 80/80':
     pos===pages.length-1&&checked.has(pos)?'Открыть викторину  ›':
-    'Викторина через '+left+' '+(left===1?'шаг':left<5?'шага':'шагов')+'  ›'
+    (game?'Мини-игра через ':'Викторина через ')+left+' '+(left===1?'шаг':left<5?'шага':'шагов')+'  ›'
   btn.title=automatic?'Начать раунд сейчас':'Включить автовопросы'
   btn.setAttribute('aria-label',btn.textContent.replace('  ›','')+(btn.textContent.includes('через')?'. Начать сейчас':''))
 }
@@ -116,28 +117,35 @@ function miniRound(){
 }
 
 function nextRound(c){
-  const p=candidate(c)||pairs.find(p=>p.c!==c&&['early','late'].includes(p.kind)&&pace.opened.includes(p.c)&&
+  const queued=pairs.filter(p=>p.c!==c&&pace.opened.includes(p.c)&&
     !pace.shown.includes(p.key)&&pending(p)&&familiar(p)&&readyFact(p))
+  // A fact from the end of the previous chapter can mature after crossing the boundary.
+  const review=queued.find(p=>p.kind==='early'||p.kind==='late')
+  const p=(pace.wait!==3&&review)||candidate(c)||queued[0]
   if(p)startPair(p)
   else{
     pace.steps=[];pace.wait=6;signalLabel()
     startPair(miniRound(),true)
   }
 }
-function advanceQuiz(i,k){
-  if(played()===bank.length||document.querySelector('dialog[open]'))return
+function advanceQuiz(i,k,built=false){
+  const finish=built&&allDone(pages[i][2])
+  if(document.querySelector('dialog[open]'))return
+  if(played()===bank.length){window.journey?.onStep(i,k,finish);return}
   const key=i+'/'+k
-  if(pace.steps.includes(key)&&i!==pages.length-1)return
+  if(pace.steps.includes(key)&&i!==pages.length-1){if(finish)window.journey?.onStep(i,k,true);return}
   const c=pages[i][2]
   if(!pace.opened.includes(c))pace.opened.push(c)
   const q=atStep(i,k)
   if(q&&pace.seen[q.id]===undefined)pace.seen[q.id]=pace.count
-  if(!automatic){savePace();return}
+  if(!automatic){savePace();if(finish)window.journey?.onStep(i,k,true);return}
   pace.count++
   pace.steps.push(key)
   pace.recent.push([i,k]);pace.recent=pace.recent.slice(-6)
+  if(!finish&&window.journey?.onStep(i,k,false))return
   if(pace.steps.length>=pace.wait||i===pages.length-1)nextRound(c)
   else{savePace();signalLabel()}
+  if(finish)window.journey?.onStep(i,k,true)
 }
 function togglePrompts(value){
   automatic=value
@@ -147,6 +155,8 @@ function togglePrompts(value){
 }
 $('nextSignal').onclick=()=>{
   if(!automatic){togglePrompts(true);return}
+  const game=window.journey?.upcoming(pace.wait-pace.steps.length)
+  if(game){window.journey.immediate(game);return}
   if(played()===bank.length||pos===pages.length-1&&checked.has(pos)){hub();return}
   nextRound(pages[pos][2])
 }
@@ -173,6 +183,7 @@ function el(tag,cls,text){
 }
 function action(text,cls,onClick){
   const b=el('button',cls,text)
+  b.type='button'
   b.onclick=onClick
   return b
 }
@@ -289,7 +300,7 @@ function hub(){
   if(!read.length)archive.append(el('p','','Здесь появятся факты с отмеченных страниц.'))
   scene.append(archive)
   $('qscore').textContent=played()===bank.length?'Все задания пройдены! Верно '+score()+' из '+bank.length:
-    (played()?'Верно '+score()+' из '+played()+'  ·  ':'')+'Первый раунд через 3 шага, дальше каждые 6. Стрелки и свайпы тоже считаются. Только «Готово» отмечает сборку.'
+    (played()?'Верно '+score()+' из '+played()+'  ·  ':'')+'Первый раунд через 3 шага, дальше вопросы чередуются с играми. Стрелки и свайпы тоже считаются. Только «Готово» отмечает сборку.'
 }
 function startPair(pair,sample=false){
   active=pair;trial=sample
@@ -399,10 +410,10 @@ function dialScene(q,selected,submit){
   dial.setAttribute('aria-label','Выбери число')
   const refresh=()=>{
     dial.value=n;output.textContent=q.options[n]
+    Array.from(scale.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)))
     dial.setAttribute('aria-valuetext',q.options[n])
   }
   dial.oninput=()=>{n=+dial.value;refresh()}
-  refresh()
   control.append(output,dial)
   const scale=el('div','dialNums')
   q.options.forEach((s,i)=>{
@@ -410,71 +421,121 @@ function dialScene(q,selected,submit){
     btn.disabled=selected!==undefined
     scale.append(btn)
   })
-  control.append(scale);scene.append(control)
+  refresh();control.append(scale);scene.append(control)
   dial.disabled=selected!==undefined
-  if(selected===undefined)answers.append(action('Ответить','choice confirm',()=>submit(n)))
+  if(selected===undefined)answers.append(action('Ответить','choice confirm',()=>submit(Number(dial.value))))
 }
 function sequenceScene(q,selected,submit){
-  const token=playToken
-  const memory=q.kind==='lights', code=q.kind==='code'
+  const token=playToken, memory=q.kind==='lights', code=q.kind==='code'
   const path=memory||code?[...q.seq]:q.options
-  if(selected!==undefined){
-    scene.append(el('p','solved',path.join('  →  ')))
-    return
-  }
   const options=memory?['1','2','3','4']:code?[...q.keys]:[path[2],path[0],path[1]]
   const row=el('div',memory||code?'lightsRow':'orderRow')
   const text=el('p','help')
   text.setAttribute('role','status')
   const out=el('div','dots')
-  let waiting=memory,entered=[],playing=false
-  const refresh=()=>{
-    out.replaceChildren(...path.map((v,i)=>el('span',i<entered.length?'done':'',entered[i]??'·')))
-    row.querySelectorAll('button').forEach(btn=>btn.disabled=waiting||(!memory&&entered.includes(btn.textContent)))
+  const colors=['#ff8174','#ffe38b','#78edc6','#75bfff','#eaafff']
+  if(selected!==undefined){
+    const solved=el('div','solved')
+    solved.append(el('small','',memory?'Правильный порядок огней':code?'Сообщение':'Правильный порядок'))
+    if(!memory&&!code){
+      const list=el('ol')
+      for(const item of path)list.append(el('li','',item))
+      solved.append(list)
+    }else{
+      path.forEach(v=>{
+        const dot=el('span','done',v)
+        dot.style.setProperty('--lamp',colors[options.indexOf(v)])
+        out.append(dot)
+      })
+      solved.append(out)
+    }
+    scene.append(solved)
+    return
   }
-  const clear=()=>{entered=[];refresh()}
-  const colors=['#ff705f','#ffe38b','#78edc6','#75bfff','#eaafff']
-  options.forEach((key,i)=>{
+  let entered=[],playing=false,attempt=0
+  const current=()=>quiz.open&&token===playToken&&row.isConnected
+  function refresh(){
+    out.replaceChildren(...path.map((_,i)=>{
+      const key=entered[i],index=options.indexOf(key)
+      const dot=el('span',key!==undefined?'done':'',key===undefined?'·':memory||code?key:String(index+1))
+      if(index>=0&&(memory||code))dot.style.setProperty('--lamp',colors[index])
+      return dot
+    }))
+    Array.from(row.children).forEach((btn,i)=>{
+      btn.disabled=playing||(!memory&&entered.includes(options[i])&&entered.length<path.length)
+      if(!memory&&!code)btn.dataset.order=entered.includes(options[i])?String(entered.indexOf(options[i])+1):''
+    })
+  }
+  function idle(){
+    text.textContent=memory?'Посмотри сигнал и повтори его на лампочках.':code?'Нажимай буквы по порядку.':'Расставь действия по порядку.'
+    entered=[];refresh()
+  }
+  function light(b,i){
+    b.classList.add('blink')
+    const n=String(+(b.dataset.flash||0)+1)
+    b.dataset.flash=n
+    setTimeout(()=>{if(b.dataset.flash===n)b.classList.remove('blink')},260)
+    softCue(i)
+  }
+  for(const [i,key] of options.entries()){
     const b=action(key,'',()=>{
-      if(waiting||playing||token!==playToken)return
+      if(playing||!current())return
+      if(entered.length===path.length)entered=[]
       entered.push(key)
-      b.classList.add('blink');setTimeout(()=>b.classList.remove('blink'),260)
-      cue(clickFx);refresh()
-      if(entered.length<path.length)return
-      if(entered.every((v,j)=>v===path[j])){submit(0);return}
-      text.textContent=memory?'Попробуй снова. Можно ещё раз посмотреть сигнал.':'Порядок другой. Попробуй ещё раз.'
-      clear()
+      refresh()
+      if(entered.length===path.length){
+        if(entered.every((v,j)=>v===path[j])){submit(0);return}
+        text.textContent='Порядок не совпал. Начни с нужной кнопки или открой ответ.'
+        text.classList.add('miss')
+      }else{
+        text.classList.remove('miss')
+        text.textContent='Выбрано '+entered.length+' из '+path.length
+      }
+      light(b,i)
     })
     b.style.setProperty('--lamp',colors[i])
     row.append(b)
-  })
+  }
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
-  const replay=action(memory?'Показать сигнал':'Сначала','replay',async()=>{
-    if(playing)return
-    clear()
-    if(!memory)return
-    playing=true;waiting=true;replay.disabled=true;refresh()
-    text.textContent='Запоминай, какие огоньки зажгутся.'
-    await pause(420)
-    for(const digit of path){
-      if(token!==playToken||!quiz.open)return
-      const b=row.children[+digit-1]
-      b.classList.add('blink')
-      text.textContent='Огонёк '+digit
-      cue(clickFx)
-      await pause(660)
-      b.classList.remove('blink')
-      if(token!==playToken||!quiz.open)return
-      text.textContent='·'
-      await pause(240)
-    }
-    if(token!==playToken||!quiz.open)return
-    playing=false;waiting=false;replay.disabled=false;replay.textContent='Ещё раз'
-    text.textContent='Теперь твоя очередь. Нажимай на огни.'
+  function stop(){
+    attempt++
+    playing=false
+    replay.disabled=false
+    replay.textContent=memory?'Ещё раз':'Сначала'
+    for(const b of row.children)b.classList.remove('blink')
     refresh()
+  }
+  const replay=action(memory?'Показать сигнал':'Сначала','replay',async()=>{
+    if(!current())return
+    if(playing){stop();idle();return}
+    text.classList.remove('miss')
+    idle()
+    if(!memory)return
+    const run=++attempt
+    playing=true;replay.textContent='Остановить'
+    primeEffects();refresh()
+    text.textContent='Запоминай порядок огней.'
+    try{
+      await pause(320)
+      for(const digit of path){
+        if(run!==attempt||!current())return
+        const b=row.children[+digit-1]
+        b.classList.add('blink')
+        text.textContent='Огонёк '+digit
+        softCue(+digit-1)
+        await pause(540)
+        if(run!==attempt||!current())return
+        b.classList.remove('blink')
+        await pause(185)
+      }
+    }finally{
+      if(current()&&run===attempt){
+        stop()
+        text.textContent='Твоя очередь. Повтори сигнал.'
+      }
+    }
   })
-  text.textContent=memory?'Посмотри сигнал и нажми на те же огни.':code?'Нажимай на буквы в том порядке, в котором они идут в слове.':'Коснись действий по порядку.'
-  refresh()
+  idle()
   scene.append(row,out,text)
   answers.append(replay,action('Показать ответ','reveal',()=>submit(-1)))
 }
@@ -485,25 +546,50 @@ function ask(){
   const token=playToken
   quiz.dataset.view=q.kind
   let submitted=false
+  const more=step===0&&(trial||!answered(active.ids[1]))
+  function navigation(done){
+    const next=$('qnext')
+    next.hidden=false
+    next.textContent=more?(done?'Второй вопрос':'Пропустить вопрос'):
+      checked.size===pages.length&&$('chapterOffer')?'Открыть финал':'Вернуться к сборке'
+    next.classList.toggle('primary',done)
+    next.onclick=()=>{
+      if(!quiz.open)return
+      if(more){step=1;ask()}
+      else if($('chapterOffer')&&checked.size===pages.length)$('chapterOffer').click()
+      else quiz.close()
+    }
+  }
+  navigation(prev!==undefined)
   const submit=value=>{
     if(submitted||token!==playToken||!quiz.open)return
     submitted=true
-    const before=medals.map(m=>m[1]())
+    // Invalidate any pending animation first. Do not let sound, a stale preview or
+    // an unavailable store prevent showing the solution or moving on.
+    playToken++
+    navigation(true)
+    const correct=value===answerKey(q)
+    const before=trial?[]:medals.map(m=>m[1]())
     if(!trial){
       results[id]=value
       remember('hawkinsQuiz1',results)
-      quizBadge();signalLabel()
     }
-    playToken++
-    const correct=value===answerKey(q)
-    const earned=trial?[]:medals.filter((m,k)=>!before[k]&&m[1]()).map(m=>m[0])
-    if(correct)cue(clickFx)
-    // Keep the divider and its position when giving feedback.
-    if(q.kind!=='split')scene.replaceChildren()
     answers.replaceChildren()
-    render(value,true,earned)
-    if(feedback.getBoundingClientRect().bottom>quiz.getBoundingClientRect().bottom)
-      feedback.scrollIntoView({block:'nearest'})
+    feedback.replaceChildren()
+    if(q.kind!=='split')scene.replaceChildren()
+    try{
+      const earned=trial?[]:medals.filter((m,k)=>!before[k]&&m[1]()).map(m=>m[0])
+      render(value,true,earned)
+    }catch(err){
+      console.error('Question feedback',err)
+      const solution=q.seq||q.options?.[answerKey(q)]||q.why
+      feedback.replaceChildren(el('div','revealText',correct?'Верно!':'Ответ — '+solution))
+    }
+    if(!trial){quizBadge();signalLabel()}
+    quiz.scrollTop=0
+    if(feedback.getBoundingClientRect().bottom>$('qnext').getBoundingClientRect().top)
+      quiz.scrollTop=Math.max(0,feedback.offsetTop-quiz.clientHeight/2)
+    if(correct)softCue(6)
   }
   function render(value,fresh=false,earned=[]){
     const done=value!==undefined
@@ -538,11 +624,6 @@ function ask(){
       recap.append(el('summary','','Вспомнить факт · стр. '+q.page),el('p','',q.fact))
       feedback.append(recap)
     }else if(q.kind==='choice')feedback.append(el('p','help','Выбери один вариант.'))
-    const more=step===0&&(trial||!answered(active.ids[1]))
-    $('qnext').hidden=false
-    $('qnext').textContent=more?(done?'Второй вопрос':'Пропустить вопрос'):'Вернуться к сборке'
-    $('qnext').classList.toggle('primary',done)
-    $('qnext').onclick=()=>{if(more){step=1;ask()}else quiz.close()}
     $('qscore').textContent=trial?(active.extra?'Блиц не влияет на счёт.':'Пробный эфир не влияет на счёт.'):'Верно '+score()+' из '+played()+'  ·  Всего '+bank.length
   }
   render(prev)

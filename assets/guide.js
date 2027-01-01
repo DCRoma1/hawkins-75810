@@ -22,6 +22,7 @@
    Object.assign(results,getStore('hawkinsQuiz1',{}))
    Object.assign(pace,getStore('hawkinsFlow1',{}))
    automatic=getStore('hawkinsPrompts',true)
+   window.journey?.refresh()
    quizBadge()
    clearZoom()
    go(book.pos)
@@ -37,6 +38,7 @@
    visit(i)
    if(i>from&&!reader.open)advanceQuiz(pos,from)
  }
+ window.jumpToPanel=(p,k)=>{go(p);visit(k)}
  window.navigateStep=function(dir){
    if(reader.open){if(pages[pos+dir])go(pos+dir);return}
    if(current()[slot+dir]){choosePanel(slot+dir);return}
@@ -141,16 +143,21 @@
    signalLabel()
    showClue(slot)
    const special=atStep(pos,slot)
+   const note=window.journey?.render(pos,slot)
+   if(note){
+     $('clue').hidden=false
+     $('clue').append(el('small','','Деталь сборки'),el('p','',note))
+   }
    const hint=$('whisper')
    const lines=el('div','copy')
    lines.append(el('span','',tip))
-   if(special)lines.append(el('small','inlineFact',special.fact))
+   if(special||note)lines.append(el('small','inlineFact',special?.fact||note))
    hint.replaceChildren(lines)
-   if(special||!$('note').hidden){
+   if(special||note||!$('note').hidden){
      hint.classList.add('story')
      hint.append(el('b','','✦'))
    }else hint.classList.remove('story')
-   hint.setAttribute('aria-label',tip+(special?' '+special.fact:'')+' · Подсказки и факты')
+   hint.setAttribute('aria-label',tip+(special||note?' '+(special?.fact||note):'')+' · Подсказки и факты')
    hint.title='Подсказки и факты'
    $('fullTip').textContent=tip
    document.querySelector('#fieldNotes .hint').hidden=tip===$('tip').textContent

@@ -1,0 +1,484 @@
+(() => {
+  'use strict'
+  const sessions = new WeakMap()
+  const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n))
+  const size = 820
+  const MHz = n => (n / 10).toFixed(1).replace('.', ',')
+  const guides = {
+    portal: ['Найди три цифры', 'Води порталом по комнате. Проверь лампу, гирлянду и стол.', 'Частота найдена', 'Три цифры сложились в частоту рации. Запомни 98,3 МГц.'],
+    radio: ['Поймай частоту', 'Настрой рацию на 98,3 МГц. Чем ближе сигнал, тем яснее комната.', 'Есть контакт!', 'Помехи исчезли. Сквозь шум проступила гостиная Джойс.'],
+    frost: ['Верни свет', 'Протри стекло пальцем. Под инеем спрятано послание.', 'Свет вернулся', 'На стекле проступило послание «Я ДОМА».'],
+    flashlight: ['Найди три улики', 'Води лучом по комнате. Задержи его там, где появится золотое кольцо.', 'Все улики найдены', 'Картина, синяя лампочка и газета снова видны в свете фонаря.'],
+    differences: ['Найди 5 отличий', 'Двигай границу и касайся предметов, которые изменились в Изнанке.', 'Все пять отличий найдены', 'Лампа и гирлянда погасли. Лианы добрались до стены, дивана и пола.']
+  }
+  // The room is a centered square cut from the two matching 9:10 photos.
+  // First point is the hint location. Other points accept taps along long objects.
+  const targets = {
+    portal: [
+      ['9', 'Наведи портал на лампу слева.', [.132,.557,.15]],
+      ['8', 'Проверь правый край верхней гирлянды.', [.735,.236,.15]],
+      ['3', 'Загляни на стол справа от газеты.', [.645,.779,.15]]
+    ],
+    flashlight: [
+      ['Картина', 'Посвети на картину над лампой.', [.068,.410,.074,.108]],
+      ['Синяя лампочка', 'Посвети над буквой H в верхнем ряду.', [.750,.231,.075]],
+      ['Газета', 'Посвети на газету слева на столе.', [.428,.767,.107,.066]]
+    ],
+    differences: [
+      ['Гирлянда погасла.', 'Сравни огоньки гирлянды над буквами.', [.485,.26,.085], [.225,.26,.095], [.35,.236,.09], [.617,.226,.09], [.754,.229,.077], [.292,.502,.082], [.411,.51,.082], [.51,.497,.076], [.61,.51,.08], [.743,.505,.08]],
+      ['В лампе больше нет света.', 'Проверь абажур лампы слева.', [.136,.554,.093,.087]],
+      ['По правой стене вьются лианы.', 'Посмотри на стену справа от алфавита.', [.882,.402,.098,.17], [.846,.244,.072], [.954,.479,.06,.157]],
+      ['Лоза переползла через диван.', 'Сравни обивку дивана под гирляндой.', [.425,.628,.115,.087], [.56,.679,.107,.074], [.721,.633,.114,.082]],
+      ['У края ковра появился корень.', 'Загляни на пол в правом нижнем углу.', [.925,.927,.073,.089], [.798,.975,.109,.04], [.952,.842,.046,.075]]
+    ]
+  }
+  function surface(n) {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = n
+    return canvas
+  }
+  async function photo(name) {
+    const img = new Image()
+    img.src = 'assets/' + name + '.webp'
+    await img.decode()
+    const image = surface(size)
+    const side = Math.min(img.naturalWidth, img.naturalHeight)
+    image.getContext('2d').drawImage(img, (img.naturalWidth-side)/2, (img.naturalHeight-side)/2, side, side, 0, 0, size, size)
+    return image
+  }
+  function grain() {
+    const sheet = surface(240), brush = sheet.getContext('2d')
+    const dots = brush.createImageData(240,240)
+    for (let i=0; i<dots.data.length; i+=4) {
+      dots.data[i] = dots.data[i+1] = dots.data[i+2] = Math.random()*255
+      dots.data[i+3] = 225
+    }
+    brush.putImageData(dots,0,0)
+    return sheet
+  }
+
+  window.renderSignal = function renderSignal(host, id, win) {
+    if (!Object.hasOwn(guides,id)) throw new RangeError('Unknown signal game')
+    sessions.get(host)?.()
+    const portal = id === 'portal', radio = id === 'radio', frost = id === 'frost'
+    const flash = id === 'flashlight', diff = id === 'differences'
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const root = document.createElement('div')
+    root.className = 'sg-play'
+    root.dataset.game = id
+    root.dataset.state = 'loading'
+    root.innerHTML = `
+      <div class="sg-frame">
+        <button type="button" class="sg-field" disabled>
+          <canvas aria-hidden="true" width="820" height="820"></canvas>
+        </button>
+        <div class="sg-edge" hidden aria-hidden="true">
+          <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg></span>
+        </div>
+        <div class="sg-display"></div>
+      </div>
+      <div class="sg-lower">
+        <div class="sg-track" hidden><input type="range" disabled></div>
+        <div class="sg-copy" aria-live="polite" aria-atomic="true"><h2></h2><p></p></div>
+        <button type="button" class="sg-help" disabled></button>
+      </div>`
+    host.replaceChildren(root)
+    const get = s => root.querySelector(s)
+    const field = get('.sg-field'), slider = get('input'), help = get('.sg-help')
+    const head = get('h2'), text = get('p'), readout = get('.sg-display')
+    const canvas = get('canvas'), c = canvas.getContext('2d')
+    const [intro, prompt, victory, message] = guides[id]
+    const spots = targets[id] || []
+    const found = new Map()
+    const events = new AbortController()
+    const listen = (node, name, fn) => node.addEventListener(name,fn,{signal:events.signal})
+    const ice = frost ? surface(size) : null, glass = ice?.getContext('2d')
+    const noise = frost || radio ? grain() : null
+    const grid = 40, cells = new Uint8Array(grid * grid)
+    let alive=true, won=false, ready=false, frame=0, fadeStart=0
+    let warm, cold, drag=null, tuning=null, tip=-1, near=-1, holdStart=0, cursor=false
+    let x=.47, y=.46, split=.5, frequency=957, progress=0, wiped=0
+    let last='', missed=false
+
+    function cleanup() {
+      if (!alive) return
+      alive=false
+      events.abort()
+      if (frame) cancelAnimationFrame(frame)
+      if (drag && field.hasPointerCapture(drag.id)) field.releasePointerCapture(drag.id)
+      if (tuning!==null && slider.hasPointerCapture(tuning)) slider.releasePointerCapture(tuning)
+      root.remove()
+      canvas.width=0
+      for (const sheet of [warm,cold,noise,ice]) if (sheet) sheet.width=0
+      sessions.delete(host)
+    }
+    sessions.set(host,cleanup)
+
+    if (diff || radio) {
+      get('.sg-track').hidden=false
+      slider.min = radio ? 943 : 0
+      slider.max = radio ? 1023 : 100
+      slider.value = radio ? frequency : 50
+      slider.setAttribute('aria-label',radio ? 'Частота рации' : 'Граница двух миров')
+      get('.sg-edge').hidden=!diff
+    }
+    field.setAttribute('aria-label', {
+      portal:'Води порталом по комнате или перемещай его стрелками. Enter для подсказки.',
+      radio:'Настрой рацию движением по комнате или стрелками.',
+      frost:'Сотри иней пальцем или стрелками. Enter протирает полосу.',
+      flashlight:'Двигай фонарик пальцем или стрелками. Задержись на улике.',
+      differences:'Двигай границу и касайся отличий. Стрелками наведи метку и нажми Enter.'
+    }[id])
+
+    function schedule() {
+      if (alive && ready && !frame) frame=requestAnimationFrame(draw)
+    }
+    function status() {
+      const digits=spots.map(([n],i)=>found.has(i)?n:'–')
+      readout.textContent = portal ? digits[0]+digits[1]+','+digits[2]+' МГц'
+        : radio ? MHz(frequency)+' МГц'
+        : frost ? won?'Я ДОМА':progress+' %'
+        : found.size+' / '+spots.length
+      const tone = portal ? 1-clamp((x-.47)/.28) : radio ? 1-clamp(Math.abs(frequency-983)/26)
+        : frost ? progress/100 : diff ? split : found.size/3
+      root.style.setProperty('--sg-tone','rgb('+[Math.round(87+168*tone),Math.round(195-103*tone),Math.round(255-182*tone)].join(',')+')')
+      root.closest('#journey')?.style.setProperty('--signal',root.style.getPropertyValue('--sg-tone'))
+      if (diff) {
+        root.style.setProperty('--sg-cut',100*split+'%')
+        slider.setAttribute('aria-valuetext','Хоукинс '+Math.round(split*100)+' %, Изнанка '+Math.round(100-split*100)+' %')
+      } else if (radio) slider.setAttribute('aria-valuetext',readout.textContent)
+      schedule()
+    }
+    function caption() {
+      head.textContent=won ? victory : intro
+      text.textContent=won ? message : tip>=0 ? spots[tip][1] : last || prompt
+      help.hidden=won
+      help.textContent=radio ? 'Настроить точно' : frost ? 'Протереть полосу'
+        : tip<0 ? 'Подсказка' : portal ? 'Навести портал' : flash ? 'Направить луч' : 'Отметить отличие'
+      status()
+    }
+    function complete() {
+      if (won || !alive) return
+      won=true
+      root.dataset.state='won'
+      cursor=false
+      tip=near=-1
+      if (frost && !reduced) fadeStart=performance.now()
+      field.setAttribute('aria-disabled','true')
+      slider.disabled=true
+      get('.sg-track').hidden=true
+      get('.sg-edge').hidden=true
+      caption()
+      win()
+    }
+    function hit(a,b) {
+      return spots.findIndex(([, , ...zones])=>zones.some(([u,v,r,h=r])=>Math.hypot((a-u)/r,(b-v)/h)<=1))
+    }
+    function collect(index,a,b) {
+      if (index<0 || found.has(index) || won) return
+      found.set(index,[a,b])
+      near=tip=-1
+      missed=false
+      if (diff) last=spots[index][0]+' Ещё '+(spots.length-found.size)+'.'
+      if (flash) last=spots[index][0]+'! Продолжай искать золотое кольцо.'
+      if (portal) last='Есть цифра '+spots[index][0]+'! Проверь остальные огоньки.'
+      if (found.size===spots.length) return complete()
+      window.softCue?.(0)
+      caption()
+    }
+    function mark(a,b) {
+      const i=hit(a,b)
+      if (i>=0 && !found.has(i)) return collect(i,a,b)
+      last=i<0?'Здесь нет метки. Сравни источники света и ветви.':'Это отличие уже отмечено. Поищи другое.'
+      missed=i<0
+      caption()
+    }
+
+    function circle(u,v,r,color,width=2,fill='',fraction=1) {
+      c.beginPath()
+      c.arc(u,v,r,-Math.PI/2,-Math.PI/2+Math.PI*2*fraction)
+      if (fill) {c.fillStyle=fill;c.fill()}
+      c.lineWidth=width;c.strokeStyle=color;c.stroke()
+    }
+    function glow(u,v,r,color) {
+      const g=c.createRadialGradient(u,v,0,u,v,r)
+      g.addColorStop(0,color);g.addColorStop(1,'transparent')
+      c.fillStyle=g;c.fillRect(u-r,v-r,2*r,2*r)
+    }
+    function photoLayer(img) { c.drawImage(img,0,0,size,size) }
+    function drawPortal() {
+      const u=x*size,v=y*size,r=size*.21
+      c.save()
+      c.beginPath();c.arc(u,v,r,0,Math.PI*2);c.clip()
+      photoLayer(cold)
+      c.restore()
+      c.save()
+      c.shadowBlur=24;c.shadowColor='#45cbff'
+      circle(u,v,r,'#99e2ff',3)
+      c.restore()
+      circle(u,v,r-8,'#ccf4ff70')
+      c.save();c.translate(u,v);c.fillStyle='#d9f7ff'
+      for(let i=0;i<4;i++){c.fillRect(-2,r-16,4,25);c.rotate(Math.PI/2)}
+      c.restore()
+      circle(u,v,6,'#e0faffba')
+    }
+    function drawRadio() {
+      if(won)return
+      const amount=clamp(Math.abs(frequency-983)/28)
+      c.save()
+      c.globalAlpha=amount;photoLayer(cold)
+      c.globalAlpha=amount*.54
+      c.drawImage(noise,frequency%47,frequency%53,186,186,0,0,size,size)
+      c.globalAlpha=amount*.24;c.fillStyle='#061824'
+      for(let i=0;i<size;i+=7)c.fillRect(0,i,size,3)
+      c.globalAlpha=1;c.beginPath()
+      for(let i=0;i<size;i+=2){
+        const v=size*.70+Math.sin(i/17+frequency*.2)*17+(Math.random()-.5)*120*amount
+        if(i===0)c.moveTo(i,v);else c.lineTo(i,v)
+      }
+      c.lineWidth=3;c.strokeStyle='#b9f3ff';c.shadowColor='#2792ff';c.shadowBlur=14;c.stroke()
+      c.restore()
+    }
+    function drawBeam(now) {
+      if(won)return
+      const u=x*size,v=y*size,r=size*.215
+      const beam=c.createRadialGradient(u,v,r*.42,u,v,r*1.12)
+      beam.addColorStop(0,'#05060900');beam.addColorStop(.36,'#03071122')
+      beam.addColorStop(.77,'#020714c9');beam.addColorStop(1,'#030610ed')
+      c.fillStyle=beam;c.fillRect(0,0,size,size)
+      glow(u,v,r,'#ffebaf38')
+      circle(u,v,5,'#fff3c5ab')
+      if(near>=0){
+        const i=near,[a,b]=spots[i][2]
+        const phase=clamp((now-holdStart)/380)
+        circle(a*size,b*size,39,'#ffedb288',3)
+        circle(a*size,b*size,39,'#ffed9b',6,'',phase)
+        if(phase>=1)collect(i,a,b)
+        else schedule()
+      }
+    }
+    function marks() {
+      spots.forEach(([symbol,,[a,b]],i)=>{
+        if(found.has(i)){
+          const [u,v]=found.get(i)
+          const X=clamp(u,.05,.95)*size,Y=clamp(v,.05,.95)*size
+          const tone=flash?'#ffdc89':portal?'#a6edff':'#a6ffe0'
+          glow(X,Y,67,tone+'80')
+          circle(X,Y,32,tone,3,'#031522e8')
+          c.fillStyle='#f4fcff';c.font='bold 41px system-ui';c.textAlign='center';c.textBaseline='middle'
+          c.fillText(portal?symbol:'✓',X,Y)
+        }else if(i===tip){
+          glow(a*size,b*size,87,'#fff2a2cb')
+          circle(a*size,b*size,46,'#fff9cd',4);circle(a*size,b*size,57,'#fff9cd99')
+        }else if(portal){
+          glow(a*size,b*size,32,'#aaf9ffbb');circle(a*size,b*size,8,'#edfeff',3)
+        }
+      })
+    }
+    function draw(now) {
+      frame=0
+      if(!alive)return
+      photoLayer(warm)
+      if(portal)drawPortal()
+      if(radio)drawRadio()
+      if(frost){
+        const opacity=won?fadeStart?clamp(1-(now-fadeStart)/500):0:1
+        if(opacity>0){c.globalAlpha=opacity;photoLayer(ice);c.globalAlpha=1}
+        if(won && opacity>0)schedule()
+        if(won)for(const [a,b] of [[.22,.26],[.35,.235],[.488,.258],[.75,.24],[.13,.555]]) glow(size*a,size*b,85,'#ffbf5194')
+        if(cursor)circle(x*size,y*size,60,'#fff9')
+      }
+      if(flash)drawBeam(now)
+      if(!alive)return
+      if(diff){
+        const offset=Math.round(split*size)
+        if(offset<size)c.drawImage(cold,offset,0,size-offset,size,offset,0,size-offset,size)
+        if(cursor||missed)circle(x*size,y*size,20,missed?'#ffa58a':'white',4,'#111a')
+      }
+      marks()
+    }
+
+    // Measure the same trail on a small grid. No GPU-to-CPU canvas readback on touch.
+    function wipe(u,v,a,b) {
+      const pieces=Math.max(1,Math.ceil(Math.hypot(a-u,b-v)/.05))
+      const r=size*.154
+      for(let k=1;k<=pieces;k++){
+        const px=u+(a-u)*k/pieces,py=v+(b-v)*k/pieces
+        const X=px*size,Y=py*size
+        const brush=glass.createRadialGradient(X,Y,r*.62,X,Y,r)
+        brush.addColorStop(0,'#000');brush.addColorStop(1,'#0000')
+        glass.fillStyle=brush;glass.fillRect(X-r,Y-r,r*2,r*2)
+        for(let j=0;j<cells.length;j++){
+          if(cells[j])continue
+          const dx=(j%grid+.5)/grid-px,dy=(Math.floor(j/grid)+.5)/grid-py
+          if(dx*dx+dy*dy<.124**2){cells[j]=1;wiped++}
+        }
+      }
+      progress=Math.min(100,Math.floor(wiped/(cells.length*.64)*100))
+      if(progress===100)complete();else status()
+    }
+    function wipeStrip() {
+      let row=0,best=-1
+      for(let i=0;i<5;i++){
+        const left=cells.length*i/5,right=cells.length*(i+1)/5
+        let count=0
+        for(let j=left;j<right;j++)count+=1-cells[j]
+        if(count>best){best=count;row=i}
+      }
+      y=.1+.2*row
+      wipe(0,y,1,y)
+    }
+    function tune(n,release=false) {
+      if(won)return
+      frequency=clamp(Math.round(n),943,1023)
+      if(release&&Math.abs(frequency-983)<=2)frequency=983
+      slider.value=frequency
+      if(release&&frequency===983)complete();else status()
+    }
+    function divide(a) {
+      split=clamp(a)
+      slider.value=Math.round(split*100)
+      missed=false
+      status()
+    }
+    function move(a,b,start=false) {
+      if(!ready||won)return
+      const u=x,v=y
+      x=clamp(a);y=clamp(b)
+      if(radio)return tune(943+x*80)
+      if(frost)return wipe(start?x:u,start?y:v,x,y)
+      if(portal){
+        // A quick swipe can cross a digit between two pointer events.
+        const parts=start?1:Math.max(1,Math.ceil(Math.hypot(x-u,y-v)/.055))
+        for(let j=1;j<=parts;j++){
+          const i=hit(u+(x-u)*j/parts,v+(y-v)*j/parts)
+          if(i>=0 && !found.has(i))collect(i,spots[i][2][0],spots[i][2][1])
+          if(won||!alive)return
+        }
+      }
+      if(flash){
+        const i=hit(x,y)
+        const target=found.has(i)?-1:i
+        if(target!==near){near=target;holdStart=performance.now()}
+      }
+      status()
+    }
+    function pointer(e) {
+      const r=field.getBoundingClientRect()
+      return [clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height)]
+    }
+    listen(field,'pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0||drag||!ready||won)return
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
+      cursor=missed=false
+      field.setPointerCapture(e.pointerId)
+      if(!diff)move(...pointer(e),true)
+    })
+    listen(field,'pointermove',e=>{
+      if(!drag||e.pointerId!==drag.id||won)return
+      if(diff){
+        if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true
+        if(drag.moved)divide(pointer(e)[0])
+      }else move(...pointer(e))
+    })
+    function release(e) {
+      if(!drag||e.pointerId!==drag.id)return
+      const {moved}=drag
+      drag=null
+      if(won||e.type!=='pointerup')return
+      if(diff){
+        const [a,b]=pointer(e)
+        if(moved)divide(a)
+        else{x=a;y=b;mark(a,b)}
+      }else if(radio)tune(frequency,true)
+    }
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])listen(field,event,release)
+    listen(field,'keydown',e=>{
+      if(!ready||won)return
+      const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+      if(!d)return
+      e.preventDefault();e.stopPropagation()
+      cursor=true;missed=false
+      if(radio)tune(frequency+d[0]-d[1],true)
+      else move(x+d[0]*.05,y+d[1]*.05)
+    })
+    listen(field,'click',e=>{
+      if(e.detail||!ready||won)return
+      if(diff)mark(x,y)
+      else help.click()
+    })
+    listen(slider,'input',()=>{
+      if(!won)radio?tune(+slider.value):divide(+slider.value/100)
+    })
+    listen(slider,'change',()=>{if(radio)tune(+slider.value,true)})
+    // iOS may only focus a range when the first tap lands away from its thumb.
+    if(radio){
+      const here=e=>{
+        const r=slider.getBoundingClientRect()
+        return 943+80*clamp((e.clientX-r.left-4)/(r.width-8))
+      }
+      listen(slider,'pointerdown',e=>{
+        if(!e.isPrimary||e.button!==0||won)return
+        e.preventDefault()
+        tuning=e.pointerId
+        slider.setPointerCapture(tuning)
+        if(e.pointerType==='mouse')slider.focus({preventScroll:true})
+        tune(here(e))
+      })
+      listen(slider,'pointermove',e=>{
+        if(e.pointerId===tuning)tune(here(e))
+      })
+      listen(slider,'pointerup',e=>{
+        if(e.pointerId!==tuning)return
+        tuning=null
+        tune(here(e),true)
+      })
+      listen(slider,'lostpointercapture',()=>{tuning=null})
+    }
+    listen(help,'click',()=>{
+      if(!alive||won)return
+      if(!ready)return load()
+      cursor=missed=false
+      if(radio)return tune(983,true)
+      if(frost)return wipeStrip()
+      if(tip===-1){
+        tip=spots.findIndex((_,i)=>!found.has(i))
+        if(diff)divide(spots[tip][2][0]>.45 ? .26 : .74)
+        caption()
+      }else{
+        const [a,b]=spots[tip][2]
+        if(diff)mark(a,b);else move(a,b)
+      }
+    })
+    async function load() {
+      field.disabled=help.disabled=true
+      root.dataset.state='loading'
+      caption()
+      try {
+        const photos=await Promise.all([photo('living'),flash?null:photo('other')])
+        warm=photos[0];cold=photos[1]
+      } catch {
+        if(!alive)return
+        root.dataset.state='error'
+        head.textContent='Комната не загрузилась'
+        text.textContent='Проверь подключение или загрузку схем для офлайна.'
+        help.textContent='Повторить'
+        help.disabled=false
+        return
+      }
+      if(!alive)return
+      if(frost){
+        glass.drawImage(cold,0,0)
+        glass.fillStyle='#bedffe55';glass.fillRect(0,0,size,size)
+        glass.globalAlpha=.17;glass.drawImage(noise,0,0,size,size);glass.globalAlpha=1
+        glass.globalCompositeOperation='destination-out'
+      }
+      ready=true
+      field.disabled=slider.disabled=help.disabled=false
+      root.dataset.state='ready'
+      draw(performance.now())
+    }
+    load()
+    return cleanup
+  }
+})()

@@ -1,0 +1,231 @@
+/* The dialog owns the navigation bar and the final action. */
+.sg-play {
+  --sg-tone:#ff6756;
+  --sg-room:calc(100dvh - 282px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  width:min(100%,480px);
+  margin:auto;
+  padding:0;
+  color:#fbfbfc;
+  font:500 16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+.sg-play[data-game="radio"] { --sg-room:calc(100dvh - 326px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) }
+.sg-play * { box-sizing:border-box }
+.sg-play [hidden] { display:none!important }
+.sg-play .sg-frame {
+  isolation:isolate;
+  position:relative;
+  overflow:hidden;
+  width:100%;
+  width:min(100%,max(210px,var(--sg-room)));
+  aspect-ratio:1;
+  margin:0 auto;
+  border-radius:19px;
+  background:linear-gradient(123deg,#492618,#0f1722 64%,#1c3851);
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+.sg-play .sg-frame::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(#02070f40,transparent 16%,transparent 81%,#03071175);
+  box-shadow:inset 0 0 0 1px #ffffff15;
+  border-radius:inherit;
+  pointer-events:none;
+}
+.sg-play .sg-frame button.sg-field, .sg-play .sg-frame canvas {
+  display:block;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  min-height:0;
+  min-width:0;
+  padding:0;
+  margin:0;
+  background:none;
+  border:0;
+  border-radius:inherit;
+  touch-action:none;
+  -webkit-appearance:none;
+  appearance:none;
+  cursor:crosshair;
+  transform:none;
+  transition:none;
+  opacity:1;
+}
+.sg-play .sg-frame canvas { pointer-events:none }
+.sg-play[data-game="radio"] .sg-frame button { cursor:ew-resize }
+.sg-play[data-state="won"] .sg-frame button { cursor:default;touch-action:pan-y }
+.sg-play .sg-frame:has(button:focus-visible), .sg-play[data-game="differences"]:has(input:focus-visible) .sg-frame {
+  outline:2px solid #abe1ff;outline-offset:2px
+}
+.sg-play .sg-field:focus-visible { outline-offset:-4px }
+.sg-play .sg-display {
+  position:absolute;
+  bottom:clamp(9px,1.5dvh,15px);
+  left:50%;
+  transform:translateX(-50%);
+  z-index:2;
+  padding:7px 15px;
+  border-radius:40px;
+  color:#f3f7ff;
+  border:1px solid #ffffff42;
+  background:#070b12ce;
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+  font-size:clamp(15px,4.2vw,18px);
+  font-variant-numeric:tabular-nums;
+  font-weight:615;
+  line-height:1.12;
+  letter-spacing:.045em;
+  white-space:nowrap;
+  pointer-events:none;
+}
+.sg-play[data-state="error"] .sg-display,.sg-play[data-state="error"] .sg-track { display:none }
+.sg-play[data-state="error"] .sg-frame::after {
+  content:"!";
+  display:grid;
+  place-items:center;
+  color:#c7d8ea;
+  font-size:48px;
+}
+.sg-play[data-state="won"] .sg-display {
+  background:#071615dc;
+  border-color:#8ef9d8a6;
+  color:#ccfff1;
+}
+.sg-play .sg-edge {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+}
+.sg-play .sg-edge::before {
+  position:absolute;
+  content:"";
+  top:0;bottom:0;
+  left:clamp(0px,calc(var(--sg-cut) - 1px),calc(100% - 2px));
+  width:2px;
+  background:white;
+  box-shadow:0 0 4px #0006;
+}
+.sg-play .sg-edge span {
+  position:absolute;
+  left:clamp(20px,var(--sg-cut),calc(100% - 20px));
+  top:50%;
+  transform:translate(-50%,-50%);
+  display:grid;
+  place-items:center;
+  width:35px;height:35px;
+  border-radius:50%;
+  color:#414248;
+  background:#fff;
+  box-shadow:0 3px 14px #0006;
+}
+.sg-play .sg-lower { min-width:0 }
+.sg-play .sg-track {
+  position:relative;
+  height:54px;
+  margin:0 6px;
+  display:flex;
+  align-items:center;
+}
+.sg-play .sg-track::before {
+  position:absolute;
+  left:4px;right:4px;
+  content:"";
+  height:20px;
+  background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 12.5%) center/100% 100% no-repeat,
+    repeating-linear-gradient(90deg,#a7aeba 0 1px,transparent 1px 2.5%) center/100% 45% no-repeat;
+  border-right:1px solid white;
+}
+.sg-play .sg-track input {
+  width:100%;
+  height:48px;
+  position:relative;
+  margin:0;
+  padding:0;
+  border:none;
+  background:transparent;
+  cursor:ew-resize;
+  -webkit-appearance:none;
+  appearance:none;
+  touch-action:none;
+}
+.sg-play .sg-track input::-webkit-slider-thumb {
+  -webkit-appearance:none;
+  background:var(--sg-tone);
+  box-shadow:0 0 13px var(--sg-tone);
+  height:34px;width:8px;border-radius:8px;
+}
+.sg-play .sg-track input::-moz-range-thumb {
+  background:var(--sg-tone);
+  box-shadow:0 0 13px var(--sg-tone);
+  height:34px;width:8px;border:none;border-radius:8px;
+}
+.sg-play[data-game="differences"] .sg-track {
+  position:absolute;
+  overflow:hidden;
+  width:1px;
+  height:1px;
+  clip-path:inset(50%);
+  pointer-events:none;
+}
+.sg-play .sg-copy { padding:clamp(13px,2dvh,22px) 4px 16px }
+.sg-play[data-game="radio"][data-state="ready"] .sg-copy { padding-top:0 }
+.sg-play .sg-copy h2 {
+  margin:0 0 6px;
+  color:#f8f8fb;
+  text-align:left;
+  font:inherit;
+  font-size:clamp(22px,5.9vw,28px);
+  font-weight:710;
+  line-height:1.15;
+  letter-spacing:-.033em;
+}
+.sg-play .sg-copy p {
+  margin:0;
+  color:#cacbd4;
+  text-align:left;
+  font:inherit;
+  font-size:clamp(15px,4vw,17px);
+  line-height:1.39;
+  letter-spacing:-.012em;
+}
+.sg-play .sg-lower button.sg-help {
+  display:block;
+  width:100%;
+  margin:0;
+  min-height:48px;
+  padding:9px 10px;
+  border-radius:32px;
+  border:none;
+  background:#202329;
+  color:#fafafa;
+  font:inherit;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.sg-play .sg-help:active { filter:brightness(1.25) }
+.sg-play .sg-help:focus-visible { outline:2px solid #a3dbff;outline-offset:-3px }
+@media (hover:hover) {
+  .sg-play .sg-lower button.sg-help:hover { background:#30333c }
+}
+@media (max-height:670px) {
+  .sg-play .sg-copy { padding:11px 2px 12px }
+  .sg-play .sg-copy h2 { font-size:21px }
+  .sg-play .sg-copy p { font-size:14px }
+  .sg-play .sg-track { height:47px }
+  .sg-play .sg-lower button.sg-help { min-height:44px;font-size:15px }
+}
+@media (orientation:landscape) and (max-height:490px) and (min-width:530px) {
+  .sg-play { display:grid; grid-template-columns:1.05fr 1fr; align-items:center; gap:16px }
+  .sg-play .sg-frame { width:min(100%,max(146px,100dvh - 168px)) }
+  .sg-play .sg-copy { padding:4px 0 10px }
+  .sg-play .sg-copy h2 { font-size:19px }
+}

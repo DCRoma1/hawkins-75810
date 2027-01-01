@@ -97,3 +97,31 @@
 }
 @media(max-height:540px) and (orientation:landscape){#clue{order:2}}
 @media(prefers-reduced-motion:reduce){#quiz .spark{animation:none}}
+
+/* Keep one exit visible, including during playback and on short screens. */
+#quiz[open]{animation:none;overscroll-behavior:contain;scroll-padding:62px 0 70px}
+#quiz #qhud{padding:10px 0;position:sticky;top:0;z-index:5}
+#quiz #qclose{min-height:44px;padding-inline:14px}
+#quiz #qnext{position:sticky;z-index:4;bottom:-1px;width:100%;min-height:48px;background:#23252d;box-shadow:0 12px 0 10px #121318,0 -6px 16px #121318aa}
+#quiz #qnext.primary{background:#fcfbfa}
+#quiz #qscore{position:relative;z-index:4;pointer-events:none}
+#quiz #answers .reveal{min-height:46px}
+#quiz .lightsRow{padding:30px 5px 24px;background:linear-gradient(160deg,#0b101b,#161c28);margin:18px 0 4px;border:1px solid #ffffff12;overflow:hidden}
+#quiz .lightsRow button{height:54px;width:clamp(43px,12vw,53px);box-shadow:inset 0 -8px 15px #03071155,inset 0 8px 20px color-mix(in srgb,var(--lamp) 22%,transparent);border:1px solid color-mix(in srgb,var(--lamp) 66%,transparent);font-size:20px;transition:background-color .14s,box-shadow .15s,color .12s}
+#quiz .lightsRow button:before{background:linear-gradient(90deg,#4c515f,#9197a5,#3c404b)}
+#quiz .lightsRow button:after{height:20px;top:-31px}
+#quiz .lightsRow button.blink{color:#080f13;background:var(--lamp);box-shadow:0 0 27px var(--lamp),inset 0 0 12px #fff8}
+#quiz .dots{gap:10px;min-height:37px}
+#quiz .dots span{min-width:32px;display:grid;place-content:center;color:#bbbcc7;border-radius:13px;font-size:17px}
+#quiz .dots .done{background:var(--lamp,#94eed5);color:#091323;font-weight:650}
+#quiz .orderRow button{text-align:left;line-height:1.34;font-size:15px;padding:10px 14px;min-height:48px}
+#quiz .orderRow [data-order]:not([data-order=""]){opacity:.96;background:#19332e;border-color:#498879}
+#quiz .orderRow [data-order]:not([data-order=""]):before{content:attr(data-order) ' · ';color:#96f1d5}
+#quiz .solved{padding:15px;background:#080b1299;border-radius:18px;text-align:center}
+#quiz .solved ol{text-align:left;padding-left:21px;margin-bottom:0;color:#edf2fa}
+#quiz .solved small{color:#f0f0f5;font-family:inherit;letter-spacing:0}
+#quiz .help.miss{color:#ffc699}
+#quiz .dialNums button[aria-pressed=true]{background:#ffffff1c;color:#b6e0ff}
+#quiz .spark{animation:quiz-in .22s ease-out}
+@keyframes quiz-in{from{opacity:.6}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#quiz *,#quiz .spark{animation:none;transition:none}}

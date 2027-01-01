@@ -45,6 +45,10 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
 </style><link rel="stylesheet" href="cinema.css"><link rel="stylesheet" href="assets/quiz.css">
 <link rel="stylesheet" href="assets/guide.css"><link rel="stylesheet" href="assets/worlds.css"><link rel="stylesheet" href="assets/poster.css">
 
+<link rel="stylesheet" href="assets/signal.css">
+<link rel="stylesheet" href="assets/quests.css">
+<link rel="stylesheet" href="assets/diary.css">
+<link rel="stylesheet" href="assets/journey.css">
 <main id="desk">
 <header><span class="ash" aria-hidden="true" id="stars"></span><div><h1 aria-label="Дом Байерсов"><span>Дом</span><strong>Байерсов</strong></h1></div><button id="more" aria-label="Меню Хоукинса" aria-haspopup="dialog"><svg viewBox="0 0 32 32" fill="currentColor"><circle cx="8" cy="16" r="2"/><circle cx="16" cy="16" r="2"/><circle cx="24" cy="16" r="2"/></svg></button></header>
 <div id="lamps" aria-label="Перейти к этапу"><svg viewBox="0 0 300 17" preserveAspectRatio="none"><path d="M0 1 Q150 31 300 1"/></svg></div>
@@ -64,6 +68,7 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
   <button id="showWorlds">Два мира</button>
   <button id="showPoster">Мой Хоукинс</button>
  </div>
+<div class="jlaunch"><button id="adventures" aria-label="Приключение и мини-игры">Мини-игры</button><button id="photoDiary">Фотодневник</button><button id="lookBack">Перемотка</button></div>
 <div id="chapter"><small id="bag"></small><h2 id="title"></h2></div>
 <div id="navPair"><button id="map">☰ Все этапы</button><button id="challenge">Викторина</button><button id="clips"><i>▶</i><span>Сцены<small>3 отрывка из сериала</small></span></button></div><div id="musicBar"><button id="quick"></button><button id="backSong" aria-label="Предыдущий трек">⏮</button><button id="nextSong" aria-label="Следующий трек">⏭</button><input id="volumeNow" type="range" aria-label="Громкость музыки" min="0" max="100" value="35"><div id="songRow"><button id="myTracks">♫ <b id="trackTitle"></b> ▾</button><a target="_blank" rel="noopener noreferrer" href="https://music.yandex.ru/playlists/ed.9001847a-5a42-a651-a792-ae2f072cfd44" title="Открыть плейлист «Очень странные дела»">Яндекс Музыка ↗</a></div></div><div id="radio"><button id="library">Перевод и настройки звука</button></div><div id="stats"><div class="row spread"><span class="micro" id="count"></span><b id="pct"></b></div><div id="bar"><div id="fill"></div></div></div>
 <div class="row"><button id="offline">На телефон</button><button id="resume">К сборке</button></div><button id="carryOpen" aria-haspopup="dialog">Перенос прогресса <span aria-hidden="true">›</span></button><div id="source"><a href="https://www.lego.com/en-us/service/building-instructions/75810" target="_blank">Схемы © LEGO Group ↗</a><br><a href="https://assets.prod.dbix.i.lego.com/pdf/75810/6284511.pdf#page=2" target="_blank">Книга 1 · предупреждения</a> · <a href="https://assets.prod.dbix.i.lego.com/pdf/75810/6284518.pdf#page=165" target="_blank">Детали</a><p id="status"></p></div>
@@ -88,7 +93,7 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
  <p id="carryStatus" role="status"></p>
 </dialog>
 <dialog id="reader" aria-label="Страница целиком">
- <div class="sheetHead"><b id="readLabel">Вся схема</b><button data-dismiss>К шагу ×</button></div>
+ <div class="sheetHead"><b id="readLabel">Вся схема</b><button id="rewindReader">Перемотка</button><button data-dismiss>К шагу ×</button></div>
  <div class="row spread"><div class="row"><select id="book" aria-label="Книга"><option value="1">Книга 1</option><option value="2">Книга 2</option></select><span class="optional">Стр.</span><input type="number" id="page" inputmode="numeric" min="1" aria-label="Страница"><span id="total"></span></div>
 <div class="row" id="tools"><button id="minus" title="Уменьшить">−</button><button id="scale" title="Вписать в окно">100%</button><button id="plus" title="Увеличить">+</button><button id="focusBtn" title="Скрыть или показать боковую панель">⛶</button></div></div>
  <div id="readerDesk"></div>
@@ -230,7 +235,7 @@ $('clips').onclick=()=>{drawFilms(schedule[pages[pos][2]]);$('archive').showModa
 
 const videoLink=i=>'<a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v='+vids[i][0]+'">▶ '+vids[i][1]+' ↗</a>'
 for(const [id,f] of Object.entries(facts))$('notes').innerHTML+='<article><small>Книга '+id.replace('-',' · стр. ')+'</small><p>'+f+'</p></article>'
-const tune=new Audio('assets/theme.wav'),clickFx=new Audio('assets/click.wav'),endFx=new Audio('assets/radio.wav')
+const tune=new Audio('assets/theme.wav'),clickFx='step',endFx='finished'
 tune.preload='none';tune.loop=true;tune.preservesPitch=false
 let fx=true
 try{const o=JSON.parse(localStorage.getItem('hawkinsAudio'))||{};fx=o.fx??true;$('vol').value=o.vol??35;$('fxvol').value=o.fxvol??55}catch{}
@@ -248,14 +253,44 @@ $('compare').innerHTML=glyph('M4 5h16v14H4zM12 2v20')+'Сравнить'
 $('compare').setAttribute('aria-label','Удерживай для сравнения с предыдущей страницей')
 function mix(){
  tune.volume=$('vol').value/100; $('volumeNow').value=$('vol').value;$('volumeNow').style.setProperty('--amount',$('vol').value+'%')
- clickFx.volume=endFx.volume=$('fxvol').value/100
  $('effects').textContent=fx?'✓ Эффекты включены':'Включить эффекты'
  $('quick').innerHTML=tune.paused?glyph('M6 4l13 8-13 8z',true)+'Музыка':glyph('M6 5h4v14H6zM14 5h4v14h-4z',true)+'Пауза'
  $('quick').classList.toggle('playing',!tune.paused)
  $('play').textContent=tune.paused?'▶ Включить музыку':'Ⅱ Пауза'
  try{localStorage.setItem('hawkinsAudio',JSON.stringify({fx,vol:$('vol').value,fxvol:$('fxvol').value}))}catch{}
 }
-function cue(a){if(fx){a.currentTime=0;a.play().catch(()=>{})}}
+// Tiny, non-musical UI clicks. Audio failure never affects controls or scoring.
+let fxContext
+function primeEffects(){
+ if(!fx)return
+ try{
+   const Engine=window.AudioContext||window.webkitAudioContext
+   if(!Engine)return
+   if(!fxContext||fxContext.state==='closed')fxContext=new Engine()
+   if(fxContext.state==='suspended'||fxContext.state==='interrupted')fxContext.resume()?.catch(()=>{})
+ }catch{}
+}
+function softCue(index=0){
+ if(!fx||!+$('fxvol').value)return
+ try{
+   primeEffects()
+   const ctx=fxContext
+   if(!ctx||ctx.state!=='running')return
+   const tone=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime
+   const hz=[310,375,452,535,600,235,425][index]||350
+   const end=index===5?.085:index===6?.32:.18
+   tone.type='sine'
+   tone.frequency.setValueAtTime(hz,start)
+   tone.frequency.exponentialRampToValueAtTime(hz*(index===5?.68:.963),start+end)
+   gain.gain.setValueAtTime(0,start)
+   gain.gain.linearRampToValueAtTime(.00084*+$('fxvol').value,start+.012)
+   gain.gain.exponentialRampToValueAtTime(.0001,start+end)
+   tone.connect(gain);gain.connect(ctx.destination)
+   tone.onended=()=>{tone.disconnect();gain.disconnect()}
+   tone.start(start);tone.stop(start+end+.01)
+ }catch{}
+}
+function cue(a){softCue(a===endFx?6:5)}
 $('volumeNow').oninput=e=>{$('vol').value=e.target.value;mix()}
 $('vol').oninput=$('fxvol').oninput=mix
 $('effects').onclick=()=>{fx=!fx;mix();cue(clickFx)}
@@ -356,7 +391,7 @@ $('done').onclick=()=>{
  if(checked.size===pages.length)say('Все огни горят! Дом Байерсов собран. Сфотографируй оба мира с одного ракурса.')
  else if(groups[c].ids.every(i=>checked.has(i)))say(label(c)+' ✓ Зажёгся огонёк! Загляни в «Все этапы сборки».')
  else if(finished===pages.length-1)say('Нажми «К сборке», чтобы вернуться к пропущенным страницам.')
- advanceQuiz(finished,oldSlot)
+ advanceQuiz(finished,oldSlot,true)
 }
 document.addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]')||['INPUT','SELECT'].includes(e.target.tagName)||e.altKey||e.ctrlKey)return
@@ -371,7 +406,7 @@ go(pos)
  <h2 id="question" tabindex="-1"></h2>
  <div id="qscene"></div>
  <div id="answers"></div>
- <div id="feedback" role="status"></div>
+ <div id="feedback" role="status" aria-live="polite"></div>
  <button id="qnext" class="primary"></button>
  <div id="qscore"></div>
 </dialog>
@@ -471,4 +506,9 @@ $('musicFiles').onchange=async e=>{
 <button id="light" hidden>Не гасить экран</button></dialog>
 <script src="./app.js"></script>
 <script src="assets/guide.js"></script>
-<script src="assets/worlds.js"></script><script src="assets/poster.js"></script></html>
+<script src="assets/worlds.js"></script><script src="assets/poster.js"></script>
+<script src="assets/signal.js"></script>
+<script src="assets/quests.js"></script>
+<script src="assets/diary.js"></script>
+<script src="assets/journey.js"></script>
+</html>

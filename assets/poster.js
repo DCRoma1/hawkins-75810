@@ -271,8 +271,13 @@
     frame.classList.toggle('mp-custom',photos.length>0)
     redraw()
   }
-  async function readPhoto(selected){
-    const src=URL.createObjectURL(selected)
+  async function readPhoto(selected,dataURI){
+    const src=dataURI||(navigator.onLine?URL.createObjectURL(selected):await new Promise((resolve,reject)=>{
+      const reader=new FileReader()
+      reader.onload=()=>resolve(reader.result)
+      reader.onerror=()=>reject(reader.error)
+      reader.readAsDataURL(selected)
+    }))
     try{
       const im=await loadImage(src)
       const ratio=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight))
@@ -286,7 +291,7 @@
       const d=Math.min(img.width,img.height)
       thumb.getContext('2d').drawImage(img,(img.width-d)/2,(img.height-d)/2,d,d,0,0,96,96)
       return {img,thumb:thumb.toDataURL('image/jpeg',.8),flip:false}
-    }finally{URL.revokeObjectURL(src)}
+    }finally{if(src.startsWith('blob:'))URL.revokeObjectURL(src)}
   }
   function pick(index){
     uploadIndex=index;picker.value='';picker.multiple=index===null
@@ -454,6 +459,14 @@
   share.onclick=()=>send(true)
   save.onclick=()=>send(apple)
 
+  window.posterHasPhoto=()=>photos.length>0
+  window.openPosterFromDiary=async (file,dataURI)=>{
+    const photo=await readPhoto(file,dataURI)
+    photos.splice(0).forEach(removePhoto)
+    photos.push(photo)
+    resetAll()
+    window.openPoster()
+  }
   window.openPoster=()=>{
     if(!dialog.isConnected)document.body.append(dialog)
     if(!dialog.open)dialog.showModal()
