@@ -69,10 +69,12 @@
    ['letters','Стена с буквами','Прочти послание','Дешифровщик','code'],
    ['brick','Световой кирпичик','Передай ритм','Связист','bulb'],
    ['seal','Закрой портал','Соедини два дома','Хранитель границы','link'],
-   ['film','Фотоплёнка','Восстанови ход сборки','Монтажёр','film']
+   ['ride','Ночной заезд','Собери огни до финиша','Велогонщик','ride'],
+   ['pairs','Двойники','Найди пары снимков','Фотограф','pairs'],
+   ['scope','Скачок','Спаси сигнал от помех','Оператор','scope']
  ]
  const route=[[21,0],[39,1],[57,2],[75,3],[93,4],[111,9],[129,5],[157,6],[171,7],
-  [189,9],[207,4],[225,6],[243,5],[261,9],[279,4],[297,6],[314,8],[332,9],[350,7],[368,6]]
+  [189,10],[207,4],[225,6],[243,5],[261,11],[279,4],[297,6],[314,8],[332,9],[350,7],[368,11],[144,10]]
  const episodes=[
   ['Сигнал в лесу','У дороги остался велосипед. В рации Хоппера сквозь треск слышны три цифры. Найди их в гостиной.'],
   ['Следы у крыльца','К дому ведут два следа. У порога один обрывается. Второй уходит прямо под пол.'],
@@ -104,19 +106,25 @@
  const storage='hawkinsAdventure1'
  let log=getStore(storage,{won:0,seen:0})
  const saveLog=()=>remember(storage,log)
- const owns=n=>(log.won&(1<<n))!==0
+ // Original film awards remain in bit 9. Never credit them as a ride.
+ const awardBit=n=>1<<(n<9?n:n+1)
+ const owns=n=>(log.won&awardBit(n))!==0
  const index=()=>ids.get(pos+'/'+currentSlot())||1
  const layerDialog=el('dialog')
  layerDialog.id='journey'
  layerDialog.setAttribute('aria-label','Приключение в Хоукинсе')
- layerDialog.innerHTML='<div class="jtop"><button type="button" class="jback">К сборке ×</button><b></b><button type="button" class="jlist" aria-label="Все игры">'+icon('menu')+'</button></div><div class="jbody"></div><div class="jfoot" hidden></div>'
+ layerDialog.innerHTML='<div class="jtop"><button type="button" class="jback" aria-label="К сборке">К сборке</button><b></b><button type="button" class="jlist" aria-label="Все игры">'+glyph('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')+'</button></div><div class="jbody"></div><div class="jfoot" hidden></div>'
  document.body.append(layerDialog)
  const get=s=>layerDialog.querySelector(s)
  const main=get('.jbody'),foot=get('.jfoot'),back=get('.jback'),list=get('.jlist')
+ back.innerHTML=glyph('M14.5 5 7.5 12l7 7')
+ const aura=el('div','jaura')
+ layerDialog.prepend(aura)
  let dispose,run=0
  function clean(){
    run++
    layerDialog.style.removeProperty('--signal')
+   layerDialog.style.removeProperty('--heat')
    try{dispose?.()}catch{}
    dispose=null
  }
@@ -131,6 +139,10 @@
    clean()
    main.replaceChildren();foot.replaceChildren();foot.hidden=true
    layerDialog.dataset.page=style
+   delete layerDialog.dataset.playing
+   aura.replaceChildren()
+   main.dataset.enter=String(run%2)
+   back.setAttribute('aria-label','К сборке')
    get('.jtop b').textContent=label
    list.hidden=style==='list'
    if(!layerDialog.open)layerDialog.showModal()
@@ -152,17 +164,34 @@
  }
  function hubGames(){
    const c=pages[pos][2]
-   view('Хоукинс','list')
+   view('Игровой зал','list')
+   const head=el('div','jg-heading')
+   const won=entries.filter((_,i)=>owns(i)).length
+   head.append(el('h2','','Мини-игры'),el('p','jmuted',won+' из '+entries.length+' наград'))
+   const grid=el('div','jg-grid')
+   const order=[9,10,11,0,1,2,3,4,5,6,7,8]
+   order.forEach((n,slot)=>{
+     const [id,name,desc,award]=entries[n]
+     const item=action('','jrow gameTile',()=>play(n,true))
+     item.dataset.gameId=id
+     const caption=el('div','jg-label')
+     const title=el('b','',name)
+     const blurb=el('span','',owns(n)?'Награда «'+award+'»':desc)
+     caption.append(title,blurb)
+     const mark=el('strong',owns(n)?'jw':'')
+     mark.innerHTML=owns(n)?glyph('m5 12 4 4L19 6'):glyph('M8 5v14l11-7z',true)
+     mark.setAttribute('aria-hidden','true')
+     item.append(window.gameCover(n),caption,mark)
+     if(!slot)item.append(el('small','jg-kicker','ХОУКИНС  /  1983'))
+     grid.append(item)
+   })
+   main.append(head,grid)
    const intro=action('','jcover',()=>chapter(c,false))
-   intro.append(el('small','',label(c)+' · Серия '+(c+1)),el('b','',episodes[c][0]+'  ›'))
+   intro.append(el('small','',label(c)+' · Серия '+(c+1)),el('b','',episodes[c][0]))
    main.append(intro)
    if(checked.size===pages.length)main.append(btn('Посмотреть финал',()=>chapter(9,true)))
-   main.append(box('Фотодневник','Фото пакетов и таймлапс','photo',()=>photo(c)),box('Перемотка','Сравни последние шаги','time',rewind))
-   const won=entries.filter((_,i)=>owns(i)).length
-   main.append(el('h2','', 'Мини-игры'),el('p','jmuted',won+' из '+entries.length+' наград'))
-   entries.forEach(([,name,desc,award,iconName],n)=>{
-     main.append(box(name,owns(n)?'Награда «'+award+'»':desc,iconName,()=>play(n,true),owns(n)))
-   })
+   main.append(box('Фотодневник','Фото сборки и таймлапс','photo',()=>photo(c)),box('Перемотка','Сравни последние шаги','time',rewind))
+   if(log.won&512)main.append(el('p','jsecret','✦  Монтажёр · Архив'))
    if([0,1,2].every(owns))main.append(el('p','jsecret','✦  Исследователь Изнанки'))
    if(checked.size===pages.length)main.append(el('p','jsecret','✦  Спаситель Хоукинса'))
    const toggle=el('label','jtoggle','Предлагать мини-игры при сборке')
@@ -170,16 +199,21 @@
    check.checked=!log.quiet
    check.onchange=()=>{log.quiet=!check.checked;saveLog();signalLabel()}
    toggle.append(check);main.append(toggle)
+   const credit=el('a','gameSources','Открытый код и лицензии')
+   credit.href='assets/arcade-MIT.txt';credit.target='_blank';credit.rel='noopener'
+   main.append(credit)
  }
  function play(n,manual=false){
    const [id,name,,award]=entries[n]
    const token=view(name,'game')
+   layerDialog.dataset.playing=id
+   aura.append(window.gameCover(n))
    let complete=false
    function win(){
      if(complete||token!==run||!layerDialog.open)return
      complete=true
      const repeat=owns(n)
-     log.won|=1<<n;saveLog()
+     log.won|=awardBit(n);saveLog()
      const next=manual&&n<2
      const badge=n<3&&!repeat&&[0,1,2].every(owns)?award+' · Исследователь Изнанки':award
      foot.append(el('div','jaward',(repeat?'✓  ':'✦  ')+badge),btn(next?'Далее · '+entries[n+1][1]:'К сборке',next?()=>play(n+1,true):leave))
@@ -187,7 +221,8 @@
      softCue(6)
    }
    try{
-     const render=id==='film'?ordering:n<4||id==='differences'?window.renderSignal:window.renderQuest
+     const render=id==='ride'?window.renderRide:n>=10?window.renderArcade:
+       n<4||id==='differences'?window.renderSignal:window.renderQuest
      dispose=render(main,id,win)
    }catch(err){
      main.replaceChildren(el('h2','','Игра пока недоступна'),el('p','jmuted','Проверь загрузку для офлайна в меню «На телефон».'))
@@ -199,7 +234,11 @@
    const next=done&&c<9?c+1:c
    view(end?'Финал':'Серия '+(next+1)+' из 10','chapter')
    const art=el('div','jart')
-   art.style.backgroundImage='linear-gradient(0deg,#0a0c11 1%,transparent 64%),url(assets/'+(end?'poster-cover.webp':c===2||c===4?'living.webp':c>=5?'other.webp':'night.png')+')'
+   if(end)art.style.backgroundImage='linear-gradient(0deg,#0a0c11 1%,transparent 64%),url(assets/poster-cover.webp)'
+   else{
+     const scene=[9,3,1,4,6,5,2,0,8,7][next]
+     art.append(window.gameCover(scene));aura.append(window.gameCover(scene))
+   }
    main.append(art)
    const lamps=el('div','jlamps')
    const text='ЯЗДЕСЬМАМА'
@@ -218,9 +257,13 @@
        try{await window.openFinalPoster()}catch{window.openPoster()}
      }),btn('Собрать таймлапс',()=>photo(9)))
    }else{
-     main.append(el('small','jtag',done?label(c)+' собран  ✓':label(c)),el('h2','',episodes[next][0]),el('p','jmuted',episodes[next][1]))
+     main.append(el('small','jtag',done&&next!==c?'Следующая серия  /  '+label(next):label(c)),el('h2','',episodes[next][0]),el('p','jmuted',episodes[next][1]))
      if(done)main.append(btn('Сфотографировать сборку',()=>photo(c)))
      main.append(btn(done&&c<9?'Дальше · '+label(next):'К сборке',leave))
+   }
+   if(done&&!end){
+     const label=el('p','chapter-badge','Огонёк '+(c+1)+' из 10  ·  '+episodes[c][0])
+     lamps.after(label)
    }
    if(done)softCue(6)
  }
@@ -242,78 +285,7 @@
  }
  function rewind(){
    view('Перемотка','rewind')
-   const here=index(),start=Math.max(here-8,1),end=Math.max(9,here)
-   const scrub=el('input'),picture=el('div','jpreview'),caption=el('p','jmuted'),title=el('h2')
-   scrub.type='range';scrub.min=start;scrub.max=end;scrub.step=1;scrub.value=here
-   scrub.setAttribute('aria-label','Выбери шаг')
-   const row=el('div','jscrub')
-   const goBack=btn('‹',()=>seek(+scrub.value-1)),ahead=btn('›',()=>seek(+scrub.value+1))
-   goBack.setAttribute('aria-label','Предыдущий шаг');ahead.setAttribute('aria-label','Следующий шаг')
-   row.append(goBack,scrub,ahead)
-   const jump=btn('К сборке',()=>{
-     const {i,k}=catalog[scrub.value-1]
-     leave()
-     if(+scrub.value!==here)window.jumpToPanel(i,k)
-   })
-   function seek(n){
-     n=clamp(n,start,end);scrub.value=n
-     const {row,p,b}=catalog[n-1]
-     if(picture.dataset.step!==String(n)){
-       picture.dataset.step=n
-       picture.replaceChildren(still(n))
-     }
-     title.textContent=(row[0]?'Шаг '+row[0]:'Книга '+b)+' · Стр. '+p
-     scrub.setAttribute('aria-valuetext',title.textContent)
-     caption.textContent=row[4]||'Рассмотри схему целиком.'
-     jump.textContent=n===here?'К сборке':'Перейти к этому шагу'
-     goBack.disabled=n===start;ahead.disabled=n===end
-   }
-   scrub.oninput=()=>seek(+scrub.value)
-   let anchor
-   picture.onpointerdown=e=>{picture.setPointerCapture(e.pointerId);anchor=[e.clientX,+scrub.value]}
-   picture.onpointermove=e=>{if(anchor&&picture.hasPointerCapture(e.pointerId))seek(anchor[1]+Math.round((e.clientX-anchor[0])/picture.clientWidth*(end-start)))}
-   main.append(title,picture,row,caption,jump)
-   seek(here)
- }
- function ordering(host,id,win){
-   const last=Math.max(3,index()-1),panels=[last-2,last-1,last]
-   const title=el('h2','jfilmTitle','Восстанови фотоплёнку')
-   const help=el('p','jmuted jfilmStatus','Выбери три кадра по порядку сборки. Начни с самого раннего.')
-   help.setAttribute('role','status')
-   const grid=el('div','jfilm')
-   let count=0
-   const cards=panels.map((n,i)=>{
-     const item=action('','jcard',()=>{
-       if(i!==count){help.textContent='Этот кадр был позже. Найди более ранний.';return}
-       item.disabled=true
-       item.classList.remove('jhint')
-       item.classList.add('jpicked')
-       item.dataset.place=String(++count)
-       item.setAttribute('aria-label',count+' из 3. '+caption)
-       help.textContent=count<3?'Верно! Осталось кадров — '+(3-count)+'.':'Все три кадра на месте.'
-       if(count===3){hint.hidden=true;win()}else softCue(i)
-     })
-     const caption=catalog[n-1].row[4]
-     item.setAttribute('aria-label',caption)
-     const tile=still(n),image=tile.querySelector('img')
-     // A slow or missing diagram should leave a playable text card.
-     const fallback=el('span','jdescription',caption)
-     tile.append(fallback)
-     const showImage=()=>{if(image.naturalWidth)fallback.remove()}
-     if(image.complete)showImage()
-     else image.addEventListener('load',showImage,{once:true})
-     item.append(tile)
-     return item
-   })
-   const hint=btn('Подсказка',()=>{
-     if(count>=3)return
-     const item=cards[count]
-     item.classList.add('jhint')
-     help.textContent=catalog[panels[count]-1].row[4]||'Выбери подсвеченный кадр.'
-   })
-   const order=last%2?[2,0,1]:[1,2,0]
-   for(const i of order)grid.append(cards[i])
-   host.append(title,help,grid,hint)
+   dispose=window.renderRewind({main,here:index(),catalog,still,leave,btn})
  }
  // Preserve the first three-step introduction when opening a link in mid-build.
  const scheduled=n=>route.findIndex(([when],r)=>when===n&&!(log.seen&(1<<r))&&
@@ -351,10 +323,13 @@
  }
  function render(i,k){
    const n=ids.get(i+'/'+k)
-   const amount=clamp((n-120)/210,0,1)
+   const amount=clamp((n-188)/150,0,1)
    $('desk').style.setProperty('--other-side',amount.toFixed(2))
+   $('desk').style.setProperty('--warmth',Math.round(100-amount*100)+'%')
+   $('desk').dataset.bag=String(pages[i][2]+1)
    return notes[n]||''
  }
+ $('currentEpisode').onclick=()=>{$('shelf').close();chapter(pages[pos][2],false)}
  $('adventures').onclick=()=>{$('shelf').close();hubGames()}
  $('photoDiary').onclick=()=>{$('shelf').close();photo(pages[pos][2])}
  $('lookBack').onclick=()=>{$('shelf').close();rewind()}

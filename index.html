@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#15121c"><link rel="preload" as="font" href="assets/title.ttf" type="font/ttf" crossorigin><title>Дом Байерсов • LEGO 75810</title><style>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#090b10"><link rel="preload" as="font" href="assets/title.ttf" type="font/ttf" crossorigin><title>Дом Байерсов • LEGO 75810</title><style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 22% 0,#31141f,transparent 43%),#0c0e15;color:#fcf6e8;font:16px 'Segoe UI',Arial,sans-serif;--hot:#ff6157;--line:#343542;--panel:#191b26}body.blue{background:radial-gradient(ellipse at 24% 0,#103751,transparent 50%),#090e1a;--hot:#69dafa;--line:#284457;--panel:#112637}
 button,input,select{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:10px 14px;cursor:pointer}button{font-weight:600}button:hover:enabled,select:hover{border-color:var(--hot)}button:active{transform:scale(.98)}button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid var(--hot)}.row,header,footer{display:flex;align-items:center;gap:10px}.spread,header{justify-content:space-between}
 main{margin:auto;max-width:1800px;padding:0 3vw 16px}header{height:84px;border-bottom:1px solid var(--line)}.micro,small{font: bold 12px/1.5 Consolas,monospace;letter-spacing:1.4px;text-transform:uppercase;color:#bdbecb}small{color:var(--hot)}h1{margin:0;font: bold 34px/1 Georgia;color:var(--hot);letter-spacing:-1.6px;text-shadow:0 0 18px #fc424136}h2{margin:6px 0 12px;font-size:23px;line-height:1.15}#bar{height:5px;background:#383846;border-radius:5px;margin:10px 0}#fill{height:100%;background:var(--hot);border-radius:5px;transition:width .35s}#pct{font:bold 21px Consolas;color:var(--hot)}.layout{display:grid;grid-template-columns:clamp(250px,23vw,350px) minmax(0,1fr);gap:2.5vw;margin-top:18px}
@@ -49,6 +49,10 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
 <link rel="stylesheet" href="assets/quests.css">
 <link rel="stylesheet" href="assets/diary.css">
 <link rel="stylesheet" href="assets/journey.css">
+<link rel="stylesheet" href="assets/arcade.css">
+<link rel="stylesheet" href="assets/ride.css">
+<link rel="stylesheet" href="assets/rewind.css">
+<link rel="stylesheet" href="assets/studio.css">
 <main id="desk">
 <header><span class="ash" aria-hidden="true" id="stars"></span><div><h1 aria-label="Дом Байерсов"><span>Дом</span><strong>Байерсов</strong></h1></div><button id="more" aria-label="Меню Хоукинса" aria-haspopup="dialog"><svg viewBox="0 0 32 32" fill="currentColor"><circle cx="8" cy="16" r="2"/><circle cx="16" cy="16" r="2"/><circle cx="24" cy="16" r="2"/></svg></button></header>
 <div id="lamps" aria-label="Перейти к этапу"><svg viewBox="0 0 300 17" preserveAspectRatio="none"><path d="M0 1 Q150 31 300 1"/></svg></div>
@@ -64,12 +68,13 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
 </main>
 <dialog id="shelf" aria-labelledby="shelfTitle">
  <div class="sheetHead"><h2 id="shelfTitle">Дом Байерсов</h2><button data-dismiss aria-label="Закрыть меню">×</button></div>
+ <button id="adventures"><span class="arc-cover" aria-hidden="true"><span style="--ix:0;--iy:3"></span></span><span class="arcadeCaption"><small>Игровой зал</small><b>Мини-игры</b></span></button>
  <div id="activities">
   <button id="showWorlds">Два мира</button>
   <button id="showPoster">Мой Хоукинс</button>
  </div>
-<div class="jlaunch"><button id="adventures" aria-label="Приключение и мини-игры">Мини-игры</button><button id="photoDiary">Фотодневник</button><button id="lookBack">Перемотка</button></div>
-<div id="chapter"><small id="bag"></small><h2 id="title"></h2></div>
+<div class="jlaunch"><button id="photoDiary">Фотодневник</button><button id="lookBack">Перемотка</button></div>
+<div id="chapter"><small id="bag"></small><h2 id="title"></h2><button id="currentEpisode" aria-label="Открыть сюжет серии">Сюжет</button></div>
 <div id="navPair"><button id="map">☰ Все этапы</button><button id="challenge">Викторина</button><button id="clips"><i>▶</i><span>Сцены<small>3 отрывка из сериала</small></span></button></div><div id="musicBar"><button id="quick"></button><button id="backSong" aria-label="Предыдущий трек">⏮</button><button id="nextSong" aria-label="Следующий трек">⏭</button><input id="volumeNow" type="range" aria-label="Громкость музыки" min="0" max="100" value="35"><div id="songRow"><button id="myTracks">♫ <b id="trackTitle"></b> ▾</button><a target="_blank" rel="noopener noreferrer" href="https://music.yandex.ru/playlists/ed.9001847a-5a42-a651-a792-ae2f072cfd44" title="Открыть плейлист «Очень странные дела»">Яндекс Музыка ↗</a></div></div><div id="radio"><button id="library">Перевод и настройки звука</button></div><div id="stats"><div class="row spread"><span class="micro" id="count"></span><b id="pct"></b></div><div id="bar"><div id="fill"></div></div></div>
 <div class="row"><button id="offline">На телефон</button><button id="resume">К сборке</button></div><button id="carryOpen" aria-haspopup="dialog">Перенос прогресса <span aria-hidden="true">›</span></button><div id="source"><a href="https://www.lego.com/en-us/service/building-instructions/75810" target="_blank">Схемы © LEGO Group ↗</a><br><a href="https://assets.prod.dbix.i.lego.com/pdf/75810/6284511.pdf#page=2" target="_blank">Книга 1 · предупреждения</a> · <a href="https://assets.prod.dbix.i.lego.com/pdf/75810/6284518.pdf#page=165" target="_blank">Детали</a><p id="status"></p></div>
 </dialog>
@@ -105,7 +110,7 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
  <p id="fullTip"></p><div id="clue" hidden></div><div id="note" hidden></div><div class="hint"><small id="channel">По рации</small><p id="tip"></p></div>
 </dialog>
 <dialog id="supplies" aria-label="Детали шага"><div class="sheetHead"><b id="partsLabel"></b><button data-dismiss>Готово</button></div><div id="expandedParts"></div><p id="partsInfo"></p></dialog>
-<dialog id="menu"><div class="row spread"><h2>Маршрут сборки</h2><button onclick="menu.close()">Закрыть</button></div><p>Выбери этап, чтобы перейти к первой незавершённой странице. Огоньки гирлянды открывают этапы. Нажимай «Готово» или пробел, чтобы отмечать собранное. Стрелки просто листают схемы. Нажми на рисунок, чтобы увеличить его. Удерживай «Сравнить», чтобы увидеть предыдущую страницу.</p><small>Сигнал из гирлянды · по букве за этап</small><div id="message"></div><div id="list"></div></dialog>
+<dialog id="menu"><div class="row spread"><h2>Маршрут сборки</h2><button onclick="menu.close()">Закрыть</button></div><p>Выбери этап, чтобы продолжить с первой незаконченной страницы. «Готово» сохраняет шаг, стрелки листают схемы.</p><small>Гирлянда открывает по букве за этап</small><div id="message"></div><div id="list"></div></dialog>
 <div id="toast" hidden></div>
 
 <dialog id="archive"><div class="top"><div class="row spread"><h2>Радио Хоукинса</h2><button onclick="$('archive').close()">Закрыть</button></div>
@@ -228,7 +233,7 @@ let lastFilm=-1
 function drawFilms(i){
  if(lastFilm===i)return
  lastFilm=i
- const tile=j=>'<a class="film" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v='+vids[j][0]+'"><span class="poster"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/'+vids[j][0]+'/mqdefault.jpg" onerror="this.hidden=true"><b>▶</b></span><span><small>'+(i===j?'К этапу · ':'')+vids[j][2]+'</small>'+vids[j][1]+' ↗</span></a>'
+ const tile=j=>'<a class="film" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v='+vids[j][0]+'"><span class="poster" style="--thumb:'+['0% 0%','0% 33.333%','0% 66.667%','50% 100%','100% 33.333%','0% 100%'][j]+'"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/'+vids[j][0]+'/mqdefault.jpg" onerror="this.hidden=true"><b aria-hidden="true">'+glyph('M7 4L20 12 7 20Z',true)+'</b></span><span><small>'+(i===j?'К этапу · ':'')+vids[j][2]+'</small>'+vids[j][1]+' ↗</span></a>'
  $('videos').innerHTML='<h3>Сцены из сериала</h3>'+[i,...[0,2,5].filter(j=>j!==i)].map(tile).join('')+'<h3>Трейлер и за кадром</h3>'+[1,3,4].map(tile).join('')
 }
 $('clips').onclick=()=>{drawFilms(schedule[pages[pos][2]]);$('archive').showModal();selectTab('films')}
@@ -328,8 +333,8 @@ function go(i){
  $('book').value=b;$('page').value=p;$('page').min=pages.find(v=>v[0]===b)[1];$('page').max=(b===1?146:164)
  $('total').textContent='/ '+$('page').max
  $('slider').value=pos;$('slider').style.setProperty('--amount',pos*100/(pages.length-1)+'%')
- $('count').textContent=n+' / '+pages.length
- $('pct').textContent=Math.floor(100*n/pages.length)+'%';$('fill').style.width=n*100/pages.length+'%'
+ if(!window.renderStep)$('count').textContent=n+' / '+pages.length
+ if(!window.renderStep){$('pct').textContent=Math.floor(100*n/pages.length)+'%';$('fill').style.width=n*100/pages.length+'%'}
  $('prev').disabled=pos===0;$('next').disabled=pos===pages.length-1
  $('done').textContent=checked.has(pos)?'Отменить отметку':pos===pages.length-1?'✓ Готово':'Готово'
  $('bag').textContent=label(c)
@@ -366,6 +371,9 @@ $('map').onclick=()=>{
  const button=document.createElement('button')
  button.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b><span><small>'+label(i)+' · кн. '+b+' стр. '+p+'</small><br>'+name+'</span><em>'+ids.filter(j=>checked.has(j)).length+' / '+ids.length+'</em>'
  button.classList.toggle('active',pages[pos][2]===i)
+ const art=[9,5,6,3,7,0,2,4,1,8][i]
+ button.style.setProperty('--scene',art%3*50+'% '+Math.floor(art/3)*100/3+'%')
+ button.querySelector('em').setAttribute('aria-label','Страницы '+button.querySelector('em').textContent)
  button.onclick=()=>{menu.close();go(first(ids))}
  $('list').append(button)
  })
@@ -510,5 +518,9 @@ $('musicFiles').onchange=async e=>{
 <script src="assets/signal.js"></script>
 <script src="assets/quests.js"></script>
 <script src="assets/diary.js"></script>
+<script src="assets/arcade.js"></script>
+<script src="assets/ride.js"></script>
+<script src="assets/rewind.js"></script>
 <script src="assets/journey.js"></script>
+<script src="assets/studio.js"></script>
 </html>

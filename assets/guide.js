@@ -179,6 +179,10 @@
    $('next').disabled=pos===pages.length-1&&slot===rows.length-1
    $('done').textContent=isDone(slot)?'Отменить':'Готово'
    pic.alt='Книга '+b+', страница '+n+(reader.open?'':', '+title)
+   const completed=pages.reduce((v,[book,page],i)=>v+(checked.has(i)?buildSheets[book+'-'+page].length:partial[i]?.length||0),0)
+   $('count').textContent='Шаги  '+completed+' / 386'
+   $('pct').textContent=Math.floor(completed*100/386)+'%'
+   $('fill').style.width=(completed*100/386)+'%'
    redraw();stash()
  }
  $('prev').onclick=()=>navigateStep(-1)

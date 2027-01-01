@@ -7,7 +7,7 @@
   const MHz = n => (n / 10).toFixed(1).replace('.', ',')
   const guides = {
     portal: ['Найди три цифры', 'Води порталом по комнате. Проверь лампу, гирлянду и стол.', 'Частота найдена', 'Три цифры сложились в частоту рации. Запомни 98,3 МГц.'],
-    radio: ['Поймай частоту', 'Настрой рацию на 98,3 МГц. Чем ближе сигнал, тем яснее комната.', 'Есть контакт!', 'Помехи исчезли. Сквозь шум проступила гостиная Джойс.'],
+    radio: ['Поймай частоту', 'Веди стрелку по шкале. Чем ближе сигнал, тем тише помехи и яснее комната.', 'Есть контакт!', 'На частоте 98,3 МГц сквозь помехи проступила гостиная Джойс.'],
     frost: ['Верни свет', 'Протри стекло пальцем. Под инеем спрятано послание.', 'Свет вернулся', 'На стекле проступило послание «Я ДОМА».'],
     flashlight: ['Найди три улики', 'Води лучом по комнате. Задержи его там, где появится золотое кольцо.', 'Все улики найдены', 'Картина, синяя лампочка и газета снова видны в свете фонаря.'],
     differences: ['Найди 5 отличий', 'Двигай границу и касайся предметов, которые изменились в Изнанке.', 'Все пять отличий найдены', 'Лампа и гирлянда погасли. Лианы добрались до стены, дивана и пола.']
@@ -75,12 +75,74 @@
     return sheet
   }
 
+  // The lettering is on the glass beneath the scratchable ice, not an overlay
+  // on top of the player's strokes. It appears in the order the glass is cleared.
+  function frostWindow(glass, warm, cold, grain) {
+    const room=warm.getContext('2d')
+    room.save()
+    room.translate(410,385)
+    room.rotate(-.065)
+    room.translate(-303,-57)
+    room.lineJoin=room.lineCap='round'
+    const ink=new Path2D('M85 118 Q79 46 85 5 C-12 -1 -19 72 81 61 M63 61 L2 119 M156 130 L156 111 L275 111 L275 128 M170 111 Q192 81 190 9 L250 8 L250 109 M352 7 C281 -3 279 121 348 117 C399 115 409 2 346 6 M421 112 L430 6 L470 79 L502 7 L509 116 M531 119 L568 7 L607 115 M548 75 L593 72')
+    room.shadowBlur=26;room.shadowColor='#160901'
+    room.lineWidth=21;room.strokeStyle='#16090294';room.stroke(ink)
+    room.shadowColor='#ff773d';room.lineWidth=14;room.strokeStyle='#ff9d5c';room.stroke(ink)
+    room.lineWidth=9;room.strokeStyle='#fffae2';room.stroke(ink)
+    room.restore()
+
+    // A small, blurred reflection holds the cold room behind the ice.
+    const blur=surface(110)
+    blur.getContext('2d').drawImage(cold,0,0,110,110)
+    glass.drawImage(blur,0,0,size,size)
+    blur.width=0
+    const frost=glass.createRadialGradient(410,355,120,410,410,535)
+    frost.addColorStop(0,'#91c2e550')
+    frost.addColorStop(.6,'#bcdff479')
+    frost.addColorStop(1,'#edfbffda')
+    glass.fillStyle=frost;glass.fillRect(0,0,size,size)
+    glass.globalAlpha=.13;glass.drawImage(grain,0,0,size,size);glass.globalAlpha=1
+    // Sixfold ice crystals grow inwards from the cold edges.
+    function fern(x,y,angle,length,depth) {
+      const n=depth===2?11:depth===1?6:3
+      glass.moveTo(x,y)
+      for(let i=0;i<n;i++){
+        angle+=(Math.random()-.5)*.105
+        x+=Math.cos(angle)*length/n;y+=Math.sin(angle)*length/n
+        glass.lineTo(x,y)
+        if(!depth || i===n-1)continue
+        const side=length*(.24+.14*Math.random())*(1-i/n)
+        fern(x,y,angle+Math.PI/3,side,depth-1)
+        fern(x,y,angle-Math.PI/3,side,depth-1)
+        glass.moveTo(x,y)
+      }
+    }
+    glass.save()
+    for(let edge=0;edge<4;edge++){
+      glass.translate(size,0);glass.rotate(Math.PI/2)
+      for(let i=0;i<23;i++){
+        glass.beginPath()
+        fern((i+Math.random())*size/23,-3,.72+Math.random()*1.7,40+Math.random()**2*200,i%3?1:2)
+        glass.lineWidth=.6+Math.random()*1.2
+        glass.strokeStyle='rgba(234,250,255,'+(.22+Math.random()*.45)+')'
+        glass.stroke()
+      }
+    }
+    glass.restore()
+    glass.fillStyle='#eafaff9c'
+    for(let i=0;i<1900;i++){
+      const r=.5+Math.random()**3*2.5
+      glass.fillRect(Math.random()*size,Math.random()*size,r,r)
+    }
+    glass.globalCompositeOperation='destination-out'
+  }
+
   window.renderSignal = function renderSignal(host, id, win) {
     if (!Object.hasOwn(guides,id)) throw new RangeError('Unknown signal game')
     sessions.get(host)?.()
     const portal = id === 'portal', radio = id === 'radio', frost = id === 'frost'
     const flash = id === 'flashlight', diff = id === 'differences'
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const root = document.createElement('div')
     root.className = 'sg-play'
     root.dataset.game = id
@@ -117,12 +179,24 @@
     let warm, cold, drag=null, tuning=null, tip=-1, near=-1, holdStart=0, cursor=false
     let x=.47, y=.46, split=.5, frequency=957, progress=0, wiped=0
     let last='', missed=false
-    let request=null, slow=0
+    let request=null, slow=0, ambient=0, opened=0
+    let hint=false, staticSource=null, staticBuffer=null
+    const lamps=diff ? document.createElement('span') : null
+    if(diff){
+      lamps.className='sg-lamps'
+      lamps.setAttribute('aria-hidden','true')
+      for(const shade of ['#ff7357','#ffd48a','#9ce2b3','#8acff5','#ff9779']){
+        const lamp=document.createElement('i')
+        lamp.style.setProperty('--lamp',shade)
+        lamps.append(lamp)
+      }
+    }
 
     function cleanup() {
       if (!alive) return
       alive=false
       clearTimeout(slow)
+      clearTimeout(ambient)
       if(!warm)interrupted.add('living')
       if(!flash&&!cold)interrupted.add('other')
       request?.abort()
@@ -143,6 +217,18 @@
       slider.value = radio ? frequency : 50
       slider.setAttribute('aria-label',radio ? 'Частота рации' : 'Граница двух миров')
       get('.sg-edge').hidden=!diff
+      if(radio){
+        const scale=document.createElement('div')
+        scale.className='sg-scale'
+        scale.setAttribute('aria-hidden','true')
+        for(let f=95;f<=102;f++){
+          const mark=document.createElement('span')
+          mark.style.left=(f*10-943)*1.25+'%'
+          mark.textContent=f
+          scale.append(mark)
+        }
+        slider.before(scale)
+      }
     }
     field.setAttribute('aria-label', {
       portal:'Води порталом по комнате или перемещай его стрелками. Enter для подсказки.',
@@ -157,25 +243,33 @@
     }
     function status() {
       const digits=spots.map(([n],i)=>found.has(i)?n:'–')
-      readout.textContent = portal ? digits[0]+digits[1]+','+digits[2]+' МГц'
+      const display = portal ? digits[0]+digits[1]+','+digits[2]+' МГц'
         : radio ? MHz(frequency)+' МГц'
         : frost ? won?'Я ДОМА':progress+' %'
         : found.size+' / '+spots.length
-      const tone = portal ? 1-clamp((x-.47)/.28) : radio ? 1-clamp(Math.abs(frequency-983)/26)
+      if(diff && ready){
+        if(!lamps.isConnected)readout.replaceChildren(lamps,document.createTextNode(display))
+        if(readout.lastChild.data!==display)readout.lastChild.data=display
+        for(let i=0;i<lamps.children.length;i++)lamps.children[i].classList.toggle('lit',i<found.size)
+      }else if(readout.textContent!==display)readout.textContent=display
+      const tone = portal ? 1-clamp((x-.47)/.28) : radio ? 1-clamp(Math.abs(frequency-983)/30)
         : frost ? progress/100 : diff ? split : found.size/3
-      root.style.setProperty('--sg-tone','rgb('+[Math.round(87+168*tone),Math.round(195-103*tone),Math.round(255-182*tone)].join(',')+')')
+      root.style.setProperty('--sg-tone','rgb('+[Math.round(138+117*tone),Math.round(207-92*tone),Math.round(245-158*tone)].join(',')+')')
       root.closest('#journey')?.style.setProperty('--signal',root.style.getPropertyValue('--sg-tone'))
       if (diff) {
         root.style.setProperty('--sg-cut',100*split+'%')
         slider.setAttribute('aria-valuetext','Хоукинс '+Math.round(split*100)+' %, Изнанка '+Math.round(100-split*100)+' %')
-      } else if (radio) slider.setAttribute('aria-valuetext',readout.textContent)
+      } else if (radio) {
+        root.style.setProperty('--sg-power',Math.round(1+tone*5))
+        slider.setAttribute('aria-valuetext',readout.textContent)
+      }
       schedule()
     }
     function caption() {
       head.textContent=won ? victory : intro
       text.textContent=won ? message : tip>=0 ? spots[tip][1] : last || prompt
       help.hidden=won
-      help.textContent=radio ? 'Настроить точно' : frost ? 'Протереть полосу'
+      help.textContent=radio ? hint?'Скрыть частоту':'Подсказка' : frost ? 'Протереть полосу'
         : tip<0 ? 'Подсказка' : portal ? 'Навести портал' : flash ? 'Направить луч' : 'Отметить отличие'
       status()
     }
@@ -185,7 +279,9 @@
       root.dataset.state='won'
       cursor=false
       tip=near=-1
-      if (frost && !reduced) fadeStart=performance.now()
+      clearTimeout(ambient)
+      silence()
+      if (frost && !motion.matches) fadeStart=performance.now()
       field.setAttribute('aria-disabled','true')
       slider.disabled=true
       get('.sg-track').hidden=true
@@ -228,47 +324,107 @@
       c.fillStyle=g;c.fillRect(u-r,v-r,2*r,2*r)
     }
     function photoLayer(img) { c.drawImage(img,0,0,size,size) }
-    function drawPortal() {
+    function drawPortal(t) {
       const u=x*size,v=y*size,r=size*.21
       c.save()
       c.beginPath();c.arc(u,v,r,0,Math.PI*2);c.clip()
-      photoLayer(cold)
+      const zoom=1.055
+      c.drawImage(cold,u*(1-zoom),v*(1-zoom),size*zoom,size*zoom)
+      const rim=c.createRadialGradient(u,v,r*.68,u,v,r)
+      rim.addColorStop(0,'#0d375000');rim.addColorStop(.72,'#16405f84')
+      rim.addColorStop(.92,'#7dcbf199');rim.addColorStop(1,'#f4fffff0')
+      c.fillStyle=rim;c.fillRect(u-r,v-r,r*2,r*2)
       c.restore()
       c.save()
-      c.shadowBlur=24;c.shadowColor='#45cbff'
-      circle(u,v,r,'#99e2ff',3)
-      c.restore()
-      circle(u,v,r-8,'#ccf4ff70')
-      c.save();c.translate(u,v);c.fillStyle='#d9f7ff'
-      for(let i=0;i<4;i++){c.fillRect(-2,r-16,4,25);c.rotate(Math.PI/2)}
+      c.translate(u,v)
+      c.shadowBlur=20;c.shadowColor='#6ecfff'
+      circle(0,0,r,'#d7f6ff',3)
+      c.shadowBlur=0
+      circle(0,0,r-11,'#b9edff5e',1.5)
+      circle(0,0,r+9,'#ffd6a876',1.6)
+      c.rotate(t*.11)
+      c.lineCap='round'
+      for(let i=0;i<9;i++){
+        const a=i*2*Math.PI/9
+        c.lineWidth=i%3===0?4:2
+        c.strokeStyle=i%2?'#ffd0a7c9':'#edfbffdd'
+        c.beginPath();c.arc(0,0,r+(i%2?8:-10),a,a+.16+.11*Math.sin(i+t));c.stroke()
+      }
+      for(let i=0;i<38;i++){
+        const age=(t*.43+i*.618)%1,a=i*2.4+age*.32
+        const d=r+age*age*(28+(i%5)*11)
+        const px=Math.sin(a)*d,py=Math.cos(a)*d-age*18
+        c.globalAlpha=Math.sin(Math.PI*age)
+        c.strokeStyle=i%4?'#b5eaff':'#ffae7e'
+        c.lineWidth=1.4+i%3
+        c.beginPath();c.moveTo(px,py);c.lineTo(px-3*Math.cos(a),py+2+3*Math.sin(a));c.stroke()
+      }
       c.restore()
       circle(u,v,6,'#e0faffba')
     }
-    function drawRadio() {
+    function drawRadio(t) {
       if(won)return
-      const amount=clamp(Math.abs(frequency-983)/28)
+      const amount=clamp(Math.abs(frequency-983)/34)
+      const drift=Math.floor(t*14)
       c.save()
       c.globalAlpha=amount;photoLayer(cold)
-      c.globalAlpha=amount*.54
-      c.drawImage(noise,frequency%47,frequency%53,186,186,0,0,size,size)
-      c.globalAlpha=amount*.24;c.fillStyle='#061824'
+      c.globalAlpha=amount*.46
+      c.drawImage(noise,(frequency+drift*37)%47,(frequency+drift*23)%53,186,186,0,0,size,size)
+      c.globalAlpha=amount*.36;c.fillStyle='#061824'
       for(let i=0;i<size;i+=7)c.fillRect(0,i,size,3)
+      c.globalAlpha=amount*.14
+      c.fillStyle='#c0e4ff'
+      c.fillRect(0,(t*135)%900-50,size,35)
       c.globalAlpha=1;c.beginPath()
       for(let i=0;i<size;i+=2){
-        const v=size*.70+Math.sin(i/17+frequency*.2)*17+(Math.random()-.5)*120*amount
+        const jitter=Math.sin(i*3.86+drift)*Math.cos(i*21.57-drift*.5)
+        const v=size*.70+Math.sin(i/17+frequency*.2+t*3)*17+jitter*76*amount
         if(i===0)c.moveTo(i,v);else c.lineTo(i,v)
       }
-      c.lineWidth=3;c.strokeStyle='#b9f3ff';c.shadowColor='#2792ff';c.shadowBlur=14;c.stroke()
+      c.lineWidth=2.5;c.strokeStyle=amount<.18?'#ffe0bf':'#b9f3ff';c.shadowColor='#389fee';c.shadowBlur=8;c.stroke()
       c.restore()
     }
-    function drawBeam(now) {
+    // A shadow reaches into the room in the gaps between the flashlight sweeps.
+    // It retreats when lit and is never drawn over a clue.
+    function shadows(t,u,v,r) {
+      if(!t)return
+      const cycle=Math.floor(t/5.8), phase=clamp((t%5.8-.8)/2.6)
+      if(phase<=0||phase>=1)return
+      const left=cycle%2===1
+      const edge=left?0:size
+      const level=size*(left?.68:.36)
+      const amount=Math.sin(phase*Math.PI)*clamp((Math.hypot(edge-u,level-v)-r)/180)
+      if(amount<.03)return
+      c.save();c.translate(edge,level);c.scale(left?1:-1,1)
+      glow(60,0,227,'rgba(107,170,222,'+(.28*amount)+')')
+      for(let j=0;j<4;j++){
+        const length=amount*(240-31*j)
+        const lift=47*Math.sin(j*1.3+t*2.6)
+        c.save()
+        c.translate(0,(j-1.5)*37)
+        c.beginPath();c.moveTo(-14,-14)
+        c.bezierCurveTo(85,45-lift, length*.7,lift-21, length,lift)
+        c.bezierCurveTo(length*.73,lift-12, 76,72-lift, -14,15)
+        c.fillStyle='#020610';c.fill()
+        c.strokeStyle='#8acff52d';c.lineWidth=1.5;c.stroke()
+        c.restore()
+      }
+      c.restore()
+    }
+    function drawBeam(now,t) {
       if(won)return
       const u=x*size,v=y*size,r=size*.215
       const beam=c.createRadialGradient(u,v,r*.42,u,v,r*1.12)
       beam.addColorStop(0,'#05060900');beam.addColorStop(.36,'#03071122')
-      beam.addColorStop(.77,'#020714c9');beam.addColorStop(1,'#030610ed')
+      beam.addColorStop(.77,'#020714c9');beam.addColorStop(1,'#030610e7')
       c.fillStyle=beam;c.fillRect(0,0,size,size)
+      shadows(t,u,v,r)
       glow(u,v,r,'#ffebaf38')
+      c.fillStyle='#fff2c780'
+      for(let i=0;i<60;i++){
+        const a=(i*31+Math.sin(i+t)*14)%size,b=(i*113+size-(t*15)%size)%size
+        if(Math.hypot(u-a,v-b)<r*.94)c.fillRect(a,b,1+i%3,1+i%3)
+      }
       circle(u,v,5,'#fff3c5ab')
       if(near>=0){
         const i=near,[a,b]=spots[i][2]
@@ -300,9 +456,11 @@
     function draw(now) {
       frame=0
       if(!alive)return
+      clearTimeout(ambient)
+      const t=motion.matches||won?0:Math.max(0,now-opened)/1000
       photoLayer(warm)
-      if(portal)drawPortal()
-      if(radio)drawRadio()
+      if(portal)drawPortal(t)
+      if(radio)drawRadio(t)
       if(frost){
         const opacity=won?fadeStart?clamp(1-(now-fadeStart)/500):0:1
         if(opacity>0){c.globalAlpha=opacity;photoLayer(ice);c.globalAlpha=1}
@@ -310,7 +468,7 @@
         if(won)for(const [a,b] of [[.22,.26],[.35,.235],[.488,.258],[.75,.24],[.13,.555]]) glow(size*a,size*b,85,'#ffbf5194')
         if(cursor)circle(x*size,y*size,60,'#fff9')
       }
-      if(flash)drawBeam(now)
+      if(flash)drawBeam(now,t)
       if(!alive)return
       if(diff){
         const offset=Math.round(split*size)
@@ -318,6 +476,9 @@
         if(cursor||missed)circle(x*size,y*size,20,missed?'#ffa58a':'white',4,'#111a')
       }
       marks()
+      // Mobile battery: only the moving effects tick at idle, never the full UI.
+      if(!won&&!frame&&!document.hidden&&!motion.matches&&(flash||portal||radio))
+        ambient=setTimeout(schedule,radio?76:58)
     }
 
     // Measure the same trail on a small grid. No GPU-to-CPU canvas readback on touch.
@@ -350,11 +511,53 @@
       y=.1+.2*row
       wipe(0,y,1,y)
     }
+    // Brief filtered static while turning the dial. Respect the app's FX switch
+    // and use its existing context, so muted sessions never start audio here.
+    function silence() {
+      if(!staticSource)return
+      try{staticSource.stop()}catch{}
+      staticSource=null
+    }
+    function hiss(delta) {
+      if(delta<3)return silence()
+      if(staticSource)return
+      try{
+        if(typeof fx==='undefined'||!fx)return
+        const level=Number(document.getElementById('fxvol')?.value)/100
+        if(!level)return
+        primeEffects()
+        const ctx=fxContext
+        if(ctx?.state!=='running')return
+        if(!staticBuffer){
+          staticBuffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.14),ctx.sampleRate)
+          const samples=staticBuffer.getChannelData(0)
+          let value=0
+          for(let i=0;i<samples.length;i++){
+            value=.63*value+.37*(2*Math.random()-1)
+            samples[i]=value*Math.sin(Math.PI*i/samples.length)
+          }
+        }
+        const src=ctx.createBufferSource(),amp=ctx.createGain()
+        src.buffer=staticBuffer
+        amp.gain.value=.082*level*clamp(delta/28)
+        src.connect(amp);amp.connect(ctx.destination)
+        src.onended=()=>{src.disconnect();amp.disconnect();if(src===staticSource)staticSource=null}
+        src.start()
+        staticSource=src
+      }catch{}
+    }
     function tune(n,release=false) {
       if(won)return
       frequency=clamp(Math.round(n),943,1023)
-      if(release&&Math.abs(frequency-983)<=2)frequency=983
+      const delta=Math.abs(frequency-983)
+      hiss(delta)
+      if(release&&delta<=2)frequency=983
       slider.value=frequency
+      if(!hint&&(!release||delta>2)){
+        const feedback=delta<=2?'Сигнал чистый. Отпусти стрелку.':
+          delta<8?'Гостиная уже видна. Подстрой частоту ещё немного.':prompt
+        if(text.textContent!==feedback)text.textContent=feedback
+      }
       if(release&&frequency===983)complete();else status()
     }
     function divide(a) {
@@ -390,6 +593,7 @@
       return [clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height)]
     }
     function stopGesture() {
+      silence()
       if (drag && field.hasPointerCapture(drag.id)) field.releasePointerCapture(drag.id)
       if (tuning!==null && slider.hasPointerCapture(tuning)) slider.releasePointerCapture(tuning)
       drag=null
@@ -399,7 +603,11 @@
     listen(window,'blur',stopGesture)
     listen(window,'pagehide',stopGesture)
     listen(document,'freeze',stopGesture)
-    listen(document,'visibilitychange',()=>{if(document.hidden)stopGesture()})
+    listen(document,'visibilitychange',()=>{
+      if(document.hidden){stopGesture();clearTimeout(ambient)}
+      else schedule()
+    })
+    listen(motion,'change',schedule)
     listen(matchMedia('(orientation: portrait)'),'change',stopGesture)
     // On a fast swipe Chromium can suppress the next menu tap as a fling stop.
     // Only the active playfield owns touch gestures. Buttons and sliders stay native.
@@ -481,7 +689,13 @@
       if(!alive||won)return
       if(!ready)return load()
       cursor=missed=false
-      if(radio)return tune(983,true)
+      if(radio){
+        hint=!hint
+        root.classList.toggle('sg-hint',hint)
+        help.setAttribute('aria-pressed',String(hint))
+        last=hint?'В «Портале» светились цифры 9, 8, 3. Настрой рацию на 98,3 МГц.':''
+        return caption()
+      }
       if(frost)return wipeStrip()
       if(tip===-1){
         tip=spots.findIndex((_,i)=>!found.has(i))
@@ -534,12 +748,8 @@
         }
       }
       if(signal.aborted)return
-      if(frost){
-        glass.drawImage(cold,0,0)
-        glass.fillStyle='#bedffe55';glass.fillRect(0,0,size,size)
-        glass.globalAlpha=.17;glass.drawImage(noise,0,0,size,size);glass.globalAlpha=1
-        glass.globalCompositeOperation='destination-out'
-      }
+      if(frost)frostWindow(glass,warm,cold,noise)
+      opened=performance.now()
       ready=true
       field.disabled=slider.disabled=help.disabled=false
       root.dataset.state='ready'

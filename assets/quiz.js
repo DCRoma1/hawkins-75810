@@ -69,8 +69,8 @@ function signalLabel(){
   const game=window.journey?.upcoming(pace.wait-pace.steps.length)
   const left=game?.left??Math.min(pace.wait-pace.steps.length,pages.length-pos)
   btn.textContent=!automatic?'Включить вопросы':!game&&played()===bank.length?'Викторина · 80/80':
-    pos===pages.length-1&&checked.has(pos)?'Открыть викторину  ›':
-    (game?'Мини-игра через ':'Викторина через ')+left+' '+(left===1?'шаг':left<5?'шага':'шагов')+'  ›'
+    pos===pages.length-1&&checked.has(pos)?'Открыть викторину':
+    (game?'Мини-игра через ':'Викторина через ')+left+' '+(left===1?'шаг':left<5?'шага':'шагов')
   btn.title=automatic?'Начать раунд сейчас':'Включить автовопросы'
   btn.setAttribute('aria-label',btn.textContent.replace('  ›','')+(btn.textContent.includes('через')?'. Начать сейчас':''))
 }

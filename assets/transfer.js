@@ -77,7 +77,7 @@ window.createHandoff = function (catalogue) {
     const data=JSON.parse(atob(body.replace(/-/g,'+').replace(/_/g,'/')))
     requireValid(Array.isArray(data) && (data.length===7||data.length===8))
     const [pos,slot,progress,quiz,values,prompts,light,extra=[0,0,false]]=data
-    requireValid(Array.isArray(extra)&&extra.length===3&&int(extra[0],1023)&&int(extra[1],1048575)&&typeof extra[2]==='boolean')
+    requireValid(Array.isArray(extra)&&extra.length===3&&int(extra[0],8191)&&int(extra[1],2097151)&&typeof extra[2]==='boolean')
     const games={won:extra[0],seen:extra[1],quiet:extra[2]}
     requireValid(panel(pos,slot) && typeof prompts==='boolean' && typeof light==='boolean')
     requireValid(typeof progress==='string' && progress.length<=sizes.length)
@@ -158,7 +158,7 @@ window.createHandoff = function (catalogue) {
         const incoming=decode(code)
         if(keys.every(k=>localStorage.getItem(k)===null)){
           write(incoming)
-          if(incoming.pos||incoming.slot||incoming.marks.some(Boolean)||Object.keys(incoming.answers).length||incoming.light)
+          if(incoming.pos||incoming.slot||incoming.marks.some(Boolean)||Object.keys(incoming.answers).length||incoming.light||incoming.games.won)
             notice='Прогресс из Safari перенесён. Ответов в викторине — '+Object.keys(incoming.answers).length+'.'
         }else pending=incoming
         document.cookie=cookie+attributes+'0'

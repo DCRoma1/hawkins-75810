@@ -69,7 +69,7 @@ async function prepare(save){
  if(failed)throw done.find(d=>d.status==='rejected').reason
  }
  dload.hidden=count===files.length
- dload.textContent=count?'Продолжить загрузку':'Скачать для офлайна · 75 МБ'
+ dload.textContent=count?'Продолжить загрузку':'Скачать для офлайна · '+Math.ceil(Object.values(specs).reduce((total,size)=>total+size,0)/1e6)+' МБ'
  }catch(e){
  message.textContent=save?'Не удалось закончить загрузку. Проверь сеть и свободное место. Уже сохранённые файлы останутся.':'Для загрузки открой сайт в Safari или Chrome с доступом к интернету.'
  dload.textContent='Повторить загрузку'

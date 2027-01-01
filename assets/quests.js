@@ -233,6 +233,9 @@
         const degrees=wrap(Math.round(angle))
         dial.style.setProperty('--angle',angle+'deg')
         dial.style.setProperty('--heat',strength/100)
+        const level=host.closest('#journey')
+        level?.style.setProperty('--heat',strength/100)
+        level?.style.setProperty('--signal','hsl('+(202-186*strength/100)+' 96% 73%)')
         dial.setAttribute('aria-valuenow',degrees)
         dial.setAttribute('aria-valuetext',degrees+'°, сигнал '+strength+' %')
         read.firstChild.textContent='Сигнал '+strength+' %'
