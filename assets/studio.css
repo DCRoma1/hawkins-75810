@@ -22,7 +22,7 @@ body :is(.sheetHead,#qhud,.jtop,.row) button svg{display:block}
 body #journey button[hidden],body #shelf [hidden],body #quiz [hidden]{display:none!important}
 #desk{--heat:color-mix(in srgb,#ff9372 var(--warmth,100%),#92d7ff);background:radial-gradient(ellipse at 46% 5%,color-mix(in srgb,var(--heat) 8%,transparent),transparent 38%),#090b10}
 #desk header{isolation:isolate}
-body:not(.blue) #desk header:before{background-image:url(dusk.png);background-position:64% 54%}
+body:not(.blue) #desk header:before{background-image:url(dusk.webp);background-position:64% 54%}
 body:not(.useKeyboard) button:focus-visible{outline:none}
 #desk #more{width:44px;min-height:44px;height:44px;margin:10px 2px 0 0;background:linear-gradient(135deg,#25242b90,#090910d9);box-shadow:inset 0 1px 1px #fff1,0 5px 24px #0004;border:1px solid #fff3}
 #desk #more svg{width:23px}
@@ -217,12 +217,12 @@ body #archive #films>p,body #menu>p{font-size:14px;line-height:1.55;color:#c6c3c
 body #archive #films>p{margin-top:14px}
 body #archive a.film{color:#fff7eb;border:0;background:#181a21;border-radius:14px;line-height:1.44}
 body #archive a.film small{color:#ffc297;font-size:12px}
-body #archive .film .poster{width:clamp(70px,21vw,106px);height:auto;aspect-ratio:16/10;background:url(collection.png) var(--thumb)/300% 400%;border-radius:8px}
+body #archive .film .poster{width:clamp(70px,21vw,106px);height:auto;aspect-ratio:16/10;background:url(collection.webp) var(--thumb)/300% 400%;border-radius:8px}
 body #archive .poster b{height:30px;width:30px;display:grid;place-items:center;padding:0;border:1px solid #fff4;background:#1211169e}
 body #archive .poster b svg{width:15px;height:15px}
 body #archive #read p{line-height:1.65;color:#e3ded9}
 body #menu #list button{padding:7px 10px 7px 7px;gap:10px;background:#191b22}
-body #menu #list b{font:650 14px var(--label);color:white;width:50px;height:50px;border-radius:10px;flex:none;display:grid;place-items:center;background:linear-gradient(#02030b46,#02030b9c),url(collection.png) var(--scene)/300% 400%;text-shadow:0 1px 4px #000}
+body #menu #list b{font:650 14px var(--label);color:white;width:50px;height:50px;border-radius:10px;flex:none;display:grid;place-items:center;background:linear-gradient(#02030b46,#02030b9c),url(collection.webp) var(--scene)/300% 400%;text-shadow:0 1px 4px #000}
 body #menu #list small{font-size:12px;line-height:1.5;color:#bcbcc6}
 body #menu #list span{line-height:1.4}
 body #menu #list em{font:12px var(--label);color:#f8ce98;white-space:nowrap}

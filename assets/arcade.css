@@ -1,5 +1,5 @@
 .arc-cover{display:block;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:16/9}
-.arc-cover>span{position:absolute;background:url(collection.png) 0 0 / 300% 400% no-repeat;background-position:calc(var(--ix)*50%) calc(var(--iy)*33.333333%);inset:-2%}
+.arc-cover>span{position:absolute;background:url(collection.webp) 0 0 / 300% 400% no-repeat;background-position:calc(var(--ix)*50%) calc(var(--iy)*33.333333%);inset:-2%}
 .arc-game{max-width:450px;margin:0 auto}
 .arc-game h2{margin:12px 0 6px;line-height:1.14;letter-spacing:-.04em;font-size:26px}
 .arc-line{font-size:15px;line-height:1.4;min-height:2.8em;color:#c6c7cc;margin:6px auto 14px}
