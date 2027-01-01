@@ -83,7 +83,8 @@
  document.addEventListener('click',e=>{if(!title.contains(e.target))hide()})
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()})
  const intro=$('playIntro')
- intro.onclick=()=>window.journey.chapter(pages[pos][2],false)
+ intro.hidden=false
+ intro.onclick=()=>window.journey.covers()
  function stepUpdate(){
    const chapter=pages[pos][2]
    const page=pages[pos][1]
@@ -94,8 +95,6 @@
    title.setAttribute('aria-label',number.textContent+(pick.hidden?' · Вся схема':' · Выбрать шаг на странице'))
    $('stepLine').classList.toggle('nameStep',number.textContent.length>11)
    $('stepLine').classList.toggle('merged',chapter===9)
-   intro.hidden=!(groups[chapter].ids[0]===pos&&currentSlot()===0)
-   if(!intro.hidden)intro.firstChild.nodeValue='Серия '+(chapter+1)+' '
    hide()
  }
  new MutationObserver(stepUpdate).observe(number,{childList:true})

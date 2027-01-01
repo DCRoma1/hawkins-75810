@@ -427,6 +427,57 @@ function dialScene(q,selected,submit){
   dial.disabled=selected!==undefined
   if(selected===undefined)answers.append(action('Ответить','choice confirm',()=>submit(Number(dial.value))))
 }
+// Both signal games use the same string of C7 lamps. Only the original
+// buttons receive input, so touches on the glass and label are identical.
+let bulbSerial=0
+function glassBulb(){
+    const id='wireGlass'+(++bulbSerial)
+    const lamp=el('span','wireGlass')
+    lamp.setAttribute('aria-hidden','true')
+    lamp.innerHTML=`<svg viewBox="0 0 56 89" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="${id}" cx=".43" cy=".38" r=".65">
+          <stop stop-color="currentColor"/><stop offset=".59" stop-color="currentColor" stop-opacity=".81"/>
+          <stop offset=".84" stop-color="currentColor" stop-opacity=".43"/><stop offset="1" stop-color="currentColor"/>
+        </radialGradient>
+      </defs>
+      <path fill="#060b0f" stroke="#090a0d" stroke-width="5" d="M14 20Q28 16 42 20Q54 27 49 48Q39 85 28 86Q17 85 7 48Q2 27 14 20Z"/>
+      <path stroke="currentColor" stroke-width="2" fill="url(#${id})" d="M14 20Q28 16 42 20Q54 27 49 48Q39 85 28 86Q17 85 7 48Q2 27 14 20Z"/>
+      <g stroke="#090a0d" stroke-linejoin="round">
+        <path fill="#695342" stroke-width="3" d="M10 21L12 5Q28 -2 44 5L46 21Q28 18 10 21Z"/>
+        <path fill="#251f1a" d="M33 4L42 6L44 19L35 18Z"/>
+        <path fill="#fce4a8" stroke="none" d="M16 6L23 4L22 19H14Z"/>
+        <path stroke-width="2" d="M12 9Q28 5 44 9M11 14Q28 10 45 14M11 18Q28 15 45 18"/>
+      </g>
+      <path d="M21 24L25 49Q28 51 31 49L35 24" stroke="#34241d" stroke-width="1.7" opacity=".45"/>
+      <path d="M25 49L28 53L31 49" stroke="#fff1ad" stroke-width="2" stroke-linecap="round"/>
+      <ellipse class="wireFire" cx="28" cy="48" rx="15" ry="28" fill="#fff6b0"/>
+      <path d="M20 24Q7 30 15 50Q14 35 24 25Z" fill="#fff7dc"/>
+      <path d="M43 31Q49 46 31 76M18 56L20 62" stroke="#fff9d8" stroke-width="2" opacity=".72" stroke-linecap="round"/>
+    </svg>`.replace(/>\s+</g,'><')
+    return lamp
+}
+const wireInk=['#f62e16','#ffae04','#00c880','#15abff','#f04b85','#f98618']
+groups.forEach(({light},i)=>{
+  light.style.color=wireInk[i%4]
+  light.append(glassBulb())
+})
+window.styleHawkinsWire=function(row){
+  if(row.classList.contains('hawkinsWire'))return
+  row.classList.add('hawkinsWire')
+  const tilt=[14,5,-8,-13,7,-14]
+  const bulbs=Array.from(row.children)
+  bulbs.forEach((button,i)=>{
+    const x=(i+.5)/bulbs.length
+    const label=el('span','wireLabel',button.textContent)
+    button.style.setProperty('--tint',wireInk[i%wireInk.length])
+    button.style.setProperty('--drop',(.1+.8*4*x*(1-x)).toFixed(3))
+    button.style.setProperty('--lean',tilt[i%tilt.length]+'deg')
+    const lamp=glassBulb()
+    button.replaceChildren(lamp,label)
+  })
+}
+
 function sequenceScene(q,selected,submit){
   const token=playToken, memory=q.kind==='lights'
   const path=[...q.seq]
@@ -529,6 +580,7 @@ function sequenceScene(q,selected,submit){
     }
   })
   idle()
+  window.styleHawkinsWire(row)
   scene.append(row,out,text)
   answers.append(replay,action('Показать ответ','reveal',()=>submit(-1)))
 }
@@ -609,7 +661,7 @@ function ask(){
       recap.append(el('summary','','Вспомнить факт'),el('p','',q.fact))
       feedback.append(recap)
     }else if(q.kind==='choice')feedback.append(el('p','help','Выбери один вариант.'))
-    $('qscore').textContent=trial?(active.extra?'Патруль не влияет на счёт.':active.key?'Повтор не меняет счёт.':'Пробный эфир не влияет на счёт.'):'Верно '+score()+' из '+played()+'  ·  Всего '+bank.length
+    $('qscore').textContent=trial?(active.training?'Тренировка без зачёта.':active.extra?'Патруль не влияет на счёт.':active.key?'Повтор не меняет счёт.':'Пробный эфир не влияет на счёт.'):'Верно '+score()+' из '+played()+'  ·  Всего '+bank.length
   }
   render(prev)
 }

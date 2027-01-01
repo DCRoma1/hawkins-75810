@@ -354,13 +354,13 @@
       const positions=[[332,410],[419,416],[496,418],[567,425],[646,421],[717,420],[784,421],[860,415],
         [314,508],[407,508],[481,509],[556,510],[633,507],[706,506],[770,492],[839,492],[910,494],
         [317,586],[398,585],[470,587],[549,586],[623,586],[705,586],[774,583],[849,582],[922,582]]
-      layout('Запомни огни','Нажми «Зажечь огни», затем повтори буквы в том же порядке.',`
+      layout('Запомни огни','Зажги гирлянду и повтори вспышки на лампочках с буквами.',`
         <div class="hq-wall" aria-hidden="true"><div class="hq-wallpic"><i class="hq-glow"></i></div></div>
         <div class="hq-word" lang="en"></div>
         <div class="hq-keys" role="group" aria-label="Буквы послания"></div>
         <div class="hq-actions"><button type="button" class="hq-play hq-go">Зажечь огни</button>
         <button type="button" class="hq-help">Подсказка</button></div>`,
-        'Сначала зажги огни. После сигнала нажимай на буквы внизу. Если забудешь порядок, повтори сигнал или попроси подсказку для следующей буквы.')
+        'Нажми «Зажечь огни». Следи за буквами на стене и лампочками под ней. Когда вспышки закончатся, коснись ламп в том же порядке. «Подсказка» зажжёт нужный огонёк.')
       const glow=find('glow'), keys=find('keys'), play=find('play'), help=find('help')
       let filled=0, playing=false
       const cells=letters.map(()=>{
@@ -368,7 +368,13 @@
         find('word').append(cell)
         return cell
       })
+      function dim(){
+        glow.classList.remove('hq-on')
+        for(const b of keys.children)b.classList.remove('blink')
+      }
       function light(c) {
+        dim()
+        for(const b of keys.children)if(b.dataset.letter===c)b.classList.add('blink')
         const [x,y]=positions[c.charCodeAt(0)-65]
         glow.style.left=x/1190*100+'%'
         glow.style.top=y/1322*100+'%'
@@ -389,11 +395,12 @@
           say('Другой огонёк. Попробуй ещё раз или нажми «Подсказка».')
           return
         }
+        dim()
         b.disabled=true
+        b.classList.add('used')
         cells[filled].textContent=c
         cue(filled%4)
         filled++
-        glow.classList.remove('hq-on')
         if(filled===word.length)finish(word+' — «'+words[word]+'». Послание принято!')
         else say('Верно! Какая буква загорелась следующей?')
       }
@@ -401,14 +408,17 @@
         const b=document.createElement('button')
         b.type='button'
         b.lang='en'
+        b.dataset.letter=c
+        b.setAttribute('aria-label','Лампочка '+c)
         b.textContent=c
         b.disabled=true
         on(b,'click',()=>answer(c,b))
         keys.append(b)
       }
+      window.styleHawkinsWire?.(keys)
       function stopPlayback() {
         playing=false
-        for(const b of keys.children)b.disabled=word.slice(0,filled).includes(b.textContent)
+        for(const b of keys.children)b.disabled=word.slice(0,filled).includes(b.dataset.letter)
         play.disabled=help.disabled=false
         play.textContent='Повторить'
       }
@@ -416,7 +426,7 @@
         if(!playing)return
         stopTimers()
         stopPlayback()
-        glow.classList.remove('hq-on')
+        dim()
         say('Показ прервался. Нажми «Повторить» или продолжай с той же буквы.')
       })
       function blink(i,only) {
@@ -424,11 +434,11 @@
         say((only?'Следующая буква':('Огонёк '+(i+1)+' из '+word.length))+' — '+word[i])
         cue(i%4)
         later(()=>{
-          if(!only)glow.classList.remove('hq-on')
+          if(!only)dim()
           if(!only&&i+1<word.length)later(()=>blink(i+1,false),230)
           else{
             stopPlayback()
-            if(!only)say('Коснись букв под картинкой в порядке вспышек.')
+            if(!only)say('Нажми на лампочки в порядке вспышек.')
           }
         },only?350:870)
       }

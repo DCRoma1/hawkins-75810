@@ -300,3 +300,26 @@ body #archive #sound :is(button,select,input,a){scroll-margin-top:158px}
 @media(orientation:landscape) and (max-height:540px){
  body #archive #sound :is(button,select,input,a){scroll-margin-top:0}
 }
+
+/* The four illustrated shortcuts fit in the first view of the shelf. */
+body #shelf .marquee83{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+body #shelf .marquee83 :is(#coverBook,#adventures){
+ display:flex;position:relative;isolation:isolate;overflow:hidden;align-items:flex-end;justify-content:flex-start;
+ width:100%;height:auto;aspect-ratio:1.67;padding:7% 6%;text-align:left;min-height:0;
+ border-radius:9px;border:1px solid #5b3028a3;color:var(--cream83)
+}
+body #shelf .marquee83 #adventures:before{
+ background:linear-gradient(0deg,#07090ef7,transparent 76%),url(hawkins-dial.webp) 88% 100%/auto 202% no-repeat
+}
+body #shelf .marquee83 #adventures .arcadeCaption{text-align:left}
+body #shelf .marquee83 #coverBook,body #shelf .marquee83 #adventures .arcadeCaption b{
+ font:var(--ed-weight) 5.5cqw/.97 var(--ed-display);text-transform:uppercase;letter-spacing:-.035em;text-shadow:0 2px 5px #080405
+}
+body #shelf .marquee83 #adventures .arcadeCaption:after{content:none}
+body #shelf .marquee83 #coverBook{
+ background:linear-gradient(70deg,#050711ed,transparent 79%),url(edition-sky.webp) 82% 1%/auto 210% no-repeat #100a09
+}
+body #shelf .marquee83 #coverBook:after{
+ content:'';position:absolute;inset:7px 7px auto auto;width:15px;height:19px;
+ border:1.4px solid currentColor;box-shadow:-3px 3px #1c0c09,-4px 4px currentColor;transform:rotate(9deg)
+}

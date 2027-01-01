@@ -98,12 +98,62 @@
     const primary=action(end?'Моя газета':'К сборке','jbutton ep-action',end?paper:resume)
     primary.insertAdjacentHTML('beforeend',glyph('M3 12h18m-7-7 7 7-7 7'))
     foot.append(primary)
+    if(model.browse)leaf(page,foot,next,model.browse)
     copy.append(title,rule(),text,tag)
     page.append(art,copy,foot)
     main.append(page)
     fitTitle(title,lines)
     title.tabIndex=-1
     title.focus({preventScroll:true})
+  }
+  function gallery(main,episodes,active,open){
+    const shelf=el('div','ep-gallery')
+    episodes.forEach(([name],i)=>{
+      const item=action('','ep-poster',()=>open(i))
+      item.dataset.preview=String(i+1)
+      item.setAttribute('aria-label','Серия '+(i+1)+' · '+name)
+      const print=paint(i)
+      if(i===active)item.setAttribute('aria-current','true')
+      const tag=el('small','',number(i))
+      const caption=el('div','ep-credit')
+      caption.append(tag,el('span','',i===active?'Собираю':label(i)))
+      item.append(print,caption,el('b','',name))
+      shelf.append(item)
+    })
+    main.append(shelf)
+  }
+  function leaf(page,foot,i,browse){
+    const dest=dir=>(i+dir+groups.length)%groups.length
+    const turn=dir=>browse(dest(dir))
+    const bar=el('div','ep-turn')
+    for(const dir of [-1,1]){
+      const b=action('','',()=>turn(dir))
+      b.setAttribute('aria-label',dir===1?'Следующая обложка':'Предыдущая обложка')
+      b.innerHTML=glyph(dir===1?'M3 12h18m-7-7 7 7-7 7':'M21 12H3m7-7-7 7 7 7')
+      bar.append(b)
+    }
+    foot.append(bar)
+    page.addEventListener('keydown',event=>{
+      if(!['ArrowRight','ArrowLeft'].includes(event.key)||event.altKey||event.ctrlKey||event.metaKey)return
+      event.stopPropagation()
+      event.preventDefault()
+      turn(event.key==='ArrowRight'?1:-1)
+    })
+    // Only horizontal swipes inside the artwork turn a page. Taps still reach
+    // the back button, an earned ticket and the return-to-build button.
+    let start
+    page.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0||e.target.closest('button'))return
+      start={id:e.pointerId,x:e.clientX,y:e.clientY}
+      page.setPointerCapture(e.pointerId)
+    })
+    page.addEventListener('pointercancel',()=>{start=null})
+    page.addEventListener('pointerup',e=>{
+      if(!start||e.pointerId!==start.id)return
+      const x=e.clientX-start.x,y=e.clientY-start.y
+      start=null
+      if(Math.abs(x)>42&&Math.abs(x)>Math.abs(y)*1.6)turn(x<0?1:-1)
+    })
   }
   function book(main,episodes,select,finale){
     const earned=groups.filter((_,i)=>allDone(i)).length
@@ -218,5 +268,5 @@
       if(url)URL.revokeObjectURL(url)
     }
   }
-  window.storyCards={cover,book,ticket}
+  window.storyCards={cover,book,ticket,gallery}
 })()

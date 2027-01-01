@@ -144,6 +144,7 @@
    back.onclick=leave
    back.setAttribute('aria-label','К сборке')
    get('.jtop b').textContent=label
+   list.setAttribute('aria-label','Все игры')
    list.onclick=()=>hubGames()
    list.hidden=style==='list'
    if(!layerDialog.open)layerDialog.showModal()
@@ -188,7 +189,17 @@
      if(!slot)item.append(el('small','jg-kicker','ХОУКИНС  /  1983'))
      grid.append(item)
    })
-   main.append(head,grid)
+   const signal=action('','jwire',garland)
+   signal.append(el('b','','Гирлянда'),el('span','','Повтори вспышки'))
+   const lights=el('span','jwire-art')
+   for(let n=0;n<4;n++){
+     const bulb=glassBulb()
+     bulb.style.color=wireInk[n]
+     lights.append(bulb)
+   }
+   signal.append(lights)
+   signal.insertAdjacentHTML('beforeend',glyph('M9 5l7 7-7 7'))
+   main.append(head,signal,grid)
    const intro=action('','jcover',()=>chapter(c,false))
    intro.append(el('small','',label(c)+' · Серия '+(c+1)),el('b','',episodes[c][0]))
    main.append(intro)
@@ -255,7 +266,35 @@
    back.setAttribute('aria-label','Назад')
    dispose=window.storyCards.ticket(main,c,episodes[c],()=>chapter(c,false,()=>ticket(c,from)))
  }
- function chapter(c,done=false,from=leave){
+ // Browsing jackets must never move the builder or unlock tickets.
+ function covers(focus){
+   view('Обложки серий','covers')
+   list.hidden=true
+   window.storyCards.gallery(main,episodes,pages[pos][2],preview)
+   const selected=Number.isInteger(focus)?main.querySelector('[data-preview="'+(focus+1)+'"]'):null
+   if(selected){
+     selected.focus({preventScroll:true})
+     selected.scrollIntoView({block:'nearest',behavior:'instant'})
+   }else back.focus({preventScroll:true})
+ }
+ function preview(i){
+   chapter(i,false,()=>covers(i),true)
+ }
+ function garland(){
+   leave()
+   const ids=[70,73]
+   const extra=ids.map((id,index)=>{
+     // A fresh signal on each visit. Adjacent flashes use distinct lamps.
+     let seq=''
+     while(seq.length<3+index){
+       const choices='1234'.replace(seq.slice(-1),'')
+       seq+=choices[Math.floor(Math.random()*choices.length)]
+     }
+     return {...bank[id],seq,question:index?'Теперь четыре вспышки. Повтори сигнал.':'Запомни три вспышки и повтори их.'}
+   })
+   startPair({ids,extra,training:true,name:'Гирлянда'},true)
+ }
+ function chapter(c,done=false,from=leave,browsing=false){
    const end=done&&checked.size===pages.length
    // A user can complete the last pack first, then return for a skipped step.
    let next=c
@@ -272,9 +311,10 @@
      if(done&&!end&&(pages[pos][2]!==next||checked.has(pos)))
        go(groups[next].ids.find(i=>!checked.has(i)))
    }
-   const again=()=>chapter(c,done,from)
+   const again=()=>chapter(c,done,from,browsing)
    window.storyCards.cover(main,{
      current:c,next,done,end,episode:episodes[next],resume,
+     browse:browsing?preview:null,
      ticket:()=>ticket(c,again),tickets,
      photo:()=>photo(end?9:c),
      poster:async()=>{leave();try{await window.openFinalPoster()}catch{window.openPoster()}},
@@ -308,6 +348,14 @@
    const n=ids.get(i+'/'+k)
    const r=scheduled(n)
    const c=pages[i][2]
+   if(!built&&automatic&&pages[pos][2]>c&&groups[pages[pos][2]].ids[0]===pos){
+     // Entering a package with the arrow or a swipe does not mark it complete.
+     savePace()
+     signalLabel()
+     hideMessage()
+     chapter(pages[pos][2])
+     return true
+   }
    if(built&&allDone(c)){
      hideMessage()
      const show=()=>{if(!layerDialog.open)chapter(c,true)}
@@ -355,6 +403,7 @@
    $('desk').dataset.bag=String(pages[i][2]+1)
    return notes[n]||''
  }
+ $('coverBook').onclick=()=>{$('shelf').close();covers()}
  $('currentEpisode').onclick=()=>{$('shelf').close();chapter(pages[pos][2],false)}
  if($('ticketBook'))$('ticketBook').onclick=()=>{$('shelf').close();tickets()}
  $('adventures').onclick=()=>{$('shelf').close();hubGames()}
@@ -366,7 +415,7 @@
    pace.steps=[];pace.wait=6;savePace();signalLabel()
    play(match.n)
  }
- window.journey={immediate,onStep,upcoming,render,play,chapter,tickets,hubGames,rewind,refresh:()=>{log=getStore(storage,{won:0,seen:0})}}
+ window.journey={covers,preview,garland,immediate,onStep,upcoming,render,play,chapter,tickets,hubGames,rewind,refresh:()=>{log=getStore(storage,{won:0,seen:0})}}
  render(pos,currentSlot())
  window.renderStep()
 })()

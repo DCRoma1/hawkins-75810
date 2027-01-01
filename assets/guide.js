@@ -767,6 +767,14 @@
  // A shared link may point to one printed step. Following it never marks the page.
  function openDestination(){
    const hash=location.hash
+   const cover=hash.match(/^#episode-([1-9]|10)$/)
+   if(cover||hash==='#covers'||hash==='#garland'){
+     if(cover)window.journey.preview(+cover[1]-1)
+     else if(hash==='#covers')window.journey.covers()
+     else window.journey.garland()
+     history.replaceState(null,'',location.pathname+location.search)
+     return
+   }
    const match=hash.match(/^#book([12])-page(\d+)(?:-step(\d+))?$/)
    if(!match&&!['#worlds','#poster'].includes(hash))return
    if(match){

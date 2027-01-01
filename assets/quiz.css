@@ -220,23 +220,84 @@ body #quiz[data-view] .dial input{display:block;accent-color:var(--q-line);width
 body #quiz .dialNums{display:flex;justify-content:space-between}
 body #quiz[data-view] .dialNums button{flex:1;min-width:28px;min-height:44px;max-width:48px;border-radius:50%}
 body #quiz[data-view] .dialNums button[aria-pressed=true]{background:var(--q-cta);color:var(--q-button)}
-body #quiz[data-view] .lightsRow{
-  display:flex;justify-content:space-evenly;padding:30px 4px 21px;margin:0;
-  border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#291619,#0b161d 80%)
+/* One continuous cord, with sockets placed on the same quadratic curve. */
+body :is(#quiz[data-view],#journey[data-page=game] .jbody) .hawkinsWire{
+  --bow:clamp(23px,4.6dvh,42px);--glass:clamp(52px,8.85dvh,78px);
+  --sky:clamp(65px,16.2dvh,143px);--wire-text:clamp(19px,2.9dvh,26px);
+  display:flex;align-items:stretch;position:relative;isolation:isolate;overflow:hidden;
+  background:#071018;margin:0;padding:var(--sky) 0 10px;gap:0;border-radius:16px;
+  box-sizing:border-box;-webkit-user-select:none;user-select:none
 }
-body #quiz[data-view] .lightsRow button{
-  position:relative;color:var(--lamp);width:clamp(44px,12vw,54px);height:54px;font-size:19px;
-  border-radius:42% 42% 50% 50%;border:1px solid color-mix(in srgb,var(--lamp) 74%,transparent);
-  box-shadow:inset 0 -8px 15px #03071155,inset 0 8px 20px color-mix(in srgb,var(--lamp) 23%,transparent);
-  background:#ffffff05;font-weight:700;transition:background-color .12s,box-shadow .14s,color .12s
+.hawkinsWire::before,.hawkinsWire::after{
+  content:'';pointer-events:none;position:absolute;left:0;right:0;z-index:-1
 }
-body #quiz .lightsRow button::before{
-  content:"";position:absolute;left:calc(50% - 9px);top:-12px;height:11px;width:18px;
-  background:linear-gradient(90deg,#4b4a46,#a49e90,#40423c);border-radius:4px 4px 1px 1px
+.hawkinsWire::before{
+  top:0;height:calc(var(--sky) + var(--bow));
+  background:linear-gradient(180deg,transparent 64%,#071018 100%),
+    url(hawkins-house.webp) right 52%/cover no-repeat,
+    radial-gradient(ellipse at top left,#4a1915,transparent 67%)
 }
-body #quiz .lightsRow button::after{content:"";position:absolute;left:50%;width:2px;background:#847561;top:-31px;height:20px}
-body #quiz[data-view] .lightsRow button:disabled{opacity:.72}
-body #quiz[data-view] .lightsRow button.blink{background:var(--lamp);box-shadow:0 0 27px var(--lamp),inset 0 0 12px #fff8;color:#101318;opacity:1}
+.hawkinsWire::after{
+  top:var(--sky);height:var(--bow);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 40' preserveAspectRatio='none'%3E%3Cg fill='none'%3E%3Cpath d='M0 4Q180 68 360 4' stroke='%2306090b' stroke-width='9'/%3E%3Cpath d='M0 3Q180 67 360 3' stroke='%23a78b62' stroke-width='4.2'/%3E%3Cpath d='M0 5Q180 69 360 5' stroke='%2327201c' stroke-width='2.4'/%3E%3Cpath d='M0 3Q180 67 360 3' stroke='%23ebd3a0' stroke-dasharray='4 2' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat
+}
+body :is(#quiz[data-view],#journey[data-page=game] .jbody) .hawkinsWire button{
+  position:relative;display:flex;align-items:flex-end;justify-content:center;
+  flex:1;min-width:0;min-height:44px;height:calc(var(--glass) + var(--bow) + var(--wire-text) + 6px);
+  margin:0;padding:0;border:none;background:transparent;box-shadow:none;border-radius:0;
+  opacity:1;color:#ffecc6;font:var(--ed-weight,400) var(--wire-text)/1 var(--ed-display,Yeseva,Georgia,serif);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent
+}
+.hawkinsWire button:focus-visible{outline-offset:-3px!important}
+.hawkinsWire .wireLabel{pointer-events:none;position:relative}
+.hawkinsWire .wireGlass{
+  pointer-events:none;position:absolute;top:calc(var(--bow)*var(--drop) - 3px);left:50%;
+  transform:translateX(-50%) rotate(var(--lean));transform-origin:50% 5%;
+  height:var(--glass);aspect-ratio:56/89;color:var(--tint)
+}
+.hawkinsWire .wireGlass svg{display:block;width:100%;height:100%;overflow:visible}
+.hawkinsWire .wireGlass::before{
+  position:absolute;inset:-38% -95% -50%;z-index:-1;content:'';
+  background:radial-gradient(closest-side,currentColor 10%,transparent 99%);opacity:.18
+}
+.hawkinsWire .wireFire{opacity:0}
+.hawkinsWire button.used:not(.blink) .wireGlass,.hawkinsWire button.used:not(.blink) .wireLabel{opacity:.4}
+.hawkinsWire button:is(.blink,:enabled:active) .wireGlass::before{opacity:.96}
+.hawkinsWire button:is(.blink,:enabled:active) .wireFire{opacity:1;filter:drop-shadow(0 0 6px #ffefa8)}
+.hawkinsWire button:is(.blink,:enabled:active) .wireLabel{color:white;text-shadow:0 0 7px var(--tint),0 0 14px var(--tint);transform:scale(1.15)}
+@media(prefers-reduced-motion:no-preference){
+  .hawkinsWire .wireGlass::before,.hawkinsWire .wireFire{transition:opacity .12s ease-out}
+  .hawkinsWire .wireLabel{transition:transform .12s ease-out}
+}
+body #journey[data-page=game] .jbody .hq-keys.hawkinsWire{
+  --bow:18px;--glass:43px;--wire-text:19px;--sky:2px;padding-bottom:4px;border-radius:11px
+}
+.hq-keys.hawkinsWire::before{height:100%;background:linear-gradient(110deg,#281618,#030b10 55%,#0d2131)}
+@media(max-height:700px),(orientation:landscape){
+  body #journey[data-page=game] .jbody .hq-keys.hawkinsWire{--bow:14px;--glass:34px;--wire-text:16px}
+}
+@media(max-height:645px){
+  body #quiz[data-view] #qscene .hawkinsWire{--sky:clamp(41px,12dvh,72px);--bow:21px;--glass:48px}
+}
+@media(orientation:landscape) and (max-height:550px){
+  body #quiz[data-view] #qscene .hawkinsWire{--sky:clamp(0px,calc(100dvh - 344px),52px);--bow:17px;--glass:40px;padding-bottom:5px}
+}
+
+
+body #quiz[data-view] .hawkinsWire ~ .dots span{
+  background:none;border-radius:0;padding:3px 4px;min-width:26px;
+  color:transparent;border-bottom:2px solid var(--q-divider)
+}
+body #quiz[data-view] .hawkinsWire ~ .dots .done{color:var(--q-ink);border-color:var(--q-lit)}
+@media(orientation:portrait) and (max-height:735px){
+  body dialog#quiz:is([data-view=code],[data-view=lights]){--q-gap:9px}
+  body #quiz[data-view] #qscene .hawkinsWire{--sky:clamp(55px,calc(27dvh - 94px),110px);--bow:22px;--glass:clamp(46px,8dvh,58px);padding-bottom:7px}
+  body #quiz[data-view] #qscene .hawkinsWire ~ .dots{margin:3px auto 7px;min-height:30px}
+  body #quiz[data-view] #qscene .hawkinsWire ~ .help{font-size:13px;margin:8px auto 10px}
+  body #quiz:is([data-view=code],[data-view=lights]) #qscore{margin-top:3px}
+  body #quiz:is([data-view=code],[data-view=lights]) #answers .reveal{margin-top:0}
+}
+
 body #quiz .orderRow{display:grid;gap:0}
 body #quiz[data-view] .orderRow button{font-size:clamp(14px,3.9vw,17px);line-height:1.33;gap:10px}
 body #quiz[data-view] .orderRow button[data-order]:not([data-order=""]){color:var(--q-good);background:var(--q-pale)}
@@ -284,7 +345,6 @@ body #quiz .solved small{font:650 15px/1.35 var(--q-font);letter-spacing:0}
   body #quiz[data-view] #qnext{grid-area:6/2}
   body #quiz[data-view=choice] #answers{grid-area:3/1/-1/2}
   body #quiz[data-view] #answers button,body #quiz[data-view] .orderRow button{font-size:14px}
-  body #quiz[data-view] #qscene .lightsRow{padding-block:21px 8px}
   body #quiz[data-view] #qscene .dial{margin:0;padding-block:4px}
   body #quiz[data-view] #qscene .dial output{font-size:30px}
   body #quiz[data-view] #qscene .dots{margin:5px auto;min-height:28px}

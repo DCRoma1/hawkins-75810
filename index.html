@@ -43,29 +43,29 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
 @media(max-width:600px){header .row button{font-size:13px;padding:8px 6px}header h1{font-size:clamp(18px,5.7vw,25px)}header .micro{letter-spacing:0}header{gap:4px}#page,select{font-size:16px}#book{font-size:14px}}
 @media(max-width:360px){header>div:last-child{flex-direction:column;gap:2px}header .row button{padding:5px 9px}#radio button{padding:7px 4px}}
 </style><link rel="stylesheet" href="cinema.css">
-<link rel="stylesheet" href="assets/guide.css"><link rel="stylesheet" href="assets/poster.css">
+<link rel="stylesheet" href="assets/guide.css?v=hawkins-83-07"><link rel="stylesheet" href="assets/poster.css">
 
-<link rel="stylesheet" href="assets/signal.css">
-<link rel="stylesheet" href="assets/quests.css">
+<link rel="stylesheet" href="assets/signal.css?v=hawkins-83-07">
+<link rel="stylesheet" href="assets/quests.css?v=hawkins-83-07">
 <link rel="stylesheet" href="assets/diary.css">
-<link rel="stylesheet" href="assets/journey.css">
+<link rel="stylesheet" href="assets/journey.css?v=hawkins-83-07">
 <link rel="stylesheet" href="assets/arcade.css">
 <link rel="stylesheet" href="assets/ride.css">
 <link rel="stylesheet" href="assets/rewind.css">
 <link rel="stylesheet" href="assets/studio.css">
-<link rel="stylesheet" href="assets/edition.css?v=hawkins-83-06">
+<link rel="stylesheet" href="assets/edition.css?v=hawkins-83-07">
 <link rel="stylesheet" href="assets/inventory.css">
 <link rel="stylesheet" href="assets/press.css">
 <link rel="stylesheet" href="assets/keepsakes.css">
 <link rel="stylesheet" href="assets/gazette.css">
-<link rel="stylesheet" href="assets/tickets.css">
-<link rel="stylesheet" href="assets/worlds.css?v=hawkins-83-06">
-<link rel="stylesheet" href="assets/quiz.css?v=hawkins-83-06">
+<link rel="stylesheet" href="assets/tickets.css?v=hawkins-83-07">
+<link rel="stylesheet" href="assets/worlds.css?v=hawkins-83-07">
+<link rel="stylesheet" href="assets/quiz.css?v=hawkins-83-07">
 <link rel="stylesheet" href="assets/cassette.css">
-<link rel="stylesheet" href="assets/hawkins-menu.css">
+<link rel="stylesheet" href="assets/hawkins-menu.css?v=hawkins-83-07">
 <main id="desk">
 <span class="tendrils" aria-hidden="true"></span>
-<header><span class="artSky" aria-hidden="true"><span class="sunrise"></span><span class="midnight"><i></i></span><span class="shadowWood"><i></i></span></span><span class="ash" aria-hidden="true" id="stars"></span><div><h1 aria-label="Дом Байерсов"><span>Дом</span><strong>Байерсов</strong></h1><button id="playIntro" hidden>Серия 1 <span aria-hidden="true">›</span></button></div><label id="daylight" hidden>
+<header><span class="artSky" aria-hidden="true"><span class="sunrise"></span><span class="midnight"><i></i></span><span class="shadowWood"><i></i></span></span><span class="ash" aria-hidden="true" id="stars"></span><div><h1 aria-label="Дом Байерсов"><span>Дом</span><strong>Байерсов</strong></h1><button id="playIntro" aria-haspopup="dialog" aria-label="Все серии · обложки" hidden>Все серии <span aria-hidden="true">›</span></button></div><label id="daylight" hidden>
  <span class="daylightFace" aria-hidden="true">
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
    <path class="morningSun" d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5 20 20M4 20l1.5-1.5m13-13L20 4"/>
@@ -79,7 +79,7 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
   <option value="auto">Авто · по часам</option><option value="day">Утро</option><option value="dusk">Сумерки</option><option value="night">Ночь</option>
  </select>
 </label><button id="more" aria-label="Меню Хоукинса" aria-haspopup="dialog"><svg viewBox="0 0 32 32" fill="currentColor"><circle cx="8" cy="16" r="2"/><circle cx="16" cy="16" r="2"/><circle cx="24" cy="16" r="2"/></svg></button></header>
-<div id="lamps" aria-label="Перейти к этапу"><svg viewBox="0 0 300 17" preserveAspectRatio="none"><path d="M0 1 Q150 31 300 1"/></svg></div>
+<div id="lamps" aria-label="Перейти к этапу"><svg viewBox="0 0 300 17" preserveAspectRatio="none"><path d="M0 1 Q150 31 300 1" stroke="#130f0c" stroke-width="3.8"/><path d="M0 1 Q150 31 300 1" stroke="#e5c68f" stroke-width="1.6"/><path d="M0 1 Q150 31 300 1" stroke="#48392b" stroke-width=".9" stroke-dasharray="3 1"/></svg></div>
 <div id="contextLine"><button id="locationBtn"></button><button id="wholePage" aria-label="Вся схема" title="Вся схема">Вся схема</button></div>
 <div id="stepLine"><button id="pickTitle" aria-expanded="false" aria-controls="stepPick"><span id="stepTitle" aria-live="polite"></span></button><div id="stepPick"></div></div>
 <div id="modelPane">
@@ -102,7 +102,10 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
  <div id="songRow"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8h4l5-4v14l-5-4H3zM16 8a5 5 0 0 1 0 6M18 5a9 9 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><input id="volumeNow" type="range" aria-label="Громкость музыки" min="0" max="100" value="35"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l5-5v16l-5-5H2zM15 8q4 4 0 8M18 5q7 7 0 14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg></div>
  <span id="miniStatus" role="status" hidden></span>
 </div>
+ <div class="marquee83">
+ <button id="coverBook" aria-haspopup="dialog"><span>Обложки<br>серий</span></button>
  <button id="adventures"><span class="arc-cover" aria-hidden="true"><span style="--ix:0;--iy:3"></span></span><span class="arcadeCaption"><small>Игровой зал</small><b>Мини-игры</b></span></button>
+ </div>
  <div id="activities">
   <button id="showWorlds"><span>Два<br> мира</span></button>
   <button id="showPoster"><span>Мой<br> Хоукинс</span></button>
@@ -212,7 +215,7 @@ footer button{padding:6px}#compare{font-size:12px}#toast{width:90%}
 <h3>Заметки на полях</h3><div id="notes"></div></div>
 <div id="films"><p>Ролики откроются на YouTube. В них есть спойлеры к первому сезону. При переходе музыка встанет на паузу.</p><div id="videos"></div></div>
 </dialog>
-<script src="assets/stories.js?v=hawkins-83-06"></script>
+<script src="assets/stories.js?v=hawkins-83-07"></script>
 <script src="assets/steps.js"></script>
 <script src="assets/transfer.js"></script>
 <script>
@@ -538,7 +541,7 @@ questions.forEach((q,i)=>{
 })
 </script>
 
-<script src="assets/quiz.js?v=hawkins-83-06"></script>
+<script src="assets/quiz.js?v=hawkins-83-07"></script>
 <script>const tracks=[['Ночь в Хоукинсе',tune.src],['Велосипеды в тумане','assets/bike.wav']]
 let track=0
 tune.loop=false
@@ -662,18 +665,18 @@ $('musicFiles').onchange=async e=>{
  <button id="styleDone">К сборке</button>
 </dialog>
 <script src="./app.js"></script>
-<script src="assets/guide.js"></script>
-<script src="assets/worlds.js?v=hawkins-83-06"></script><script src="assets/poster.js"></script>
-<script src="assets/signal.js?v=hawkins-83-06"></script>
-<script src="assets/quests.js?v=hawkins-83-06"></script>
+<script src="assets/guide.js?v=hawkins-83-07"></script>
+<script src="assets/worlds.js?v=hawkins-83-07"></script><script src="assets/poster.js"></script>
+<script src="assets/signal.js?v=hawkins-83-07"></script>
+<script src="assets/quests.js?v=hawkins-83-07"></script>
 <script src="assets/diary.js"></script>
 <script src="assets/gazette.js"></script>
 <script src="assets/arcade.js"></script>
 <script src="assets/ride.js"></script>
 <script src="assets/rewind.js"></script>
-<script src="assets/tickets.js"></script>
-<script src="assets/journey.js"></script>
+<script src="assets/tickets.js?v=hawkins-83-07"></script>
+<script src="assets/journey.js?v=hawkins-83-07"></script>
 <script src="assets/studio.js"></script>
-<script src="assets/edition.js?v=hawkins-83-06"></script>
+<script src="assets/edition.js?v=hawkins-83-07"></script>
 <script src="assets/cassette.js"></script>
 </html>
